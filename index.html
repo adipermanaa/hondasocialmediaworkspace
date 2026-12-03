@@ -262,16 +262,16 @@
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-900">Filter Periode Ringkasan</p>
-                                <p id="dash-period-label" class="text-[11px] text-slate-500">Menampilkan akumulasi seluruh waktu</p>
+                                <p id="dash-period-label" class="text-[11px] text-slate-500">Filter Bulan: December 2026</p>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
                             <!-- Mode Buttons -->
                             <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                                <button onclick="setDashFilterMode('all')" data-dashmode="all" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Semua</button>
+                                <button onclick="setDashFilterMode('all')" data-dashmode="all" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Semua</button>
                                 <button onclick="setDashFilterMode('day')" data-dashmode="day" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Hari</button>
-                                <button onclick="setDashFilterMode('month')" data-dashmode="month" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Bulan</button>
+                                <button onclick="setDashFilterMode('month')" data-dashmode="month" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Bulan</button>
                                 <button onclick="setDashFilterMode('year')" data-dashmode="year" class="dash-mode-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Tahun</button>
                             </div>
 
@@ -281,7 +281,7 @@
                             </div>
 
                             <!-- Input Bulan + Tahun -->
-                            <div id="dash-input-month" class="hidden flex items-center gap-1.5">
+                            <div id="dash-input-month" class="flex items-center gap-1.5">
                                 <select id="dash-month-val" onchange="renderDashboard()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white">
                                     <option value="January">January</option>
                                     <option value="February">February</option>
@@ -354,21 +354,21 @@
                             </div>
                             <div class="mt-3 flex items-baseline gap-2">
                                 <span id="stat-total-views" class="font-display font-extrabold text-3xl text-slate-900">0</span>
-                                <span id="stat-views-badge" class="text-xs font-semibold text-emerald-600">Akumulasi</span>
+                                <span id="stat-views-badge" class="text-xs font-semibold text-emerald-600">Bulan Ini</span>
                             </div>
                         </div>
 
-                        <!-- Card 4: Bank Ide & Referensi -->
-                        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow">
+                        <!-- Card 4: Total Leads WhatsApp -->
+                        <div onclick="switchModule('leads')" title="Klik untuk buka Rekap Leads WhatsApp" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-medium text-slate-500">Bank Ide & Referensi</span>
-                                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span class="text-xs font-medium text-slate-500">Total Leads WhatsApp</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
                                 </div>
                             </div>
                             <div class="mt-3 flex items-baseline gap-2">
-                                <span id="stat-bank-count" class="font-display font-extrabold text-3xl text-slate-900">0</span>
-                                <span class="text-xs text-slate-400">referensi tersimpan</span>
+                                <span id="stat-leads-count" class="font-display font-extrabold text-3xl text-slate-900">0</span>
+                                <span class="text-xs text-slate-400">leads masuk</span>
                             </div>
                         </div>
                     </div>
@@ -462,15 +462,15 @@
                     <div id="todo-view-weekly" class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-5">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                             <div>
-                                <div class="flex items-center gap-2.5">
+                                <div class="flex flex-wrap items-center gap-2.5">
                                     <h3 id="weekly-sop-heading" class="font-display font-bold text-base sm:text-lg text-slate-900 uppercase">TO DO LIST BULAN DECEMBER — WEEK 1</h3>
                                     <span id="weekly-progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0/0 Selesai</span>
                                 </div>
-                                <p class="text-xs text-slate-400 mt-0.5">Checklist rutinitas operasional tim sosial media Honda Bintang (Senin – Sabtu).</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Klik baris untuk mencentang, gunakan tombol +/- untuk target bertahap, atau arahkan kursor untuk edit.</p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
-                                <select id="sop-month-select" onchange="renderWeeklySOP()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-800">
+                                <select id="sop-month-select" onchange="renderWeeklySOP()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-800 cursor-pointer">
                                     <option value="January">January</option>
                                     <option value="February">February</option>
                                     <option value="March">March</option>
@@ -486,20 +486,39 @@
                                 </select>
 
                                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                                    <button onclick="setSopWeek(1)" data-week="1" class="sop-week-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-300 text-slate-900 shadow-2xs">WEEK 1</button>
+                                    <button onclick="setSopWeek(1)" data-week="1" class="sop-week-btn px-3 py-1 rounded-lg text-xs font-bold bg-honda-red text-white shadow-2xs">WEEK 1</button>
                                     <button onclick="setSopWeek(2)" data-week="2" class="sop-week-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">WEEK 2</button>
                                     <button onclick="setSopWeek(3)" data-week="3" class="sop-week-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">WEEK 3</button>
                                     <button onclick="setSopWeek(4)" data-week="4" class="sop-week-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">WEEK 4</button>
                                 </div>
 
-                                <button onclick="resetWeeklyChecks()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5" title="Reset centang minggu ini">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Centang
+                                <button onclick="resetWeeklyChecks()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer" title="Reset centang minggu ini">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
                                 </button>
                             </div>
                         </div>
 
-                        <!-- 2-Column Weekly Grid (Senin-Kamis, Selasa-Jumat, Rabu-Sabtu) -->
-                        <div id="weekly-sop-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                        <!-- Overall Progress Bar & Day Focus Filter -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="setSopDayFilter('ALL')" data-sopday="ALL" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white">Semua Hari</button>
+                                <button onclick="setSopDayFilter('SENIN')" data-sopday="SENIN" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Senin</button>
+                                <button onclick="setSopDayFilter('SELASA')" data-sopday="SELASA" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Selasa</button>
+                                <button onclick="setSopDayFilter('RABU')" data-sopday="RABU" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Rabu</button>
+                                <button onclick="setSopDayFilter('KAMIS')" data-sopday="KAMIS" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Kamis</button>
+                                <button onclick="setSopDayFilter('JUMAT')" data-sopday="JUMAT" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Jumat</button>
+                                <button onclick="setSopDayFilter('SABTU')" data-sopday="SABTU" class="sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white">Sabtu</button>
+                            </div>
+                            <div class="flex items-center gap-2.5 min-w-[180px]">
+                                <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+                                    <div id="weekly-overall-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <span id="weekly-overall-pct" class="text-[11px] font-extrabold text-slate-700 w-9 text-right">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Modern Aesthetic Responsive Grid (Masonry-like aligned top, no ugly bottom gaps) -->
+                        <div id="weekly-sop-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start"></div>
                     </div>
 
                     <!-- SUB-TAB B: TUGAS KHUSUS / PROJECT KANBAN BOARD -->
@@ -1185,69 +1204,69 @@
                 </div>
             </div>
         </div>
-    </div>
+    <!-- Modal: Add / Edit To-Do Task / SOP -->
+    <div id="modal-todo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="modal-todo-title" class="font-display font-bold text-base text-slate-900">Tambah Tugas / SOP Tim</h3>
+                <button onclick="closeModal('modal-todo')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddTodo(event)" class="space-y-3">
+                <input type="hidden" id="todo-edit-id" value="">
+                <div id="todo-type-wrap">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Tugas</label>
+                    <select id="todo-type-select" onchange="toggleTodoFormType()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
+                        <option value="sop">Checklist SOP Rutin (Senin–Sabtu + Target)</option>
+                        <option value="project">Tugas Khusus / Project Board</option>
+                    </select>
+                </div>
 
-    <!-- Modal: Update Target KPI Tahunan -->
-    <div id="modal-target-kpi" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
                 <div>
-                    <h3 id="modal-target-title" class="font-display font-bold text-base text-slate-900">Update Target KPI Tahun 2026</h3>
-                    <p class="text-[11px] text-slate-400">Atur target bulanan atau terapkan target yang sama untuk 12 bulan sekaligus.</p>
-                </div>
-                <button onclick="closeModal('modal-target-kpi')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-
-            <!-- Bulk Apply Helper -->
-            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2.5 shrink-0">
-                <p class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i> Terapkan Cepat ke Semua Bulan (12 Bulan)
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Target Interaksi</label>
-                        <input type="number" id="bulk-target-interaksi" placeholder="Contoh: 500" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Target Reach</label>
-                        <input type="number" id="bulk-target-reach" placeholder="Contoh: 12000" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Target Views</label>
-                        <input type="number" id="bulk-target-views" placeholder="Contoh: 25000" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-white">
-                    </div>
-                    <div class="flex items-end">
-                        <button type="button" onclick="applyBulkTargetToForm()" class="w-full px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-colors">
-                            Isi Semua Bulan
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 12-Month Target Inputs -->
-            <form onsubmit="saveTargetKpiForm(event)" class="flex-1 overflow-y-auto space-y-3 pr-1">
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
-                            <tr>
-                                <th class="py-2 px-3">Bulan</th>
-                                <th class="py-2 px-3">Target Interaksi</th>
-                                <th class="py-2 px-3">Target Reach</th>
-                                <th class="py-2 px-3">Target Views</th>
-                            </tr>
-                        </thead>
-                        <tbody id="target-kpi-form-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan / Tugas</label>
+                    <input type="text" id="todo-text" required placeholder="Contoh: Live TikTok / Shooting Video HR-V" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                 </div>
 
-                <div class="flex items-center justify-between pt-2 sticky bottom-0 bg-white pb-1">
-                    <button type="button" onclick="copyTargetsFromPrevYear()" class="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Target Tahun Sebelumnya
-                    </button>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeModal('modal-target-kpi')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-honda-red hover:bg-honda-darkred text-white shadow-xs">Simpan Target KPI</button>
+                <!-- Fields for Weekly SOP -->
+                <div id="todo-sop-fields" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Hari Rutin</label>
+                        <select id="todo-sop-day" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="SENIN">SENIN</option>
+                            <option value="SELASA">SELASA</option>
+                            <option value="RABU">RABU</option>
+                            <option value="KAMIS">KAMIS</option>
+                            <option value="JUMAT">JUMAT</option>
+                            <option value="SABTU">SABTU</option>
+                        </select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Target Kuantitas</label>
+                        <input type="number" id="todo-sop-target" min="1" value="1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Cabang</label>
+                        <select id="todo-branch" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="All">Semua Cabang</option>
+                            <option value="Tabanan">Tabanan</option>
+                            <option value="Singaraja">Singaraja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Platform</label>
+                        <select id="todo-platform" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="All">Semua Platform</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="Threads">Threads</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-todo')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" id="modal-todo-submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Simpan</button>
                 </div>
             </form>
         </div>
@@ -1479,48 +1498,48 @@
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Simpan & Hitung ER</button>
                 </div>
             </form>
+                        <button type="button" onclick="downloadTemplateCSV()" class="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Template CSV
+                        </button>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal('modal-csv')" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="button" onclick="processCSVUpload()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Proses Import</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Modal: Upload CSV -->
-    <div id="modal-csv" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <!-- Modal: Update Target KPI Tahunan -->
+    <div id="modal-target-kpi" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-display font-bold text-base text-slate-900">Import Laporan dari File CSV</h3>
-                <button onclick="closeModal('modal-csv')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <div>
+                    <h3 id="modal-kpi-title" class="font-display font-bold text-base text-slate-900">Atur Target KPI Bulanan — Tahun 2026</h3>
+                    <p class="text-[11px] text-slate-400">Sesuaikan target Interaksi, Reach, dan Views untuk setiap bulan</p>
+                </div>
+                <button onclick="closeModal('modal-target-kpi')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div class="space-y-3 text-xs text-slate-600">
-                <p>Export Google Sheet Anda ke format <b>.CSV</b> (<i>File → Download → Comma Separated Values</i>), lalu pilih cabang tujuan dan unggah di bawah ini.</p>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang Tujuan</label>
-                        <select id="csv-target-branch" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                            <option value="Tabanan">Honda Bintang Tabanan</option>
-                            <option value="Singaraja">Honda Bintang Singaraja</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Mode Import</label>
-                        <select id="csv-import-mode" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                            <option value="append">Tambahkan ke Data Ada</option>
-                            <option value="replace">Ganti Data Cabang Ini</option>
-                        </select>
-                    </div>
+            <form onsubmit="handleSaveTargetKpi(event)" class="space-y-4">
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-700 font-bold">
+                            <tr>
+                                <th class="py-2 px-3">Bulan</th>
+                                <th class="py-2 px-3">Target Interaksi</th>
+                                <th class="py-2 px-3">Target Reach</th>
+                                <th class="py-2 px-3">Target Views</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kpi-modal-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
                 </div>
-                <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center space-y-2 hover:border-honda-red transition-colors">
-                    <i data-lucide="file-up" class="w-8 h-8 text-slate-400 mx-auto"></i>
-                    <input type="file" id="csv-file-input" accept=".csv" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-honda-red hover:file:bg-red-100 cursor-pointer">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-target-kpi')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Simpan Target KPI</button>
                 </div>
-                <div class="flex items-center justify-between pt-2">
-                    <button type="button" onclick="downloadTemplateCSV()" class="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Template CSV
-                    </button>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeModal('modal-csv')" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                        <button type="button" onclick="processCSVUpload()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Proses Import</button>
-                    </div>
-                </div>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -2009,9 +2028,10 @@
             module: 'dashboard',
             branch: 'All',         // 'All', 'Tabanan', 'Singaraja'
             platform: 'All',       // 'All', 'Instagram', 'TikTok', 'Threads'
-            dashFilterMode: 'all', // 'all', 'day', 'month', 'year'
+            dashFilterMode: 'month', // 'all', 'day', 'month', 'year'
             todoSubTab: 'weekly',  // 'weekly' or 'kanban'
             sopWeek: 1,
+            sopDayFilter: 'ALL',
             reportSubTab: 'all',   // 'all', 'summary', 'annual'
             reportSort: { key: 'date', dir: 'asc' },
             summaryFilterMode: 'month', // 'month', 'range', 'year'
@@ -2452,43 +2472,53 @@
         function renderDashboard() {
             const labelEl = document.getElementById('dash-period-label');
             const calTitleEl = document.getElementById('stat-cal-title');
+            const viewsBadgeEl = document.getElementById('stat-views-badge');
             if (state.dashFilterMode === 'all') {
                 labelEl.textContent = 'Menampilkan akumulasi seluruh waktu';
                 calTitleEl.textContent = 'Jadwal Konten (Semua)';
+                if (viewsBadgeEl) viewsBadgeEl.textContent = 'Akumulasi';
             } else if (state.dashFilterMode === 'day') {
                 const dVal = document.getElementById('dash-day-val')?.value || '';
                 labelEl.textContent = `Filter Hari: ${formatIndoDate(dVal)}`;
                 calTitleEl.textContent = 'Jadwal Konten Hari Ini';
+                if (viewsBadgeEl) viewsBadgeEl.textContent = 'Hari Ini';
             } else if (state.dashFilterMode === 'month') {
                 const mVal = document.getElementById('dash-month-val')?.value;
                 const yVal = document.getElementById('dash-month-year-val')?.value;
                 labelEl.textContent = `Filter Bulan: ${mVal} ${yVal}`;
                 calTitleEl.textContent = `Jadwal Konten ${mVal}`;
+                if (viewsBadgeEl) viewsBadgeEl.textContent = `${mVal} ${yVal}`;
             } else if (state.dashFilterMode === 'year') {
                 const yVal = document.getElementById('dash-year-val')?.value;
                 labelEl.textContent = `Filter Tahun: ${yVal}`;
                 calTitleEl.textContent = `Jadwal Konten ${yVal}`;
+                if (viewsBadgeEl) viewsBadgeEl.textContent = `Tahun ${yVal}`;
             }
 
             const filteredCal = state.calendarItems.filter(c => matchBranchAndPlatform(c) && matchDashboardPeriod(c.date));
             const filteredReports = state.reports.filter(r => matchBranchAndPlatform(r) && matchDashboardPeriod(r.date));
-            const filteredBank = state.bankItems.filter(b => state.platform === 'All' || b.platform === 'Semua' || b.platform === state.platform);
+            const filteredLeads = state.whatsappLeads.filter(l => {
+                if (state.branch === 'Tabanan' && !(l.dealer || '').includes('Tabanan')) return false;
+                if (state.branch === 'Singaraja' && !(l.dealer || '').includes('Singaraja')) return false;
+                if (state.platform !== 'All' && l.source !== state.platform) return false;
+                return matchDashboardPeriod(l.date);
+            });
 
             const totalViews = filteredReports.reduce((sum, r) => sum + Number(r.views || 0), 0);
 
             document.getElementById('stat-scheduled-count').textContent = filteredCal.length.toLocaleString('id-ID');
             document.getElementById('stat-posts-count').textContent = filteredReports.length.toLocaleString('id-ID');
             document.getElementById('stat-total-views').textContent = totalViews.toLocaleString('id-ID');
-            document.getElementById('stat-bank-count').textContent = filteredBank.length.toLocaleString('id-ID');
+            document.getElementById('stat-leads-count').textContent = filteredLeads.length.toLocaleString('id-ID');
 
-            // Upcoming Queue
+            // Upcoming Content Queue
             const queueSub = document.getElementById('dash-queue-subtitle');
             if (queueSub) {
-                queueSub.textContent = state.branch === 'All' ? 'Jadwal tayang di Tabanan & Singaraja' : `Jadwal tayang cabang ${state.branch}`;
+                queueSub.textContent = state.branch === 'All' ? 'Jadwal tayang di Tabanan & Singaraja' : `Jadwal tayang khusus Honda Bintang ${state.branch}`;
             }
 
+            const sortedQueue = [...filteredCal].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 5);
             const upcomingList = document.getElementById('dash-upcoming-list');
-            const sortedQueue = [...filteredCal].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
             if (sortedQueue.length === 0) {
                 upcomingList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">Belum ada jadwal konten pada filter periode ini.</div>`;
             } else {
@@ -2675,10 +2705,28 @@
             document.querySelectorAll('.sop-week-btn').forEach(btn => {
                 const isSelected = Number(btn.getAttribute('data-week')) === weekNum;
                 btn.className = isSelected
-                    ? 'sop-week-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-300 text-slate-900 shadow-2xs'
+                    ? 'sop-week-btn px-3 py-1 rounded-lg text-xs font-bold bg-honda-red text-white shadow-2xs'
                     : 'sop-week-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
             });
             renderWeeklySOP();
+        }
+
+        function setSopDayFilter(dayVal) {
+            state.sopDayFilter = dayVal;
+            document.querySelectorAll('.sop-day-filter-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-sopday') === dayVal;
+                btn.className = isSelected
+                    ? 'sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white'
+                    : 'sop-day-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white';
+            });
+            renderWeeklySOP();
+        }
+
+        function getSopPlatformTag(plat) {
+            if (plat === 'Instagram') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-50 text-pink-700 border border-pink-100">IG</span>`;
+            if (plat === 'TikTok') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-900 text-white">TikTok</span>`;
+            if (plat === 'Threads') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-700">Threads</span>`;
+            return '';
         }
 
         function renderWeeklySOP() {
@@ -2688,61 +2736,178 @@
 
             const filteredSop = state.weeklySopTasks.filter(item => matchBranchAndPlatform(item));
             const doneCount = filteredSop.filter(i => i.done).length;
-            const badge = document.getElementById('weekly-progress-badge');
-            if (badge) badge.textContent = `${doneCount}/${filteredSop.length} Selesai`;
+            const totalCount = filteredSop.length;
+            const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
-            const pairedDays = ['SENIN', 'KAMIS', 'SELASA', 'JUMAT', 'RABU', 'SABTU'];
+            const badge = document.getElementById('weekly-progress-badge');
+            if (badge) badge.textContent = `${doneCount}/${totalCount} Selesai`;
+            const overallBar = document.getElementById('weekly-overall-bar');
+            if (overallBar) overallBar.style.width = `${pct}%`;
+            const overallPct = document.getElementById('weekly-overall-pct');
+            if (overallPct) overallPct.textContent = `${pct}%`;
+
+            const daysToRender = state.sopDayFilter === 'ALL' ? DAYS_ORDER : [state.sopDayFilter];
             const grid = document.getElementById('weekly-sop-grid');
             if (!grid) return;
 
-            grid.innerHTML = pairedDays.map(day => {
+            // Change grid columns smoothly when filtering a single day
+            grid.className = state.sopDayFilter === 'ALL'
+                ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start'
+                : 'grid grid-cols-1 max-w-2xl mx-auto gap-4 items-start';
+
+            const dayAccents = {
+                SENIN:  'from-red-600 to-rose-600',
+                SELASA: 'from-slate-800 to-slate-900',
+                RABU:   'from-blue-600 to-indigo-600',
+                KAMIS:  'from-amber-500 to-orange-500',
+                JUMAT:  'from-emerald-600 to-teal-600',
+                SABTU:  'from-purple-600 to-violet-600'
+            };
+
+            grid.innerHTML = daysToRender.map(day => {
                 const dayTasks = filteredSop.filter(t => t.day === day);
+                const dayDone = dayTasks.filter(t => t.done).length;
+                const dayPct = dayTasks.length > 0 ? Math.round((dayDone / dayTasks.length) * 100) : 0;
+                const isAllDone = dayTasks.length > 0 && dayDone === dayTasks.length;
+
                 return `
-                    <div class="border-2 border-slate-900 rounded-xl overflow-hidden bg-white">
-                        <div class="grid grid-cols-12">
-                            <div class="col-span-3 bg-slate-100 border-r-2 border-slate-900 flex items-center justify-center p-3">
-                                <span class="font-display font-extrabold text-xs sm:text-sm tracking-wide text-slate-900">${day}</span>
+                    <div class="rounded-2xl border ${isAllDone ? 'border-emerald-300 shadow-emerald-100/50' : 'border-slate-200/90'} bg-white shadow-xs hover:shadow-md transition-all overflow-hidden">
+                        <!-- Modern Day Card Header -->
+                        <div class="bg-gradient-to-r ${isAllDone ? 'from-emerald-600 to-teal-600' : (dayAccents[day] || 'from-slate-800 to-slate-900')} px-4 py-3 text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-extrabold text-xs tracking-wider">${day}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-xs">${dayDone}/${dayTasks.length}</span>
                             </div>
-                            <div class="col-span-9">
-                                <table class="w-full text-xs border-collapse">
-                                    <thead>
-                                        <tr class="bg-slate-50 border-b border-slate-300 font-bold text-slate-800">
-                                            <th class="py-1.5 px-2.5 text-left border-r border-slate-300">Kegiatan</th>
-                                            <th class="py-1.5 px-2 text-center border-r border-slate-300 w-14">Target</th>
-                                            <th class="py-1.5 px-2 text-center w-16">Checklist</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-200">
-                                        ${dayTasks.length === 0 ? `<tr><td colspan="3" class="py-4 text-center text-slate-400">Tidak ada tugas</td></tr>` : dayTasks.map(task => `
-                                            <tr class="${task.done ? 'bg-emerald-50/50' : 'hover:bg-slate-50'} transition-colors">
-                                                <td class="py-1.5 px-2.5 border-r border-slate-300 ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
-                                                    ${task.text}
-                                                </td>
-                                                <td class="py-1.5 px-2 text-center border-r border-slate-300 font-bold text-slate-700">${task.target}</td>
-                                                <td class="py-1.5 px-2 text-center">
-                                                    <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleWeeklySopItem(${task.id})" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
-                                                </td>
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold">${dayPct}%</span>
+                                <button onclick="openAddSopForDay('${day}')" title="Tambah SOP hari ${day}" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
                             </div>
+                        </div>
+
+                        <!-- Mini Progress Line -->
+                        <div class="w-full h-1 bg-slate-100">
+                            <div class="h-full ${isAllDone ? 'bg-emerald-500' : 'bg-honda-red'} transition-all duration-300" style="width: ${dayPct}%"></div>
+                        </div>
+
+                        <!-- Interactive Task Rows -->
+                        <div class="divide-y divide-slate-100">
+                            ${dayTasks.length === 0 ? `
+                                <div class="py-8 px-4 text-center space-y-2">
+                                    <p class="text-xs text-slate-400">Belum ada kegiatan SOP untuk hari ${day}.</p>
+                                    <button onclick="openAddSopForDay('${day}')" class="text-xs font-semibold text-honda-red hover:underline">+ Tambah Kegiatan</button>
+                                </div>
+                            ` : dayTasks.map(task => {
+                                const target = Number(task.target) || 1;
+                                const progress = task.done ? target : (Number(task.progress) || 0);
+                                return `
+                                    <div onclick="toggleWeeklySopItem(${task.id})" class="group px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer select-none transition-colors ${task.done ? 'bg-emerald-50/40' : 'hover:bg-slate-50/90'}">
+                                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                            <div class="mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-all ${task.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white group-hover:border-honda-red'}">
+                                                ${task.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-xs leading-snug transition-all ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${task.text}</p>
+                                                <div class="flex flex-wrap items-center gap-1 mt-1">
+                                                    ${task.branch && task.branch !== 'All' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-50 text-honda-red">${task.branch}</span>` : ''}
+                                                    ${getSopPlatformTag(task.platform)}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Interactive Target Stepper & Quick Edit/Delete -->
+                                        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                                            ${target > 1 ? `
+                                                <div class="inline-flex items-center bg-slate-100 rounded-lg border border-slate-200 p-0.5">
+                                                    <button onclick="stepSopProgress(${task.id}, -1)" class="w-5 h-5 rounded hover:bg-white text-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer" title="Kurangi progres">-</button>
+                                                    <span class="px-1.5 text-[10px] font-extrabold ${task.done ? 'text-emerald-700' : 'text-slate-700'}">${progress}/${target}</span>
+                                                    <button onclick="stepSopProgress(${task.id}, 1)" class="w-5 h-5 rounded hover:bg-white text-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer" title="Tambah progres">+</button>
+                                                </div>
+                                            ` : `
+                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${task.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">Target: ${target}</span>
+                                            `}
+
+                                            <div class="hidden group-hover:flex items-center gap-0.5 ml-0.5">
+                                                <button onclick="openEditSopModal(${task.id})" class="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 cursor-pointer" title="Edit SOP">
+                                                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                                                </button>
+                                                <button onclick="deleteSopItem(${task.id})" class="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" title="Hapus SOP">
+                                                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
             }).join('');
+            lucide.createIcons();
         }
 
         function toggleWeeklySopItem(id) {
             const item = state.weeklySopTasks.find(t => t.id === id);
             if (item) {
                 item.done = !item.done;
+                item.progress = item.done ? (Number(item.target) || 1) : 0;
                 refreshAllViews(true);
             }
         }
 
+        function stepSopProgress(id, delta) {
+            const item = state.weeklySopTasks.find(t => t.id === id);
+            if (!item) return;
+            const target = Number(item.target) || 1;
+            const current = item.done ? target : (Number(item.progress) || 0);
+            const next = Math.max(0, Math.min(target, current + delta));
+            item.progress = next;
+            item.done = next >= target;
+            refreshAllViews(true);
+        }
+
+        function openAddSopForDay(dayName) {
+            document.getElementById('todo-edit-id').value = '';
+            document.getElementById('modal-todo-title').textContent = `Tambah SOP Hari ${dayName}`;
+            document.getElementById('modal-todo-submit').textContent = 'Simpan SOP';
+            document.getElementById('todo-type-wrap').classList.remove('hidden');
+            document.getElementById('todo-type-select').value = 'sop';
+            toggleTodoFormType();
+            document.getElementById('todo-sop-day').value = dayName;
+            document.getElementById('todo-sop-target').value = 1;
+            document.getElementById('todo-text').value = '';
+            openModal('modal-todo');
+        }
+
+        function openEditSopModal(id) {
+            const item = state.weeklySopTasks.find(t => t.id === id);
+            if (!item) return;
+            document.getElementById('todo-edit-id').value = item.id;
+            document.getElementById('modal-todo-title').textContent = 'Edit Kegiatan SOP Mingguan';
+            document.getElementById('modal-todo-submit').textContent = 'Simpan Perubahan';
+            document.getElementById('todo-type-wrap').classList.add('hidden');
+            document.getElementById('todo-type-select').value = 'sop';
+            toggleTodoFormType();
+            document.getElementById('todo-text').value = item.text;
+            document.getElementById('todo-sop-day').value = item.day;
+            document.getElementById('todo-sop-target').value = item.target || 1;
+            document.getElementById('todo-branch').value = item.branch || 'All';
+            document.getElementById('todo-platform').value = item.platform || 'All';
+            openModal('modal-todo');
+        }
+
+        function deleteSopItem(id) {
+            state.weeklySopTasks = state.weeklySopTasks.filter(t => t.id !== id);
+            refreshAllViews(true);
+            showToast('Kegiatan SOP dihapus.');
+        }
+
         function resetWeeklyChecks() {
-            state.weeklySopTasks.forEach(t => { t.done = false; });
+            state.weeklySopTasks.forEach(t => {
+                t.done = false;
+                t.progress = 0;
+            });
             refreshAllViews(true);
             showToast(`Checklist Week ${state.sopWeek} berhasil di-reset & disinkronkan!`);
         }
@@ -2810,21 +2975,38 @@
 
         function handleAddTodo(e) {
             e.preventDefault();
+            const editId = document.getElementById('todo-edit-id').value;
             const type = document.getElementById('todo-type-select').value;
             const text = document.getElementById('todo-text').value;
             const branch = document.getElementById('todo-branch').value;
             const platform = document.getElementById('todo-platform').value;
 
-            if (type === 'sop') {
+            if (editId) {
+                const idx = state.weeklySopTasks.findIndex(t => String(t.id) === String(editId));
+                if (idx !== -1) {
+                    const newTarget = Number(document.getElementById('todo-sop-target').value) || 1;
+                    state.weeklySopTasks[idx] = {
+                        ...state.weeklySopTasks[idx],
+                        day: document.getElementById('todo-sop-day').value,
+                        text,
+                        target: newTarget,
+                        branch,
+                        platform
+                    };
+                }
+                showToast('Kegiatan SOP berhasil diperbarui & disinkronkan!');
+            } else if (type === 'sop') {
                 state.weeklySopTasks.push({
                     id: Date.now(),
                     day: document.getElementById('todo-sop-day').value,
                     text,
                     target: Number(document.getElementById('todo-sop-target').value) || 1,
+                    progress: 0,
                     branch,
                     platform,
                     done: false
                 });
+                showToast('SOP baru tersimpan di cloud!');
             } else {
                 state.todos.unshift({
                     id: Date.now(),
@@ -2833,33 +3015,37 @@
                     platform,
                     status: 'pending'
                 });
+                showToast('Tugas baru tersimpan di cloud!');
             }
 
+            document.getElementById('todo-edit-id').value = '';
+            document.getElementById('todo-type-wrap').classList.remove('hidden');
+            document.getElementById('modal-todo-title').textContent = 'Tambah Tugas / SOP Tim';
+            document.getElementById('modal-todo-submit').textContent = 'Simpan';
             e.target.reset();
             toggleTodoFormType();
             closeModal('modal-todo');
             refreshAllViews(true);
-            showToast('Tugas baru tersimpan di cloud!');
         }
 
         // =====================================================================
-        // 4. LAPORAN KONTEN (TABEL DATA + RANGKUMAN + REKAPAN TAHUNAN)
+        // 4. LAPORAN KONTEN VIEW (SEMUA KONTEN, RANGKUMAN & REKAPAN TAHUNAN)
         // =====================================================================
-        function switchReportSubTab(tab) {
-            state.reportSubTab = tab;
-            ['all', 'summary', 'annual'].forEach(t => {
-                document.getElementById(`rep-view-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`rep-sub-${t}`);
+        function switchReportSubTab(sub) {
+            state.reportSubTab = sub;
+            ['all', 'summary', 'annual'].forEach(k => {
+                document.getElementById(`rep-view-${k}`)?.classList.toggle('hidden', k !== sub);
+                const btn = document.getElementById(`rep-sub-${k}`);
                 if (btn) {
-                    btn.className = t === tab
+                    btn.className = k === sub
                         ? 'rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white'
                         : 'rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100';
                 }
             });
-
-            if (tab === 'all') renderReportTable();
-            if (tab === 'summary') renderPerformanceSummary();
-            if (tab === 'annual') renderAnnualRecap();
+            if (sub === 'all') renderReportTable();
+            if (sub === 'summary') renderPerformanceSummary();
+            if (sub === 'annual') renderAnnualRecap();
+            lucide.createIcons();
         }
 
         function toggleReportSort(key) {
@@ -2877,19 +3063,14 @@
             renderReportTable();
         }
 
-        function renderReportTable() {
+        function getFilteredReports() {
             const mFilter = document.getElementById('filter-rep-month')?.value || 'All';
             const fFilter = document.getElementById('filter-rep-format')?.value || 'All';
             const pFilter = document.getElementById('filter-rep-pillar')?.value || 'All';
             const dFilter = document.getElementById('filter-rep-divisi')?.value || 'All';
             const sFilter = (document.getElementById('filter-rep-search')?.value || '').toLowerCase();
 
-            ['branch', 'date', 'link', 'month', 'format', 'pillar', 'divisi', 'reach', 'views', 'likes', 'comments', 'shares', 'reposts', 'interaksi', 'erViews', 'erReach'].forEach(k => {
-                const ind = document.getElementById(`sort-ind-${k}`);
-                if (ind) ind.textContent = state.reportSort.key === k ? (state.reportSort.dir === 'asc' ? '↑' : '↓') : '';
-            });
-
-            let filtered = state.reports.filter(r => {
+            return state.reports.filter(r => {
                 if (!matchBranchAndPlatform(r)) return false;
                 if (mFilter !== 'All' && getMonthNameFromDate(r.date) !== mFilter) return false;
                 if (fFilter !== 'All' && r.format !== fFilter) return false;
@@ -2898,72 +3079,74 @@
                 if (sFilter && !(r.link || '').toLowerCase().includes(sFilter) && !(r.pillar || '').toLowerCase().includes(sFilter)) return false;
                 return true;
             });
+        }
 
-            const { key, dir } = state.reportSort;
-            const mult = dir === 'asc' ? 1 : -1;
-
-            filtered.sort((a, b) => {
-                const mA = calcMetrics(a);
-                const mB = calcMetrics(b);
-                if (key === 'interaksi') return (mA.totalInteraksi - mB.totalInteraksi) * mult;
-                if (key === 'erViews') return (parseFloat(mA.erViews) - parseFloat(mB.erViews)) * mult;
-                if (key === 'erReach') return (parseFloat(mA.erReach) - parseFloat(mB.erReach)) * mult;
-                if (['reach', 'views', 'likes', 'comments', 'shares', 'reposts'].includes(key)) {
-                    return (Number(a[key] || 0) - Number(b[key] || 0)) * mult;
-                }
-                if (key === 'month') {
-                    return (MONTHS.indexOf(getMonthNameFromDate(a.date)) - MONTHS.indexOf(getMonthNameFromDate(b.date))) * mult;
-                }
-                return String(a[key] || '').localeCompare(String(b[key] || '')) * mult;
-            });
-
+        function renderReportTable() {
             const tbody = document.getElementById('report-table-body');
             if (!tbody) return;
 
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="17" class="py-8 text-center text-xs text-slate-400">Tidak ada data postingan yang sesuai filter.</td></tr>`;
+            // Update sort indicators
+            ['branch', 'date', 'link', 'month', 'format', 'pillar', 'divisi', 'reach', 'views', 'likes', 'comments', 'shares', 'reposts', 'interaksi', 'erViews', 'erReach'].forEach(k => {
+                const ind = document.getElementById(`sort-ind-${k}`);
+                if (ind) ind.textContent = state.reportSort.key === k ? (state.reportSort.dir === 'asc' ? '↑' : '↓') : '';
+            });
+
+            const rows = getFilteredReports().map(r => {
+                const m = calcMetrics(r);
+                return {
+                    ...r,
+                    monthName: getMonthNameFromDate(r.date),
+                    interaksi: m.totalInteraksi,
+                    erViewsNum: parseFloat(m.erViews),
+                    erReachNum: parseFloat(m.erReach),
+                    erViewsStr: m.erViews,
+                    erReachStr: m.erReach
+                };
+            });
+
+            const { key, dir } = state.reportSort;
+            const mult = dir === 'asc' ? 1 : -1;
+            rows.sort((a, b) => {
+                if (key === 'interaksi') return (a.interaksi - b.interaksi) * mult;
+                if (key === 'erViews') return (a.erViewsNum - b.erViewsNum) * mult;
+                if (key === 'erReach') return (a.erReachNum - b.erReachNum) * mult;
+                if (key === 'month') return (MONTHS.indexOf(a.monthName) - MONTHS.indexOf(b.monthName)) * mult;
+                if (typeof a[key] === 'number') return (a[key] - b[key]) * mult;
+                return String(a[key] || '').localeCompare(String(b[key] || '')) * mult;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="17" class="py-8 text-center text-xs text-slate-400">Tidak ada data postingan pada filter yang dipilih.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map(r => {
-                const m = calcMetrics(r);
-                const mName = getMonthNameFromDate(r.date);
-                return `
-                    <tr class="hover:bg-slate-50/90 transition-colors">
-                        <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">
-                            ${r.branch} <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600 font-medium">${r.platform}</span>
-                        </td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${formatIndoDate(r.date)}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 max-w-[200px] truncate">
-                            <a href="${r.link}" target="_blank" class="text-blue-600 hover:underline">${r.link}</a>
-                        </td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${mName}</td>
-                        <td class="py-2 px-3 border-r border-slate-200">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getFormatBadgeClass(r.format)}">${r.format}</span>
-                        </td>
-                        <td class="py-2 px-3 border-r border-slate-200">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getPillarBadgeClass(r.pillar)}">${r.pillar}</span>
-                        </td>
-                        <td class="py-2 px-3 border-r border-slate-200">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getDivisiBadgeClass(r.divisi)}">${r.divisi}</span>
-                        </td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right font-medium">${Number(r.reach || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right font-semibold text-slate-900">${Number(r.views || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right">${Number(r.likes || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right">${Number(r.comments || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right">${Number(r.shares || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right">${Number(r.reposts || 0).toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right font-bold text-slate-900">${m.totalInteraksi.toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right font-semibold text-blue-700">${m.erViews}%</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-right font-semibold text-emerald-700">${m.erReach}%</td>
-                        <td class="py-2 px-3 text-center">
-                            <button onclick="deleteReport(${r.id})" class="text-slate-400 hover:text-red-600 p-1" title="Hapus Baris">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${r.branch} • ${r.platform}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${formatIndoDate(r.date)}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 max-w-[180px] truncate">
+                        <a href="${r.link}" target="_blank" class="text-blue-600 hover:underline">${r.link}</a>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${r.monthName}</td>
+                    <td class="py-2 px-3 border-r border-slate-200"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getFormatBadgeClass(r.format)}">${r.format}</span></td>
+                    <td class="py-2 px-3 border-r border-slate-200"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getPillarBadgeClass(r.pillar)}">${r.pillar}</span></td>
+                    <td class="py-2 px-3 border-r border-slate-200"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getDivisiBadgeClass(r.divisi)}">${r.divisi}</span></td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${Number(r.reach).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono font-semibold">${Number(r.views).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${Number(r.likes).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${Number(r.comments).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${Number(r.shares).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${Number(r.reposts).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono font-bold text-slate-900">${r.interaksi.toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${r.erViewsStr}%</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-right font-mono">${r.erReachStr}%</td>
+                    <td class="py-2 px-3 text-center">
+                        <button onclick="deleteReportItem(${r.id})" class="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50" title="Hapus Data">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
             lucide.createIcons();
         }
 
@@ -2974,7 +3157,7 @@
                 date: document.getElementById('rep-date').value,
                 branch: document.getElementById('rep-branch').value,
                 platform: document.getElementById('rep-platform').value,
-                link: document.getElementById('rep-link').value,
+                link: document.getElementById('rep-link').value.trim(),
                 format: document.getElementById('rep-format').value,
                 pillar: document.getElementById('rep-pillar').value,
                 divisi: document.getElementById('rep-divisi').value,
@@ -2988,66 +3171,99 @@
             e.target.reset();
             closeModal('modal-report');
             refreshAllViews(true);
-            showToast('Data laporan disimpan ke cloud!');
+            showToast('Laporan performa berhasil disimpan & disinkronkan!');
         }
 
-        function deleteReport(id) {
+        function deleteReportItem(id) {
             state.reports = state.reports.filter(r => r.id !== id);
             refreshAllViews(true);
             showToast('Baris laporan dihapus.');
         }
 
         function exportReportCSV() {
-            const headers = ['Tanggal Postingan', 'Link Post', 'Bulan Postingan', 'Jenis Postingan', 'Konten Pilar', 'Divisi', 'Reach', 'Views', 'Like', 'Comment', 'Share', 'Repost', 'Total Interaksi', 'ER Views', 'ER Reach'];
-            const rows = state.reports.filter(r => matchBranchAndPlatform(r)).map(r => {
+            const rows = getFilteredReports();
+            const headers = ['Cabang', 'Platform', 'Tanggal Postingan', 'Link Post', 'Bulan', 'Jenis Postingan', 'Konten Pilar', 'Divisi', 'Reach', 'Views', 'Like', 'Comment', 'Share', 'Repost', 'Total Interaksi', 'ER Views (%)', 'ER Reach (%)'];
+            const lines = rows.map(r => {
                 const m = calcMetrics(r);
                 return [
-                    formatIndoDate(r.date),
-                    r.link,
-                    getMonthNameFromDate(r.date),
-                    r.format,
-                    r.pillar,
-                    r.divisi,
-                    r.reach,
-                    r.views,
-                    r.likes,
-                    r.comments,
-                    r.shares,
-                    r.reposts,
-                    m.totalInteraksi,
-                    m.erViews,
-                    m.erReach
-                ].map(v => `"${v}"`).join(',');
+                    r.branch, r.platform, r.date, r.link, getMonthNameFromDate(r.date),
+                    r.format, r.pillar, r.divisi, r.reach, r.views, r.likes, r.comments, r.shares, r.reposts,
+                    m.totalInteraksi, m.erViews, m.erReach
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
             });
-            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const csv = '\uFEFF' + [headers.join(','), ...lines].join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Laporan_Konten_Honda_Bintang_${state.branch}_${state.platform}.csv`;
+            a.download = `Laporan_Konten_Honda_Bintang_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('File CSV berhasil diunduh!');
+            showToast('CSV Laporan Konten berhasil diunduh!');
         }
 
         function downloadTemplateCSV() {
-            const sample = [
-                'Tanggal Postingan,Link Post,Bulan Postingan,Jenis Postingan,Konten Pilar,Divisi,Reach,Views,Like,Comment,Share,Repost',
-                '"1 December 2026","https://www.instagram.com/reel/contoh1/","December","Reels","Promosi","Sales",1200,2450,45,3,6,2',
-                '"3 December 2026","https://www.tiktok.com/@hondabintang/video/contoh2","December","Reels","Edukasi","Service/Part",3400,5120,110,12,18,5'
-            ].join('\n');
-            const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
+            const template = 'Tanggal Postingan,Platform,Link Post,Jenis Postingan,Konten Pilar,Divisi,Reach,Views,Like,Comment,Share,Repost\n2026-12-01,Instagram,https://www.instagram.com/reel/contoh/,Reels,Promosi,Sales,2500,4800,120,14,22,5';
+            const blob = new Blob(['\uFEFF' + template], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'Template_Laporan_Honda_Bintang.csv';
+            a.download = 'Template_Laporan_Konten_Honda_Bintang.csv';
             a.click();
             URL.revokeObjectURL(url);
         }
 
-        // =====================================================================
-        // RANGKUMAN PERFORMA (SUB-TAB 2)
-        // =====================================================================
+        function processCSVUpload() {
+            const fileInput = document.getElementById('csv-file-input');
+            const file = fileInput?.files?.[0];
+            if (!file) {
+                showToast('Pilih file CSV terlebih dahulu.');
+                return;
+            }
+            const targetBranch = document.getElementById('csv-target-branch').value;
+            const mode = document.getElementById('csv-import-mode').value;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+                if (lines.length < 2) {
+                    showToast('File CSV kosong atau tidak memiliki data.');
+                    return;
+                }
+                const imported = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                    if (cols.length < 6) continue;
+                    imported.push({
+                        id: Date.now() + i,
+                        date: cols[0] || '2026-12-01',
+                        branch: targetBranch,
+                        platform: cols[1] || 'Instagram',
+                        link: cols[2] || 'https://www.instagram.com',
+                        format: cols[3] || 'Reels',
+                        pillar: cols[4] || 'Promosi',
+                        divisi: cols[5] || 'Sales',
+                        reach: Number(cols[6]) || 0,
+                        views: Number(cols[7]) || 0,
+                        likes: Number(cols[8]) || 0,
+                        comments: Number(cols[9]) || 0,
+                        shares: Number(cols[10]) || 0,
+                        reposts: Number(cols[11]) || 0
+                    });
+                }
+                if (mode === 'replace') {
+                    state.reports = state.reports.filter(r => r.branch !== targetBranch).concat(imported);
+                } else {
+                    state.reports = state.reports.concat(imported);
+                }
+                fileInput.value = '';
+                closeModal('modal-csv');
+                refreshAllViews(true);
+                showToast(`${imported.length} baris CSV berhasil diimpor & disinkronkan!`);
+            };
+            reader.readAsText(file);
+        }
+
+        // SUB-TAB 2: RANGKUMAN PERFORMA
         function setSummaryFilterMode(mode) {
             state.summaryFilterMode = mode;
             document.querySelectorAll('.sum-mode-btn').forEach(btn => {
@@ -3064,943 +3280,349 @@
 
         function renderPerformanceSummary() {
             const titleEl = document.getElementById('summary-heading-title');
-            let periodLabel = '';
-
             const filtered = state.reports.filter(r => {
                 if (!matchBranchAndPlatform(r)) return false;
                 if (state.summaryFilterMode === 'month') {
                     const mVal = document.getElementById('summary-month-select')?.value || 'November';
                     const yVal = document.getElementById('summary-month-year-select')?.value || '2026';
-                    periodLabel = yVal === 'All' ? mVal.toUpperCase() : `${mVal.toUpperCase()} ${yVal}`;
+                    if (titleEl) titleEl.textContent = `RANGKUMAN PERFORMA ${mVal.toUpperCase()} ${yVal === 'All' ? '' : yVal}`;
                     const matchM = getMonthNameFromDate(r.date) === mVal;
-                    const matchY = yVal === 'All' || (r.date && r.date.startsWith(yVal));
+                    const matchY = yVal === 'All' || (r.date || '').startsWith(yVal);
                     return matchM && matchY;
-                } else if (state.summaryFilterMode === 'range') {
-                    const start = document.getElementById('summary-date-start')?.value || '2026-01-01';
-                    const end = document.getElementById('summary-date-end')?.value || '2026-12-31';
-                    periodLabel = `${formatIndoDate(start)} – ${formatIndoDate(end)}`;
-                    return r.date >= start && r.date <= end;
-                } else {
-                    const yVal = document.getElementById('summary-year-only-select')?.value || '2026';
-                    periodLabel = yVal === 'All' ? 'SEMUA TAHUN' : `TAHUN ${yVal}`;
-                    return yVal === 'All' || (r.date && r.date.startsWith(yVal));
                 }
+                if (state.summaryFilterMode === 'range') {
+                    const s = document.getElementById('summary-date-start')?.value || '2026-11-01';
+                    const e = document.getElementById('summary-date-end')?.value || '2026-11-30';
+                    if (titleEl) titleEl.textContent = `RANGKUMAN PERFORMA (${formatIndoDate(s)} – ${formatIndoDate(e)})`;
+                    return r.date >= s && r.date <= e;
+                }
+                if (state.summaryFilterMode === 'year') {
+                    const yVal = document.getElementById('summary-year-only-select')?.value || '2026';
+                    if (titleEl) titleEl.textContent = yVal === 'All' ? 'RANGKUMAN PERFORMA SEMUA TAHUN' : `RANGKUMAN PERFORMA TAHUN ${yVal}`;
+                    return yVal === 'All' || (r.date || '').startsWith(yVal);
+                }
+                return true;
             });
 
-            if (titleEl) titleEl.textContent = `RANGKUMAN PERFORMA ${periodLabel}`;
+            const totalPost = filtered.length;
+            const totalViews = filtered.reduce((s, r) => s + Number(r.views || 0), 0);
+            const totalReach = filtered.reduce((s, r) => s + Number(r.reach || 0), 0);
+            const totalInteraksi = filtered.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
+            const avgErViews = totalViews > 0 ? ((totalInteraksi / totalViews) * 100).toFixed(2) : '0.00';
+            const avgErReach = totalReach > 0 ? ((totalInteraksi / totalReach) * 100).toFixed(2) : '0.00';
 
-            const sum = buildPerformanceSummaryData(filtered, 'All');
             const topCards = document.getElementById('summary-top-cards');
             if (topCards) {
-                const strips = [
-                    { label: 'TOTAL VIEWS', val: sum.totalViews.toLocaleString('id-ID') },
-                    { label: 'TOTAL REACH', val: sum.totalReach.toLocaleString('id-ID') },
-                    { label: 'TOTAL INTERAKSI', val: sum.totalInteraksi.toLocaleString('id-ID') },
-                    { label: 'ENGAGEMENT RATE', val: sum.avgERReach },
-                    { label: 'TOTAL POST', val: sum.totalPost.toLocaleString('id-ID') },
-                    { label: 'AVG VIEWS / POST', val: sum.avgViews.toLocaleString('id-ID') }
+                const cardsData = [
+                    { label: 'Total Postingan', val: totalPost.toLocaleString('id-ID') },
+                    { label: 'Total Views', val: totalViews.toLocaleString('id-ID') },
+                    { label: 'Total Reach', val: totalReach.toLocaleString('id-ID') },
+                    { label: 'Total Interaksi', val: totalInteraksi.toLocaleString('id-ID') },
+                    { label: 'Rata-rata ER Views', val: `${avgErViews}%` },
+                    { label: 'Rata-rata ER Reach', val: `${avgErReach}%` }
                 ];
-                topCards.innerHTML = strips.map(s => `
-                    <div class="border border-slate-200 rounded-xl overflow-hidden text-center">
-                        <div class="bg-slate-900 text-white text-[10px] font-bold py-1.5 px-2">${s.label}</div>
-                        <div class="py-2.5 px-2 font-display font-extrabold text-sm text-slate-900 bg-slate-50">${s.val}</div>
+                topCards.innerHTML = cardsData.map(c => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-medium text-slate-500">${c.label}</p>
+                        <p class="font-display font-extrabold text-lg text-slate-900 mt-1">${c.val}</p>
                     </div>
                 `).join('');
             }
 
-            document.getElementById('sum-format-body').innerHTML = sum.formats.map(f => `
-                <tr><td class="py-2 px-3 font-semibold">${f.name}</td><td class="py-2 px-2 text-right">${f.post}</td><td class="py-2 px-2 text-right">${f.views.toLocaleString('id-ID')}</td><td class="py-2 px-3 text-right font-bold">${f.avgViews.toLocaleString('id-ID')}</td></tr>
-            `).join('');
+            // Breakdown helpers
+            function renderGroupTable(tbodyId, keyField, isFormatAvg = false) {
+                const el = document.getElementById(tbodyId);
+                if (!el) return;
+                const map = {};
+                filtered.forEach(r => {
+                    const k = r[keyField] || 'Lainnya';
+                    if (!map[k]) map[k] = { post: 0, views: 0, interaksi: 0 };
+                    map[k].post++;
+                    map[k].views += Number(r.views || 0);
+                    map[k].interaksi += calcMetrics(r).totalInteraksi;
+                });
+                const entries = Object.entries(map).sort((a, b) => b[1].views - a[1].views);
+                el.innerHTML = entries.length === 0
+                    ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Tidak ada data</td></tr>`
+                    : entries.map(([name, d]) => `
+                        <tr>
+                            <td class="py-2 px-3 font-semibold text-slate-800">${name}</td>
+                            <td class="py-2 px-2 text-right">${d.post}</td>
+                            <td class="py-2 px-2 text-right font-mono">${d.views.toLocaleString('id-ID')}</td>
+                            <td class="py-2 px-3 text-right font-mono font-semibold">${(isFormatAvg ? Math.round(d.views / d.post) : d.interaksi).toLocaleString('id-ID')}</td>
+                        </tr>
+                    `).join('');
+            }
 
-            document.getElementById('sum-pillar-body').innerHTML = sum.pillars.map(p => `
-                <tr><td class="py-2 px-3 font-semibold">${p.name}</td><td class="py-2 px-2 text-right">${p.post}</td><td class="py-2 px-2 text-right">${p.views.toLocaleString('id-ID')}</td><td class="py-2 px-3 text-right font-bold">${p.interaksi.toLocaleString('id-ID')}</td></tr>
-            `).join('');
+            renderGroupTable('sum-format-body', 'format', true);
+            renderGroupTable('sum-pillar-body', 'pillar', false);
+            renderGroupTable('sum-divisi-body', 'divisi', false);
 
-            document.getElementById('sum-divisi-body').innerHTML = sum.divisis.map(d => `
-                <tr><td class="py-2 px-3 font-semibold">${d.name}</td><td class="py-2 px-2 text-right">${d.post}</td><td class="py-2 px-2 text-right">${d.views.toLocaleString('id-ID')}</td><td class="py-2 px-3 text-right font-bold">${d.interaksi.toLocaleString('id-ID')}</td></tr>
-            `).join('');
+            // Top 5 Best & Bottom 5
+            const byViewsDesc = [...filtered].sort((a, b) => Number(b.views) - Number(a.views));
+            const top5 = byViewsDesc.slice(0, 5);
+            const bottom5 = [...filtered].sort((a, b) => Number(a.views) - Number(b.views)).slice(0, 5);
 
-            document.getElementById('sum-top5-body').innerHTML = sum.top5.length === 0
-                ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada data</td></tr>`
-                : sum.top5.map(t => `
-                    <tr>
-                        <td class="py-2 px-3">${t.date}</td>
-                        <td class="py-2 px-2 max-w-[140px] truncate"><a href="${t.link}" target="_blank" class="text-blue-600 hover:underline">${t.link}</a></td>
-                        <td class="py-2 px-2 font-semibold">${t.pillar}</td>
-                        <td class="py-2 px-3 text-right font-bold text-emerald-700">${t.views.toLocaleString('id-ID')}</td>
-                    </tr>
-                `).join('');
-
-            document.getElementById('sum-bottom5-body').innerHTML = sum.bottom5.length === 0
-                ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada data</td></tr>`
-                : sum.bottom5.map(t => `
-                    <tr>
-                        <td class="py-2 px-3">${t.date}</td>
-                        <td class="py-2 px-2 max-w-[140px] truncate"><a href="${t.link}" target="_blank" class="text-blue-600 hover:underline">${t.link}</a></td>
-                        <td class="py-2 px-2 font-semibold">${t.pillar}</td>
-                        <td class="py-2 px-3 text-right font-bold text-red-600">${t.views.toLocaleString('id-ID')}</td>
-                    </tr>
-                `).join('');
+            const renderTopList = (tbodyId, list) => {
+                const el = document.getElementById(tbodyId);
+                if (!el) return;
+                el.innerHTML = list.length === 0
+                    ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Tidak ada data</td></tr>`
+                    : list.map(r => `
+                        <tr>
+                            <td class="py-2 px-3 text-slate-600">${formatIndoDate(r.date)}</td>
+                            <td class="py-2 px-2 max-w-[160px] truncate"><a href="${r.link}" target="_blank" class="text-blue-600 hover:underline">${r.link}</a></td>
+                            <td class="py-2 px-2">${r.pillar}</td>
+                            <td class="py-2 px-3 text-right font-mono font-bold">${Number(r.views).toLocaleString('id-ID')}</td>
+                        </tr>
+                    `).join('');
+            };
+            renderTopList('sum-top5-body', top5);
+            renderTopList('sum-bottom5-body', bottom5);
         }
 
-        // =====================================================================
-        // REKAPAN TAHUNAN & TARGET KPI (SUB-TAB 3)
-        // =====================================================================
+        // SUB-TAB 3: REKAPAN TAHUNAN & TARGET KPI
         function changeAnnualYear(yr) {
             state.annualYear = yr;
             renderAnnualRecap();
         }
 
-        function renderAnnualRecap() {
-            const yr = state.annualYear;
-            const heading = document.getElementById('annual-heading-title');
-            if (heading) heading.textContent = `Rekapan Tahunan & Capaian Target KPI — ${yr}`;
-
-            const targets = state.annualTargets[yr] || state.annualTargets['2026'];
-            const yearReports = state.reports.filter(r => matchBranchAndPlatform(r) && r.date && r.date.startsWith(yr));
-
-            const rowsData = MONTHS.map(m => {
-                const sub = yearReports.filter(r => getMonthNameFromDate(r.date) === m);
-                const post = sub.length;
-                const interaksi = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
-                const reach = sub.reduce((s, r) => s + Number(r.reach || 0), 0);
-                const views = sub.reduce((s, r) => s + Number(r.views || 0), 0);
-                const er = reach > 0 ? Number(((interaksi / reach) * 100).toFixed(2)) : 0;
-
-                const t = targets[m] || { interaksi: 500, reach: 10000, views: 20000 };
-                const pctInter = t.interaksi > 0 ? ((interaksi / t.interaksi) * 100) : 0;
-                const pctReach = t.reach > 0 ? ((reach / t.reach) * 100) : 0;
-                const pctViews = t.views > 0 ? ((views / t.views) * 100) : 0;
-
-                return { month: m, post, interaksi, reach, views, er, tInter: t.interaksi, pctInter, tReach: t.reach, pctReach, tViews: t.views, pctViews };
-            });
-
-            const totPost = rowsData.reduce((s, r) => s + r.post, 0);
-            const totInter = rowsData.reduce((s, r) => s + r.interaksi, 0);
-            const totReach = rowsData.reduce((s, r) => s + r.reach, 0);
-            const totViews = rowsData.reduce((s, r) => s + r.views, 0);
-            const totTInter = rowsData.reduce((s, r) => s + r.tInter, 0);
-            const totTReach = rowsData.reduce((s, r) => s + r.tReach, 0);
-            const totTViews = rowsData.reduce((s, r) => s + r.tViews, 0);
-
-            const kpiCards = document.getElementById('annual-kpi-cards');
-            if (kpiCards) {
-                const cards = [
-                    { label: 'Capaian Views Tahunan', actual: totViews, target: totTViews, color: 'bg-honda-red' },
-                    { label: 'Capaian Reach Tahunan', actual: totReach, target: totTReach, color: 'bg-blue-600' },
-                    { label: 'Capaian Interaksi Tahunan', actual: totInter, target: totTInter, color: 'bg-amber-500' },
-                    { label: 'Total Konten Tayang', actual: totPost, target: 300, color: 'bg-emerald-600' }
-                ];
-                kpiCards.innerHTML = cards.map(c => {
-                    const pct = c.target > 0 ? Math.min(100, Math.round((c.actual / c.target) * 100)) : 0;
-                    const realPct = c.target > 0 ? ((c.actual / c.target) * 100).toFixed(1) : '0.0';
-                    return `
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold text-slate-500">${c.label}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white border border-slate-200 text-slate-800">${realPct}%</span>
-                            </div>
-                            <div class="flex items-baseline justify-between">
-                                <span class="font-display font-extrabold text-xl text-slate-900">${c.actual.toLocaleString('id-ID')}</span>
-                                <span class="text-[11px] text-slate-400">/ ${c.target.toLocaleString('id-ID')}</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                                <div class="h-full ${c.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const pctCell = (val) => {
-                const cls = val >= 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700';
-                return `<td class="py-2 px-2.5 text-right font-bold ${cls}">${val.toFixed(2)}%</td>`;
-            };
-
-            const tbody = document.getElementById('annual-table-body');
-            if (tbody) {
-                tbody.innerHTML = rowsData.map(r => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2 px-3 font-semibold text-slate-800">${r.month}</td>
-                        <td class="py-2 px-2.5 text-right">${r.post}</td>
-                        <td class="py-2 px-2.5 text-right font-semibold">${r.interaksi.toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-2.5 text-right">${r.reach.toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-2.5 text-right font-semibold">${r.views.toLocaleString('id-ID')}</td>
-                        <td class="py-2 px-2.5 text-right bg-amber-50/50">${r.tInter.toLocaleString('id-ID')}</td>
-                        ${pctCell(r.pctInter)}
-                        <td class="py-2 px-2.5 text-right bg-amber-50/50">${r.tReach.toLocaleString('id-ID')}</td>
-                        ${pctCell(r.pctReach)}
-                        <td class="py-2 px-2.5 text-right bg-amber-50/50">${r.tViews.toLocaleString('id-ID')}</td>
-                        ${pctCell(r.pctViews)}
-                    </tr>
-                `).join('') + `
-                    <tr class="bg-emerald-600 text-white font-bold">
-                        <td class="py-2.5 px-3">TOTAL ${yr}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totPost}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totInter.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totReach.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totViews.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTInter.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTInter > 0 ? ((totInter / totTInter) * 100).toFixed(2) : '0.00'}%</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTReach.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTReach > 0 ? ((totReach / totTReach) * 100).toFixed(2) : '0.00'}%</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTViews.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-2.5 text-right">${totTViews > 0 ? ((totViews / totTViews) * 100).toFixed(2) : '0.00'}%</td>
-                    </tr>
-                `;
-            }
-
-            renderAnnualCharts(rowsData);
-        }
-
-        function renderAnnualCharts(rowsData) {
-            if (typeof Chart === 'undefined') return;
-            const labels = rowsData.map(r => r.month.slice(0, 3));
-
-            Object.values(annualCharts).forEach(ch => ch && ch.destroy());
-            annualCharts = {};
-
-            const commonOpts = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
-                scales: {
-                    x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-                    y: { beginAtZero: true, ticks: { font: { size: 10 } } }
-                }
-            };
-
-            const ctxViews = document.getElementById('chart-annual-views');
-            if (ctxViews) {
-                annualCharts.views = new Chart(ctxViews, {
-                    type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [
-                            { label: 'Realisasi Views', data: rowsData.map(r => r.views), backgroundColor: '#CC0000', borderRadius: 6, order: 2 },
-                            { label: 'Target Views', data: rowsData.map(r => r.tViews), type: 'line', borderColor: '#0F172A', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, order: 1 }
-                        ]
-                    },
-                    options: commonOpts
-                });
-            }
-
-            const ctxReach = document.getElementById('chart-annual-reach');
-            if (ctxReach) {
-                annualCharts.reach = new Chart(ctxReach, {
-                    type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [
-                            { label: 'Realisasi Reach', data: rowsData.map(r => r.reach), backgroundColor: '#2563EB', borderRadius: 6, order: 2 },
-                            { label: 'Target Reach', data: rowsData.map(r => r.tReach), type: 'line', borderColor: '#0F172A', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, order: 1 }
-                        ]
-                    },
-                    options: commonOpts
-                });
-            }
-
-            const ctxInter = document.getElementById('chart-annual-interaksi');
-            if (ctxInter) {
-                annualCharts.inter = new Chart(ctxInter, {
-                    type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [
-                            { label: 'Total Interaksi', data: rowsData.map(r => r.interaksi), backgroundColor: '#F59E0B', borderRadius: 6, order: 2 },
-                            { label: 'Target Interaksi', data: rowsData.map(r => r.tInter), type: 'line', borderColor: '#0F172A', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, order: 1 }
-                        ]
-                    },
-                    options: commonOpts
-                });
-            }
-
-            const ctxPosts = document.getElementById('chart-annual-posts');
-            if (ctxPosts) {
-                annualCharts.posts = new Chart(ctxPosts, {
-                    type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [
-                            { label: 'Jumlah Post', data: rowsData.map(r => r.post), backgroundColor: '#10B981', borderRadius: 6, yAxisID: 'y' },
-                            { label: 'ER Reach (%)', data: rowsData.map(r => r.er), type: 'line', borderColor: '#6366F1', borderWidth: 2, pointRadius: 3, yAxisID: 'y1' }
-                        ]
-                    },
-                    options: {
-                        ...commonOpts,
-                        scales: {
-                            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-                            y: { beginAtZero: true, position: 'left', ticks: { font: { size: 10 } } },
-                            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
-                        }
-                    }
-                });
-            }
-        }
-
         function openTargetKpiModal() {
             const yr = state.annualYear;
-            document.getElementById('modal-target-title').textContent = `Update Target KPI Tahun ${yr}`;
-            const targets = state.annualTargets[yr] || state.annualTargets['2026'];
-
-            const tbody = document.getElementById('target-kpi-form-body');
+            document.getElementById('modal-kpi-title').textContent = `Atur Target KPI Bulanan — Tahun ${yr}`;
+            const targets = state.annualTargets[yr] || {};
+            const tbody = document.getElementById('kpi-modal-tbody');
             tbody.innerHTML = MONTHS.map(m => {
-                const t = targets[m] || { interaksi: 500, reach: 10000, views: 20000 };
+                const t = targets[m] || { interaksi: 400, reach: 8000, views: 18000 };
                 return `
                     <tr>
                         <td class="py-2 px-3 font-bold text-slate-800">${m}</td>
-                        <td class="py-1.5 px-3"><input type="number" id="tk-inter-${m}" value="${t.interaksi}" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 text-xs"></td>
-                        <td class="py-1.5 px-3"><input type="number" id="tk-reach-${m}" value="${t.reach}" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 text-xs"></td>
-                        <td class="py-1.5 px-3"><input type="number" id="tk-views-${m}" value="${t.views}" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 text-xs"></td>
+                        <td class="py-2 px-3"><input type="number" name="kpi-int-${m}" value="${t.interaksi}" class="w-full px-2 py-1 rounded border border-slate-300"></td>
+                        <td class="py-2 px-3"><input type="number" name="kpi-rch-${m}" value="${t.reach}" class="w-full px-2 py-1 rounded border border-slate-300"></td>
+                        <td class="py-2 px-3"><input type="number" name="kpi-vws-${m}" value="${t.views}" class="w-full px-2 py-1 rounded border border-slate-300"></td>
                     </tr>
                 `;
             }).join('');
             openModal('modal-target-kpi');
         }
 
-        function applyBulkTargetToForm() {
-            const inter = document.getElementById('bulk-target-interaksi').value;
-            const reach = document.getElementById('bulk-target-reach').value;
-            const views = document.getElementById('bulk-target-views').value;
-            MONTHS.forEach(m => {
-                if (inter !== '') document.getElementById(`tk-inter-${m}`).value = inter;
-                if (reach !== '') document.getElementById(`tk-reach-${m}`).value = reach;
-                if (views !== '') document.getElementById(`tk-views-${m}`).value = views;
-            });
-            showToast('Nilai target diterapkan ke seluruh 12 bulan!');
-        }
-
-        function copyTargetsFromPrevYear() {
-            const prevYr = String(Number(state.annualYear) - 1);
-            const prevTargets = state.annualTargets[prevYr];
-            if (!prevTargets) {
-                showToast(`Data target tahun ${prevYr} tidak tersedia.`);
-                return;
-            }
-            MONTHS.forEach(m => {
-                document.getElementById(`tk-inter-${m}`).value = prevTargets[m]?.interaksi || 500;
-                document.getElementById(`tk-reach-${m}`).value = prevTargets[m]?.reach || 10000;
-                document.getElementById(`tk-views-${m}`).value = prevTargets[m]?.views || 20000;
-            });
-            showToast(`Target tahun ${prevYr} berhasil disalin!`);
-        }
-
-        function saveTargetKpiForm(e) {
+        function handleSaveTargetKpi(e) {
             e.preventDefault();
             const yr = state.annualYear;
             if (!state.annualTargets[yr]) state.annualTargets[yr] = {};
+            const formData = new FormData(e.target);
             MONTHS.forEach(m => {
                 state.annualTargets[yr][m] = {
-                    interaksi: Number(document.getElementById(`tk-inter-${m}`).value) || 0,
-                    reach: Number(document.getElementById(`tk-reach-${m}`).value) || 0,
-                    views: Number(document.getElementById(`tk-views-${m}`).value) || 0
+                    interaksi: Number(formData.get(`kpi-int-${m}`)) || 0,
+                    reach: Number(formData.get(`kpi-rch-${m}`)) || 0,
+                    views: Number(formData.get(`kpi-vws-${m}`)) || 0
                 };
             });
             closeModal('modal-target-kpi');
-            persistWorkspace();
-            renderAnnualRecap();
-            showToast(`Target KPI Tahun ${yr} disimpan ke cloud!`);
+            refreshAllViews(true);
+            showToast(`Target KPI Tahun ${yr} disimpan & disinkronkan!`);
         }
 
-        // =====================================================================
-        // DOWNLOAD LAPORAN LENGKAP (DATA RANGKUMAN PERFORMA — PDF / XLS / CSV)
-        // =====================================================================
-        function openDownloadFullModal() {
-            document.getElementById('dl-branch-all').checked = true;
-            document.querySelectorAll('input[name="dl-branch"]').forEach(cb => cb.checked = true);
-            document.getElementById('dl-plat-all').checked = true;
-            document.querySelectorAll('input[name="dl-plat"]').forEach(cb => cb.checked = true);
-            document.getElementById('dl-period').value = '2026';
-            document.getElementById('dl-format').value = 'pdf';
-            updateDlPreviewCount();
-            openModal('modal-download-full');
-        }
+        function renderAnnualRecap() {
+            const yr = state.annualYear;
+            const titleEl = document.getElementById('annual-heading-title');
+            if (titleEl) titleEl.textContent = `Rekapan Tahunan & Capaian Target KPI — ${yr}`;
 
-        function toggleDlGroup(group, isChecked) {
-            document.querySelectorAll(`input[name="dl-${group}"]`).forEach(cb => {
-                cb.checked = isChecked;
-            });
-            updateDlPreviewCount();
-        }
+            const yearReports = state.reports.filter(r => matchBranchAndPlatform(r) && (r.date || '').startsWith(yr));
+            const targets = state.annualTargets[yr] || {};
 
-        function syncDlSelectAll(group) {
-            const boxes = Array.from(document.querySelectorAll(`input[name="dl-${group}"]`));
-            const allChecked = boxes.every(cb => cb.checked);
-            document.getElementById(`dl-${group}-all`).checked = allChecked;
-            updateDlPreviewCount();
-        }
+            let totPost = 0, totInt = 0, totReach = 0, totViews = 0;
+            let tgtInt = 0, tgtReach = 0, tgtViews = 0;
 
-        function getFilteredDownloadReports() {
-            const selectedBranches = Array.from(document.querySelectorAll('input[name="dl-branch"]:checked')).map(cb => cb.value);
-            const selectedPlats = Array.from(document.querySelectorAll('input[name="dl-plat"]:checked')).map(cb => cb.value);
-            const period = document.getElementById('dl-period')?.value || '2026';
+            const monthlySeries = MONTHS.map(m => {
+                const mReps = yearReports.filter(r => getMonthNameFromDate(r.date) === m);
+                const post = mReps.length;
+                const interaksi = mReps.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
+                const reach = mReps.reduce((s, r) => s + Number(r.reach || 0), 0);
+                const views = mReps.reduce((s, r) => s + Number(r.views || 0), 0);
+                const t = targets[m] || { interaksi: 400, reach: 8000, views: 18000 };
 
-            const filtered = state.reports.filter(r => {
-                const matchB = selectedBranches.includes(r.branch);
-                const matchP = selectedPlats.includes(r.platform);
-                const matchY = period === 'All' || (r.date && r.date.startsWith(period));
-                return matchB && matchP && matchY;
-            }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                totPost += post; totInt += interaksi; totReach += reach; totViews += views;
+                tgtInt += t.interaksi; tgtReach += t.reach; tgtViews += t.views;
 
-            return { filtered, selectedBranches, selectedPlats, period };
-        }
-
-        function updateDlPreviewCount() {
-            const { filtered } = getFilteredDownloadReports();
-            const countEl = document.getElementById('dl-preview-count');
-            if (countEl) {
-                countEl.textContent = `${filtered.length} postingan direkap`;
-            }
-        }
-
-        document.addEventListener('change', (e) => {
-            if (e.target && e.target.id === 'dl-period') {
-                updateDlPreviewCount();
-            }
-        });
-
-        function buildPerformanceSummaryData(filtered, period) {
-            const totalPost = filtered.length;
-            const totalViews = filtered.reduce((s, r) => s + Number(r.views || 0), 0);
-            const totalReach = filtered.reduce((s, r) => s + Number(r.reach || 0), 0);
-            const totalInteraksi = filtered.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
-            const avgERReach = totalReach > 0 ? ((totalInteraksi / totalReach) * 100).toFixed(2) + '%' : '0.00%';
-            const avgERViews = totalViews > 0 ? ((totalInteraksi / totalViews) * 100).toFixed(2) + '%' : '0.00%';
-            const avgViews = totalPost > 0 ? Math.round(totalViews / totalPost) : 0;
-
-            const formats = ['Reels', 'Carousel', 'Single Image', 'Thread Text'].map(f => {
-                const sub = filtered.filter(r => r.format === f);
-                const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
-                const rc = sub.reduce((s, r) => s + Number(r.reach || 0), 0);
-                const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
                 return {
-                    name: f,
-                    post: sub.length,
-                    views: v,
-                    reach: rc,
-                    interaksi: inter,
-                    avgViews: sub.length ? Math.round(v / sub.length) : 0
+                    month: m,
+                    post,
+                    interaksi,
+                    reach,
+                    views,
+                    tInt: t.interaksi,
+                    tReach: t.reach,
+                    tViews: t.views,
+                    pctInt: t.interaksi > 0 ? Math.round((interaksi / t.interaksi) * 100) : 0,
+                    pctReach: t.reach > 0 ? Math.round((reach / t.reach) * 100) : 0,
+                    pctViews: t.views > 0 ? Math.round((views / t.views) * 100) : 0,
+                    erReach: reach > 0 ? Number(((interaksi / reach) * 100).toFixed(2)) : 0
                 };
             });
 
-            const pillars = ['Promosi', 'Edukasi', 'Trend', 'Product Knowledge', 'Greeting', 'Branding', 'Testimoni'].map(p => {
-                const sub = filtered.filter(r => r.pillar === p);
-                const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
-                const rc = sub.reduce((s, r) => s + Number(r.reach || 0), 0);
-                const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
-                return {
-                    name: p,
-                    post: sub.length,
-                    views: v,
-                    reach: rc,
-                    interaksi: inter,
-                    avgViews: sub.length ? Math.round(v / sub.length) : 0
-                };
-            });
-
-            const divisis = ['Sales', 'Service/Part', 'Body & Paint', 'Dealer'].map(d => {
-                const sub = filtered.filter(r => r.divisi === d);
-                const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
-                const rc = sub.reduce((s, r) => s + Number(r.reach || 0), 0);
-                const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
-                return {
-                    name: d,
-                    post: sub.length,
-                    views: v,
-                    reach: rc,
-                    interaksi: inter,
-                    avgViews: sub.length ? Math.round(v / sub.length) : 0
-                };
-            });
-
-            const monthly = MONTHS.map(m => {
-                const sub = filtered.filter(r => getMonthNameFromDate(r.date) === m);
-                const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
-                const rc = sub.reduce((s, r) => s + Number(r.reach || 0), 0);
-                const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
-                const er = rc > 0 ? ((inter / rc) * 100).toFixed(2) + '%' : '0.00%';
-                return { month: m, post: sub.length, views: v, reach: rc, interaksi: inter, er };
-            }).filter(m => period.length === 4 || period === 'All' ? true : m.post > 0);
-
-            const top5 = [...filtered].sort((a, b) => b.views - a.views).slice(0, 5).map(r => ({
-                date: formatIndoDate(r.date),
-                branch: r.branch,
-                platform: r.platform,
-                pillar: r.pillar,
-                format: r.format,
-                views: Number(r.views || 0),
-                reach: Number(r.reach || 0),
-                interaksi: calcMetrics(r).totalInteraksi,
-                link: r.link
-            }));
-
-            const bottom5 = [...filtered].sort((a, b) => a.views - b.views).slice(0, 5).map(r => ({
-                date: formatIndoDate(r.date),
-                branch: r.branch,
-                platform: r.platform,
-                pillar: r.pillar,
-                format: r.format,
-                views: Number(r.views || 0),
-                reach: Number(r.reach || 0),
-                interaksi: calcMetrics(r).totalInteraksi,
-                link: r.link
-            }));
-
-            return {
-                totalPost, totalViews, totalReach, totalInteraksi, avgERReach, avgERViews, avgViews,
-                formats, pillars, divisis, monthly, top5, bottom5
-            };
-        }
-
-        function formatPeriodHuman(period) {
-            if (period === 'All') return 'Semua Periode';
-            if (period.includes('-')) {
-                const [yr, mo] = period.split('-');
-                const mName = MONTHS[parseInt(mo, 10) - 1] || mo;
-                return `${mName} ${yr}`;
-            }
-            return `Tahun ${period}`;
-        }
-
-        function executeDownloadFullReport(e) {
-            e.preventDefault();
-            const { filtered, selectedBranches, selectedPlats, period } = getFilteredDownloadReports();
-
-            if (selectedBranches.length === 0) {
-                showToast('Pilih minimal 1 cabang dealer!');
-                return;
-            }
-            if (selectedPlats.length === 0) {
-                showToast('Pilih minimal 1 platform sosial media!');
-                return;
-            }
-            if (filtered.length === 0) {
-                showToast('Tidak ada data laporan pada pilihan cabang & platform tersebut.');
-                return;
-            }
-
-            const format = document.getElementById('dl-format').value;
-            const branchTag = selectedBranches.length === 2 ? 'Semua_Cabang' : selectedBranches.join('_');
-            const platTag = selectedPlats.length === 3 ? 'Semua_Sosmed' : selectedPlats.join('_');
-            const periodLabel = formatPeriodHuman(period);
-            const fileNameBase = `Rangkuman_Performa_Honda_Bintang_${branchTag}_${platTag}_${period}`;
-            const sum = buildPerformanceSummaryData(filtered, period);
-
-            if (format === 'pdf') {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-                doc.setFillColor(204, 0, 0);
-                doc.rect(0, 0, 210, 26, 'F');
-                doc.setTextColor(255, 255, 255);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(14);
-                doc.text('RANGKUMAN PERFORMA SOSIAL MEDIA', 14, 11);
-                doc.setFontSize(9.5);
-                doc.setFont('helvetica', 'normal');
-                doc.text(`Honda Bintang (${selectedBranches.join(' & ')})  |  Platform: ${selectedPlats.join(', ')}  |  Periode: ${periodLabel}`, 14, 18.5);
-
-                doc.autoTable({
-                    startY: 32,
-                    head: [['Total Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'ER Reach', 'Avg Views/Post']],
-                    body: [[
-                        sum.totalPost.toLocaleString('id-ID'),
-                        sum.totalViews.toLocaleString('id-ID'),
-                        sum.totalReach.toLocaleString('id-ID'),
-                        sum.totalInteraksi.toLocaleString('id-ID'),
-                        sum.avgERReach,
-                        sum.avgViews.toLocaleString('id-ID')
-                    ]],
-                    theme: 'grid',
-                    headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 8.5, halign: 'center' },
-                    bodyStyles: { fontSize: 9.5, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] }
-                });
-
-                let nextY = doc.lastAutoTable.finalY + 7;
-                if (sum.monthly.length > 1) {
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(10);
-                    doc.setTextColor(15, 23, 42);
-                    doc.text('1. REKAP PERFORMA PER BULAN', 14, nextY);
-
-                    doc.autoTable({
-                        startY: nextY + 2.5,
-                        head: [['Bulan', 'Total Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'ER Reach']],
-                        body: sum.monthly.map(m => [
-                            m.month,
-                            m.post,
-                            m.views.toLocaleString('id-ID'),
-                            m.reach.toLocaleString('id-ID'),
-                            m.interaksi.toLocaleString('id-ID'),
-                            m.er
-                        ]),
-                        theme: 'striped',
-                        headStyles: { fillColor: [30, 41, 59], fontSize: 8 },
-                        bodyStyles: { fontSize: 8 },
-                        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                    });
-                    nextY = doc.lastAutoTable.finalY + 7;
-                }
-
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(10);
-                doc.setTextColor(15, 23, 42);
-                doc.text('2. ANALISA PER FORMAT KONTEN', 14, nextY);
-
-                doc.autoTable({
-                    startY: nextY + 2.5,
-                    head: [['Format Konten', 'Total Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views']],
-                    body: sum.formats.map(f => [
-                        f.name, f.post, f.views.toLocaleString('id-ID'), f.reach.toLocaleString('id-ID'), f.interaksi.toLocaleString('id-ID'), f.avgViews.toLocaleString('id-ID')
-                    ]),
-                    theme: 'striped',
-                    headStyles: { fillColor: [37, 99, 235], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                });
-
-                nextY = doc.lastAutoTable.finalY + 7;
-                doc.text('3. ANALISA PILAR KONTEN', 14, nextY);
-                doc.autoTable({
-                    startY: nextY + 2.5,
-                    head: [['Konten Pilar', 'Total Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views']],
-                    body: sum.pillars.map(p => [
-                        p.name, p.post, p.views.toLocaleString('id-ID'), p.reach.toLocaleString('id-ID'), p.interaksi.toLocaleString('id-ID'), p.avgViews.toLocaleString('id-ID')
-                    ]),
-                    theme: 'striped',
-                    headStyles: { fillColor: [37, 99, 235], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                });
-
-                nextY = doc.lastAutoTable.finalY + 7;
-                doc.text('4. RANGKUMAN PER DIVISI', 14, nextY);
-                doc.autoTable({
-                    startY: nextY + 2.5,
-                    head: [['Divisi', 'Total Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views']],
-                    body: sum.divisis.map(d => [
-                        d.name, d.post, d.views.toLocaleString('id-ID'), d.reach.toLocaleString('id-ID'), d.interaksi.toLocaleString('id-ID'), d.avgViews.toLocaleString('id-ID')
-                    ]),
-                    theme: 'striped',
-                    headStyles: { fillColor: [37, 99, 235], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                });
-
-                nextY = doc.lastAutoTable.finalY + 7;
-                doc.text('5. TOP 5 KONTEN TERBAIK (VIEWS TERTINGGI)', 14, nextY);
-                doc.autoTable({
-                    startY: nextY + 2.5,
-                    head: [['Tanggal', 'Cabang / Plat', 'Pilar', 'Views', 'Reach', 'Interaksi']],
-                    body: sum.top5.map(t => [
-                        t.date, `${t.branch} (${t.platform})`, t.pillar, t.views.toLocaleString('id-ID'), t.reach.toLocaleString('id-ID'), t.interaksi.toLocaleString('id-ID')
-                    ]),
-                    theme: 'striped',
-                    headStyles: { fillColor: [5, 150, 105], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                });
-
-                nextY = doc.lastAutoTable.finalY + 7;
-                doc.text('6. TOP 5 KONTEN PERLU EVALUASI (VIEWS TERENDAH)', 14, nextY);
-                doc.autoTable({
-                    startY: nextY + 2.5,
-                    head: [['Tanggal', 'Cabang / Plat', 'Pilar', 'Views', 'Reach', 'Interaksi']],
-                    body: sum.bottom5.map(t => [
-                        t.date, `${t.branch} (${t.platform})`, t.pillar, t.views.toLocaleString('id-ID'), t.reach.toLocaleString('id-ID'), t.interaksi.toLocaleString('id-ID')
-                    ]),
-                    theme: 'striped',
-                    headStyles: { fillColor: [220, 38, 38], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
-                });
-
-                doc.save(`${fileNameBase}.pdf`);
-            } else if (format === 'csv') {
-                const lines = [
-                    `RANGKUMAN PERFORMA SOSIAL MEDIA HONDA BINTANG`,
-                    `Cabang,${selectedBranches.join(' & ')}`,
-                    `Platform,${selectedPlats.join(' & ')}`,
-                    `Periode,${periodLabel}`,
-                    ``,
-                    `RINGKASAN UTAMA`,
-                    `Total Post,Total Views,Total Reach,Total Interaksi,Engagement Rate (Reach),Avg Views/Post`,
-                    `${sum.totalPost},${sum.totalViews},${sum.totalReach},${sum.totalInteraksi},${sum.avgERReach},${sum.avgViews}`,
-                    ``,
-                    `ANALISA PER FORMAT KONTEN`,
-                    `Format,Total Post,Total Views,Total Reach,Total Interaksi,Avg Views`,
-                    ...sum.formats.map(f => `${f.name},${f.post},${f.views},${f.reach},${f.interaksi},${f.avgViews}`),
-                    ``,
-                    `ANALISA PILAR KONTEN`,
-                    `Pilar,Total Post,Total Views,Total Reach,Total Interaksi,Avg Views`,
-                    ...sum.pillars.map(p => `${p.name},${p.post},${p.views},${p.reach},${p.interaksi},${p.avgViews}`),
-                    ``,
-                    `RANGKUMAN PER DIVISI`,
-                    `Divisi,Total Post,Total Views,Total Reach,Total Interaksi,Avg Views`,
-                    ...sum.divisis.map(d => `${d.name},${d.post},${d.views},${d.reach},${d.interaksi},${d.avgViews}`),
-                    ``,
-                    `TOP 5 KONTEN TERBAIK`,
-                    `Tanggal,Cabang,Platform,Pilar,Views,Reach,Interaksi,Link`,
-                    ...sum.top5.map(t => `"${t.date}","${t.branch}","${t.platform}","${t.pillar}",${t.views},${t.reach},${t.interaksi},"${t.link}"`)
+            // 4 Annual KPI Progress Cards
+            const kpiCardsEl = document.getElementById('annual-kpi-cards');
+            if (kpiCardsEl) {
+                const cards = [
+                    { title: 'Total Postingan', actual: totPost, target: 144, suffix: ' post' },
+                    { title: 'Total Interaksi', actual: totInt, target: tgtInt, suffix: '' },
+                    { title: 'Total Reach', actual: totReach, target: tgtReach, suffix: '' },
+                    { title: 'Total Views', actual: totViews, target: tgtViews, suffix: '' }
                 ];
-                const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileNameBase}.csv`;
-                a.click();
-                URL.revokeObjectURL(url);
-            } else {
-                const monthlySection = sum.monthly.length > 1 ? `
-                    <h3>1. REKAP PERFORMA PER BULAN</h3>
-                    <table border="1" cellspacing="0" cellpadding="5">
-                        <tr style="background:#1E293B;color:#FFFFFF;font-weight:bold;">
-                            <th>Bulan</th><th>Total Post</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>ER Reach</th>
-                        </tr>
-                        ${sum.monthly.map(m => `<tr><td>${m.month}</td><td align="right">${m.post}</td><td align="right">${m.views}</td><td align="right">${m.reach}</td><td align="right">${m.interaksi}</td><td align="right">${m.er}</td></tr>`).join('')}
-                    </table>
-                    <br/>
-                ` : '';
-
-                const htmlContent = `
-                    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-                    <head><meta charset="utf-8"></head>
-                    <body>
-                        <h2>RANGKUMAN PERFORMA SOSIAL MEDIA — HONDA BINTANG</h2>
-                        <p><b>Cabang:</b> ${selectedBranches.join(', ')} | <b>Platform:</b> ${selectedPlats.join(', ')} | <b>Periode:</b> ${periodLabel}</p>
-                        <br/>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#0F172A;color:#FFFFFF;font-weight:bold;">
-                                <th>TOTAL POST</th><th>TOTAL VIEWS</th><th>TOTAL REACH</th><th>TOTAL INTERAKSI</th><th>ENGAGEMENT RATE (REACH)</th><th>AVG VIEWS / POST</th>
-                            </tr>
-                            <tr>
-                                <td align="center"><b>${sum.totalPost}</b></td>
-                                <td align="center"><b>${sum.totalViews}</b></td>
-                                <td align="center"><b>${sum.totalReach}</b></td>
-                                <td align="center"><b>${sum.totalInteraksi}</b></td>
-                                <td align="center"><b>${sum.avgERReach}</b></td>
-                                <td align="center"><b>${sum.avgViews}</b></td>
-                            </tr>
-                        </table>
-                        <br/>
-                        ${monthlySection}
-                        <h3>ANALISA PER FORMAT KONTEN</h3>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#2563EB;color:#FFFFFF;font-weight:bold;">
-                                <th>Format</th><th>Total Post</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>Avg Views</th>
-                            </tr>
-                            ${sum.formats.map(f => `<tr><td>${f.name}</td><td align="right">${f.post}</td><td align="right">${f.views}</td><td align="right">${f.reach}</td><td align="right">${f.interaksi}</td><td align="right">${f.avgViews}</td></tr>`).join('')}
-                        </table>
-                        <br/>
-                        <h3>ANALISA PILAR KONTEN</h3>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#2563EB;color:#FFFFFF;font-weight:bold;">
-                                <th>Konten Pilar</th><th>Total Post</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>Avg Views</th>
-                            </tr>
-                            ${sum.pillars.map(p => `<tr><td>${p.name}</td><td align="right">${p.post}</td><td align="right">${p.views}</td><td align="right">${p.reach}</td><td align="right">${p.interaksi}</td><td align="right">${p.avgViews}</td></tr>`).join('')}
-                        </table>
-                        <br/>
-                        <h3>RANGKUMAN PER DIVISI</h3>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#2563EB;color:#FFFFFF;font-weight:bold;">
-                                <th>Divisi</th><th>Total Post</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>Avg Views</th>
-                            </tr>
-                            ${sum.divisis.map(d => `<tr><td>${d.name}</td><td align="right">${d.post}</td><td align="right">${d.views}</td><td align="right">${d.reach}</td><td align="right">${d.interaksi}</td><td align="right">${d.avgViews}</td></tr>`).join('')}
-                        </table>
-                        <br/>
-                        <h3>TOP 5 KONTEN TERBAIK</h3>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#059669;color:#FFFFFF;font-weight:bold;">
-                                <th>Tanggal</th><th>Cabang</th><th>Platform</th><th>Pilar</th><th>Views</th><th>Reach</th><th>Interaksi</th><th>Link Post</th>
-                            </tr>
-                            ${sum.top5.map(t => `<tr><td>${t.date}</td><td>${t.branch}</td><td>${t.platform}</td><td>${t.pillar}</td><td align="right">${t.views}</td><td align="right">${t.reach}</td><td align="right">${t.interaksi}</td><td>${t.link}</td></tr>`).join('')}
-                        </table>
-                        <br/>
-                        <h3>TOP 5 KONTEN TERBURUK</h3>
-                        <table border="1" cellspacing="0" cellpadding="5">
-                            <tr style="background:#DC2626;color:#FFFFFF;font-weight:bold;">
-                                <th>Tanggal</th><th>Cabang</th><th>Platform</th><th>Pilar</th><th>Views</th><th>Reach</th><th>Interaksi</th><th>Link Post</th>
-                            </tr>
-                            ${sum.bottom5.map(t => `<tr><td>${t.date}</td><td>${t.branch}</td><td>${t.platform}</td><td>${t.pillar}</td><td align="right">${t.views}</td><td align="right">${t.reach}</td><td align="right">${t.interaksi}</td><td>${t.link}</td></tr>`).join('')}
-                        </table>
-                    </body>
-                    </html>
-                `;
-
-                const blob = new Blob(['\uFEFF' + htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileNameBase}.xls`;
-                a.click();
-                URL.revokeObjectURL(url);
+                kpiCardsEl.innerHTML = cards.map(c => {
+                    const pct = c.target > 0 ? Math.min(100, Math.round((c.actual / c.target) * 100)) : 0;
+                    return `
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-600">${c.title}</span>
+                                <span class="text-xs font-bold text-honda-red">${pct}%</span>
+                            </div>
+                            <p class="font-display font-extrabold text-xl text-slate-900">${c.actual.toLocaleString('id-ID')}${c.suffix}</p>
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                                <div class="h-full bg-honda-red rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Target ${yr}: ${c.target.toLocaleString('id-ID')}${c.suffix}</p>
+                        </div>
+                    `;
+                }).join('');
             }
 
-            closeModal('modal-download-full');
-            showToast(`Rangkuman Performa (${periodLabel}) berhasil diunduh dalam format ${format.toUpperCase()}!`);
-        }
-
-        function parseFlexibleDate(str) {
-            if (!str) return '2026-12-01';
-            const clean = str.trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-            const parts = clean.split(' ');
-            if (parts.length === 3) {
-                const d = parts[0].padStart(2, '0');
-                const mIdx = MONTHS.findIndex(m => m.toLowerCase().startsWith(parts[1].toLowerCase().slice(0, 3)));
-                const m = mIdx >= 0 ? String(mIdx + 1).padStart(2, '0') : '01';
-                return `${parts[2]}-${m}-${d}`;
+            // Table Body
+            const tbody = document.getElementById('annual-table-body');
+            if (tbody) {
+                tbody.innerHTML = monthlySeries.map(row => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-bold text-slate-800">${row.month}</td>
+                        <td class="py-2 px-2.5 text-right">${row.post}</td>
+                        <td class="py-2 px-2.5 text-right font-mono">${row.interaksi.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-mono">${row.reach.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-mono font-semibold">${row.views.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-mono bg-amber-50/60">${row.tInt.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-bold ${row.pctInt >= 100 ? 'text-emerald-600' : 'text-slate-700'} bg-amber-50/40">${row.pctInt}%</td>
+                        <td class="py-2 px-2.5 text-right font-mono bg-amber-50/60">${row.tReach.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-bold ${row.pctReach >= 100 ? 'text-emerald-600' : 'text-slate-700'} bg-amber-50/40">${row.pctReach}%</td>
+                        <td class="py-2 px-2.5 text-right font-mono bg-amber-50/60">${row.tViews.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2.5 text-right font-bold ${row.pctViews >= 100 ? 'text-emerald-600' : 'text-slate-700'} bg-amber-50/40">${row.pctViews}%</td>
+                    </tr>
+                `).join('');
             }
-            return '2026-12-01';
-        }
 
-        function processCSVUpload() {
-            const fileInput = document.getElementById('csv-file-input');
-            const file = fileInput.files[0];
-            if (!file) { showToast('Pilih file CSV terlebih dahulu!'); return; }
+            // Render Charts
+            if (typeof Chart === 'undefined') return;
+            const labels = monthlySeries.map(d => d.month.slice(0, 3));
 
-            const targetBranch = document.getElementById('csv-target-branch').value;
-            const mode = document.getElementById('csv-import-mode').value;
+            function buildBarLineChart(canvasId, actualData, targetData, colorHex) {
+                const ctx = document.getElementById(canvasId);
+                if (!ctx) return;
+                if (annualCharts[canvasId]) annualCharts[canvasId].destroy();
+                annualCharts[canvasId] = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Realisasi', data: actualData, backgroundColor: colorHex, borderRadius: 6 },
+                            { label: 'Target KPI', data: targetData, type: 'line', borderColor: '#F59E0B', backgroundColor: '#F59E0B', borderWidth: 2, tension: 0.3 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 10 } } } } }
+                });
+            }
 
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
-                if (lines.length < 2) { showToast('File CSV kosong atau format tidak sesuai.'); return; }
+            buildBarLineChart('chart-annual-views', monthlySeries.map(d => d.views), monthlySeries.map(d => d.tViews), '#CC0000');
+            buildBarLineChart('chart-annual-reach', monthlySeries.map(d => d.reach), monthlySeries.map(d => d.tReach), '#2563EB');
+            buildBarLineChart('chart-annual-interaksi', monthlySeries.map(d => d.interaksi), monthlySeries.map(d => d.tInt), '#0F172A');
 
-                const sep = lines[0].includes(';') ? ';' : ',';
-                const imported = [];
-
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
-                    if (cols.length < 7) continue;
-
-                    const link = cols[1] || '';
-                    const plat = link.includes('tiktok.com') ? 'TikTok' : link.includes('threads.') ? 'Threads' : 'Instagram';
-
-                    imported.push({
-                        id: Date.now() + i,
-                        date: parseFlexibleDate(cols[0]),
-                        branch: targetBranch,
-                        platform: plat,
-                        link,
-                        format: cols[3] || 'Reels',
-                        pillar: cols[4] || 'Promosi',
-                        divisi: cols[5] || 'Sales',
-                        reach: Number(String(cols[6] || '0').replace(/\D/g, '')) || 0,
-                        views: Number(String(cols[7] || '0').replace(/\D/g, '')) || 0,
-                        likes: Number(String(cols[8] || '0').replace(/\D/g, '')) || 0,
-                        comments: Number(String(cols[9] || '0').replace(/\D/g, '')) || 0,
-                        shares: Number(String(cols[10] || '0').replace(/\D/g, '')) || 0,
-                        reposts: Number(String(cols[11] || '0').replace(/\D/g, '')) || 0
-                    });
-                }
-
-                if (mode === 'replace') {
-                    state.reports = state.reports.filter(r => r.branch !== targetBranch);
-                }
-                state.reports = [...imported, ...state.reports];
-                fileInput.value = '';
-                closeModal('modal-csv');
-                refreshAllViews(true);
-                showToast(`Berhasil mengimpor ${imported.length} baris laporan untuk ${targetBranch} & disinkronkan!`);
-            };
-            reader.readAsText(file);
+            const ctxPosts = document.getElementById('chart-annual-posts');
+            if (ctxPosts) {
+                if (annualCharts['chart-annual-posts']) annualCharts['chart-annual-posts'].destroy();
+                annualCharts['chart-annual-posts'] = new Chart(ctxPosts, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Jumlah Post', data: monthlySeries.map(d => d.post), backgroundColor: '#10B981', borderRadius: 6, yAxisID: 'y' },
+                            { label: 'ER Reach (%)', data: monthlySeries.map(d => d.erReach), type: 'line', borderColor: '#6366F1', borderWidth: 2, tension: 0.3, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, position: 'left' },
+                            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } }
+                        }
+                    }
+                });
+            }
         }
 
         // =====================================================================
-        // 5. BANK DATA REFERENSI RENDERING (EDIT + TANDAI SUDAH DIGUNAKAN)
+        // 5. BANK DATA REFERENSI VIEW
         // =====================================================================
-        function filterBank(cat, btnEl) {
+        function filterBank(cat, btn) {
             state.bankFilter = cat;
-            document.querySelectorAll('.bank-cat-btn').forEach(btn => {
-                btn.classList.remove('bg-slate-900', 'text-white');
-                btn.classList.add('bg-slate-100', 'text-slate-700');
+            document.querySelectorAll('.bank-cat-btn').forEach(b => {
+                b.className = 'bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
             });
-            if (btnEl) {
-                btnEl.classList.add('bg-slate-900', 'text-white');
-                btnEl.classList.remove('bg-slate-100', 'text-slate-700');
-            }
+            if (btn) btn.className = 'bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white';
             renderBankCards();
-            lucide.createIcons();
         }
 
-        function filterBankStatus(status, btnEl) {
-            state.bankStatusFilter = status;
-            document.querySelectorAll('.bank-status-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs', 'font-semibold');
-                btn.classList.add('text-slate-600', 'font-medium');
+        function filterBankStatus(statusVal, btn) {
+            state.bankStatusFilter = statusVal;
+            document.querySelectorAll('.bank-status-btn').forEach(b => {
+                b.className = 'bank-status-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900';
             });
-            if (btnEl) {
-                btnEl.classList.add('bg-white', 'text-slate-900', 'shadow-2xs', 'font-semibold');
-                btnEl.classList.remove('text-slate-600', 'font-medium');
-            }
+            if (btn) btn.className = 'bank-status-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs';
             renderBankCards();
-            lucide.createIcons();
         }
 
         function renderBankCards() {
-            const items = state.bankItems.filter(b => {
-                const matchCat = state.bankFilter === 'All' || b.category === state.bankFilter;
-                const matchPlat = state.platform === 'All' || b.platform === 'Semua' || b.platform === state.platform;
-                const matchStatus = state.bankStatusFilter === 'All'
-                    || (state.bankStatusFilter === 'used' && Boolean(b.used))
-                    || (state.bankStatusFilter === 'unused' && !b.used);
-                return matchCat && matchPlat && matchStatus;
-            });
-
             const grid = document.getElementById('bank-cards-grid');
             if (!grid) return;
 
-            if (items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">Tidak ada referensi konten pada filter yang dipilih.</div>`;
+            const filtered = state.bankItems.filter(item => {
+                if (state.platform !== 'All' && item.platform !== 'Semua' && item.platform !== state.platform) return false;
+                if (state.bankFilter !== 'All' && item.category !== state.bankFilter) return false;
+                if (state.bankStatusFilter === 'used' && !item.used) return false;
+                if (state.bankStatusFilter === 'unused' && item.used) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">Belum ada referensi pada kategori/status ini.</div>`;
                 return;
             }
 
-            grid.innerHTML = items.map(b => {
-                const isUsed = Boolean(b.used);
-                return `
-                    <div class="p-5 rounded-2xl border ${isUsed ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/50'} hover:bg-white hover:shadow-md transition-all flex flex-col justify-between space-y-4">
-                        <div class="space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-honda-red">${b.category}</span>
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-white">${b.platform}</span>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="openBankModal(${b.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Edit Referensi">
-                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                    <button onclick="deleteBankItem(${b.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Hapus Referensi">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start justify-between gap-2">
-                                <h4 class="font-display font-bold text-sm text-slate-900">${b.title}</h4>
-                            </div>
-
-                            <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${b.notes}</p>
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-200/70 space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <button onclick="toggleBankUsed(${b.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${isUsed ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/80'}">
-                                    <i data-lucide="${isUsed ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
-                                    <span>${isUsed ? 'Sudah Digunakan' : 'Tandai Digunakan'}</span>
+            grid.innerHTML = filtered.map(item => `
+                <div class="p-4 rounded-2xl border ${item.used ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'} shadow-2xs flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-honda-red">${item.category}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-white">${item.platform}</span>
+                                <button onclick="toggleBankUsed(${item.id})" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.used ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                    ${item.used ? 'Sudah Dipakai' : 'Belum Dipakai'}
                                 </button>
-
-                                <div class="flex items-center gap-2">
-                                    ${b.link ? `<a href="${b.link}" target="_blank" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1"><i data-lucide="external-link" class="w-3 h-3"></i> Link</a>` : ''}
-                                    <button onclick="copyBankText(${b.id})" class="text-[11px] font-bold text-slate-700 hover:text-honda-red flex items-center gap-1 cursor-pointer">
-                                        <i data-lucide="copy" class="w-3 h-3"></i> Salin
-                                    </button>
-                                </div>
                             </div>
+                        </div>
+                        <h4 class="font-display font-bold text-sm text-slate-900">${item.title}</h4>
+                        <p class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-3 rounded-xl border border-slate-100">${item.notes}</p>
+                        ${item.link ? `<a href="${item.link}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"><i data-lucide="external-link" class="w-3 h-3"></i> Buka Link Referensi</a>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <button onclick="copyBankText(${item.id})" class="text-xs font-semibold text-slate-700 hover:text-honda-red flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openBankModal(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteBankItem(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
-                `;
-            }).join('');
+                </div>
+            `).join('');
+            lucide.createIcons();
         }
 
         function openBankModal(editId = null) {
@@ -4038,28 +3660,22 @@
             e.preventDefault();
             const editId = document.getElementById('bank-edit-id').value;
             const payload = {
-                title: document.getElementById('bank-title').value,
+                title: document.getElementById('bank-title').value.trim(),
                 category: document.getElementById('bank-cat').value,
                 platform: document.getElementById('bank-plat').value,
-                link: document.getElementById('bank-link').value,
-                notes: document.getElementById('bank-notes').value,
+                link: document.getElementById('bank-link').value.trim(),
+                notes: document.getElementById('bank-notes').value.trim(),
                 used: document.getElementById('bank-used').checked
             };
 
             if (editId) {
                 const idx = state.bankItems.findIndex(b => String(b.id) === String(editId));
-                if (idx !== -1) {
-                    state.bankItems[idx] = { ...state.bankItems[idx], ...payload };
-                }
-                showToast('Referensi berhasil diperbarui & disinkronkan!');
+                if (idx !== -1) state.bankItems[idx] = { ...state.bankItems[idx], ...payload };
+                showToast('Referensi diperbarui & disinkronkan!');
             } else {
-                state.bankItems.unshift({
-                    id: Date.now(),
-                    ...payload
-                });
-                showToast('Referensi disimpan ke Bank Data & cloud!');
+                state.bankItems.unshift({ id: Date.now(), ...payload });
+                showToast('Referensi disimpan ke Bank Data!');
             }
-
             e.target.reset();
             closeModal('modal-bank');
             refreshAllViews(true);
