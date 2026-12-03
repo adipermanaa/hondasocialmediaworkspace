@@ -4822,6 +4822,29 @@
             previewEl.className = 'font-bold text-slate-900';
         }
 
+        function executeDownloadFullReport(e) {
+            e.preventDefault();
+            const crit = getSelectedDlCriteria();
+            if (crit.branches.length === 0 || crit.platforms.length === 0) {
+                showToast('Pilih minimal 1 cabang & 1 sosial media.');
+                return;
+            }
+            const rows = getFilteredReportsForDownload(crit);
+            const pkg = buildSummaryPackage(rows, crit);
+            const bTag = crit.branches.length === 2 ? 'Semua_Cabang' : crit.branches[0];
+            const pTag = crit.platforms.length === 3 ? 'Semua_Medsos' : crit.platforms.join('_');
+            const fileTag = `${bTag}_${pTag}_${crit.period}`;
+
+            if (crit.format === 'pdf') {
+                exportSummaryPDF(pkg, fileTag);
+            } else if (crit.format === 'xls') {
+                exportSummaryXLS(pkg, fileTag);
+            } else {
+                exportSummaryCSV(pkg, fileTag);
+            }
+            closeModal('modal-download-full');
+        }
+
         function buildSummaryPackage(rows, { branches, platforms, period }) {
             const totalPost = rows.length;
             const totalViews = rows.reduce((s, r) => s + Number(r.views || 0), 0);
@@ -4867,6 +4890,58 @@
 
             const top5 = [...rows].sort((a, b) => Number(b.views || 0) - Number(a.views || 0)).slice(0, 5);
 
+            // Rekap Followers sesuai periode
+            const targetYear = (period && period !== 'All') ? period.slice(0, 4) : (state.annualYear || '2026');
+            const yearTargets = state.annualTargets[targetYear] || {};
+            let followersStart = 0;
+            let followersEnd = 0;
+            if (period && period.length === 7 && period.includes('-')) {
+                const mIdx = parseInt(period.split('-')[1], 10) - 1;
+                const mName = MONTHS[mIdx];
+                followersStart = Number(yearTargets[mName]?.followersStart || 0);
+                followersEnd = Number(yearTargets[mName]?.followersEnd || 0);
+            } else {
+                followersStart = Number(yearTargets['January']?.followersStart || 0);
+                const nonZeroEnds = MONTHS.map(m => Number(yearTargets[m]?.followersEnd || 0)).filter(v => v > 0);
+                followersEnd = nonZeroEnds.length > 0 ? nonZeroEnds[nonZeroEnds.length - 1] : followersStart;
+            }
+            const followersGrowth = followersEnd - followersStart;
+
+            // Rekap Live Streaming sesuai cabang, platform & periode
+            const filteredLives = state.liveSessions.filter(s => {
+                const bOk = branches.includes(s.branch);
+                const pOk = platforms.includes(s.platform);
+                const perOk = (!period || period === 'All') ? true : (s.date || '').startsWith(period);
+                return bOk && pOk && perOk;
+            });
+            const liveStats = {
+                sessions: filteredLives.length,
+                duration: filteredLives.reduce((acc, s) => acc + Number(s.duration || 0), 0),
+                viewers: filteredLives.reduce((acc, s) => acc + Number(s.viewers || 0), 0),
+                comments: filteredLives.reduce((acc, s) => acc + Number(s.comments || 0), 0),
+                leads: filteredLives.reduce((acc, s) => acc + Number(s.leadsCount || 0), 0)
+            };
+
+            // Rekap Leads WhatsApp sesuai cabang & periode
+            const filteredLeads = state.whatsappLeads.filter(l => {
+                const bName = (l.dealer || '').includes('Singaraja') ? 'Singaraja' : 'Tabanan';
+                const bOk = branches.includes(bName);
+                const perOk = (!period || period === 'All') ? true : (l.date || '').startsWith(period);
+                return bOk && perOk;
+            });
+            const leadsTotal = filteredLeads.length;
+            const leadsSales = filteredLeads.filter(l => l.divisi === 'Sales').length;
+            const leadsAftersales = filteredLeads.filter(l => l.divisi !== 'Sales').length;
+            const leadsClosing = filteredLeads.filter(l => l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing').length;
+            const leadsConv = leadsTotal > 0 ? ((leadsClosing / leadsTotal) * 100).toFixed(1) : '0.0';
+            const leadsStats = {
+                total: leadsTotal,
+                sales: leadsSales,
+                aftersales: leadsAftersales,
+                closing: leadsClosing,
+                convRate: leadsConv
+            };
+
             const branchLabel = branches.length === 2 ? 'Honda Tabanan & Singaraja' : `Honda ${branches[0]}`;
             const platLabel = platforms.length === 3 ? 'Instagram, TikTok & Threads' : platforms.join(', ');
             const periodLabel = period === 'All' ? 'Semua Periode' : period;
@@ -4874,35 +4949,11 @@
             return {
                 branchLabel, platLabel, periodLabel,
                 kpis: { totalPost, totalViews, totalReach, totalInteraksi, avgViewsPerPost, avgErViews, avgErReach },
+                followers: { start: followersStart, end: followersEnd, growth: followersGrowth, year: targetYear },
+                liveStats,
+                leadsStats,
                 byFormat, byPillar, byDivisi, byPlatform, top5
             };
-        }
-
-        function executeDownloadFullReport(e) {
-            e.preventDefault();
-            const crit = getSelectedDlCriteria();
-            if (crit.branches.length === 0) {
-                showToast('Pilih minimal satu cabang dealer.');
-                return;
-            }
-            if (crit.platforms.length === 0) {
-                showToast('Pilih minimal satu platform sosial media.');
-                return;
-            }
-
-            const rows = getFilteredReportsForDownload(crit);
-            const pkg = buildSummaryPackage(rows, crit);
-            const fileTag = `${crit.branches.join('-')}_${crit.platforms.join('-')}_${crit.period}`;
-
-            if (crit.format === 'pdf') {
-                exportSummaryPDF(pkg, fileTag);
-            } else if (crit.format === 'xls') {
-                exportSummaryXLS(pkg, fileTag);
-            } else {
-                exportSummaryCSV(pkg, fileTag);
-            }
-
-            closeModal('modal-download-full');
         }
 
         function exportSummaryPDF(pkg, fileTag) {
@@ -4912,24 +4963,24 @@
             }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-            const { kpis } = pkg;
+            const { kpis, followers, liveStats, leadsStats } = pkg;
 
             doc.setFillColor(204, 0, 0);
-            doc.rect(0, 0, 210, 26, 'F');
+            doc.rect(0, 0, 210, 24, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(15);
-            doc.text('RANGKUMAN PERFORMA SOSIAL MEDIA — HONDA BINTANG', 14, 12);
+            doc.setFontSize(14);
+            doc.text('RANGKUMAN PERFORMA SOSIAL MEDIA — HONDA BINTANG', 105, 11, { align: 'center' });
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.text(`Cabang: ${pkg.branchLabel}   |   Platform: ${pkg.platLabel}   |   Periode: ${pkg.periodLabel}`, 14, 20);
+            doc.setFontSize(9);
+            doc.text(`Cabang: ${pkg.branchLabel}   |   Platform: ${pkg.platLabel}   |   Periode: ${pkg.periodLabel}`, 105, 18.5, { align: 'center' });
 
-            let y = 33;
+            let y = 30;
             doc.setTextColor(15, 23, 42);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
+            doc.setFontSize(10);
             doc.text('1. Ringkasan KPI Utama', 14, y);
-            y += 3;
+            y += 2.5;
 
             doc.autoTable({
                 startY: y,
@@ -4943,16 +4994,47 @@
                     `${kpis.avgErReach}%`
                 ]],
                 theme: 'grid',
-                styles: { fontSize: 9, halign: 'center', cellPadding: 2.5 },
-                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
-                bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42] }
+                styles: { fontSize: 8.5, halign: 'center', valign: 'middle', cellPadding: 2.2 },
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42], halign: 'center' }
             });
 
-            y = doc.lastAutoTable.finalY + 8;
+            y = doc.lastAutoTable.finalY + 6;
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('2. Rangkuman Per Platform Sosial Media', 14, y);
-            y += 3;
+            doc.setFontSize(10);
+            doc.text('2. Rekap Pertumbuhan Followers, Live Streaming & Leads WhatsApp', 14, y);
+            y += 2.5;
+
+            const growthSign = followers.growth > 0 ? `+${followers.growth.toLocaleString('id-ID')}` : followers.growth.toLocaleString('id-ID');
+            doc.autoTable({
+                startY: y,
+                head: [[
+                    'Followers Awal', 'Followers Akhir', 'Growth (+/-)',
+                    'Sesi Live', 'Viewers Live', 'Leads Live',
+                    'Total Leads WA', 'Sales / Aftersales', 'Booking & SPK'
+                ]],
+                body: [[
+                    followers.start.toLocaleString('id-ID'),
+                    followers.end.toLocaleString('id-ID'),
+                    growthSign,
+                    liveStats.sessions.toLocaleString('id-ID'),
+                    liveStats.viewers.toLocaleString('id-ID'),
+                    liveStats.leads.toLocaleString('id-ID'),
+                    leadsStats.total.toLocaleString('id-ID'),
+                    `${leadsStats.sales} / ${leadsStats.aftersales}`,
+                    `${leadsStats.closing} (${leadsStats.convRate}%)`
+                ]],
+                theme: 'grid',
+                styles: { fontSize: 8, halign: 'center', valign: 'middle', cellPadding: 2 },
+                headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42], halign: 'center' }
+            });
+
+            y = doc.lastAutoTable.finalY + 6;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text('3. Rangkuman Per Platform Sosial Media', 14, y);
+            y += 2.5;
 
             doc.autoTable({
                 startY: y,
@@ -4961,16 +5043,23 @@
                     p.label, p.post.toLocaleString('id-ID'), p.views.toLocaleString('id-ID'),
                     p.reach.toLocaleString('id-ID'), p.interaksi.toLocaleString('id-ID'), `${p.erReach}%`
                 ]),
-                styles: { fontSize: 8.5, cellPadding: 2 },
-                headStyles: { fillColor: [204, 0, 0], textColor: [255, 255, 255] },
-                columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
+                styles: { fontSize: 8.5, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [204, 0, 0], textColor: [255, 255, 255], halign: 'center' },
+                columnStyles: {
+                    0: { halign: 'left', fontStyle: 'bold' },
+                    1: { halign: 'center' },
+                    2: { halign: 'center' },
+                    3: { halign: 'center' },
+                    4: { halign: 'center' },
+                    5: { halign: 'center' }
+                }
             });
 
-            y = doc.lastAutoTable.finalY + 8;
+            y = doc.lastAutoTable.finalY + 6;
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('3. Rangkuman Per Format & Divisi', 14, y);
-            y += 3;
+            doc.setFontSize(10);
+            doc.text('4. Rangkuman Per Format & Divisi', 14, y);
+            y += 2.5;
 
             const combinedRows = [];
             const maxLen = Math.max(pkg.byFormat.length, pkg.byDivisi.length);
@@ -4987,16 +5076,23 @@
                 startY: y,
                 head: [['Format Konten', 'Post', 'Views', 'Divisi', 'Post', 'Views']],
                 body: combinedRows,
-                styles: { fontSize: 8.5, cellPadding: 2 },
-                headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255] },
-                columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
+                styles: { fontSize: 8.5, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255], halign: 'center' },
+                columnStyles: {
+                    0: { halign: 'left', fontStyle: 'bold' },
+                    1: { halign: 'center' },
+                    2: { halign: 'center' },
+                    3: { halign: 'left', fontStyle: 'bold' },
+                    4: { halign: 'center' },
+                    5: { halign: 'center' }
+                }
             });
 
-            y = doc.lastAutoTable.finalY + 8;
+            y = doc.lastAutoTable.finalY + 6;
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('4. Rangkuman Per Pilar Konten', 14, y);
-            y += 3;
+            doc.setFontSize(10);
+            doc.text('5. Rangkuman Per Pilar Konten', 14, y);
+            y += 2.5;
 
             doc.autoTable({
                 startY: y,
@@ -5005,17 +5101,28 @@
                     p.label, p.post.toLocaleString('id-ID'), p.views.toLocaleString('id-ID'),
                     p.avgViews.toLocaleString('id-ID'), p.interaksi.toLocaleString('id-ID')
                 ]),
-                styles: { fontSize: 8.5, cellPadding: 2 },
-                headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255] },
-                columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+                styles: { fontSize: 8.5, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], halign: 'center' },
+                columnStyles: {
+                    0: { halign: 'left', fontStyle: 'bold' },
+                    1: { halign: 'center' },
+                    2: { halign: 'center' },
+                    3: { halign: 'center' },
+                    4: { halign: 'center' }
+                }
             });
 
-            if (pkg.top5.length > 0 && doc.lastAutoTable.finalY < 245) {
-                y = doc.lastAutoTable.finalY + 8;
+            if (pkg.top5.length > 0) {
+                if (doc.lastAutoTable.finalY > 235) {
+                    doc.addPage();
+                    y = 16;
+                } else {
+                    y = doc.lastAutoTable.finalY + 6;
+                }
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(11);
-                doc.text('5. Top 5 Konten Views Tertinggi', 14, y);
-                y += 3;
+                doc.setFontSize(10);
+                doc.text('6. Top 5 Konten Views Tertinggi', 14, y);
+                y += 2.5;
 
                 doc.autoTable({
                     startY: y,
@@ -5023,9 +5130,15 @@
                     body: pkg.top5.map(r => [
                         formatIndoDate(r.date), r.pillar, r.format, r.link, Number(r.views || 0).toLocaleString('id-ID')
                     ]),
-                    styles: { fontSize: 8, cellPadding: 1.8 },
-                    headStyles: { fillColor: [217, 119, 6], textColor: [255, 255, 255] },
-                    columnStyles: { 4: { halign: 'right', fontStyle: 'bold' } }
+                    styles: { fontSize: 8, cellPadding: 1.8, valign: 'middle' },
+                    headStyles: { fillColor: [217, 119, 6], textColor: [255, 255, 255], halign: 'center' },
+                    columnStyles: {
+                        0: { halign: 'center' },
+                        1: { halign: 'center' },
+                        2: { halign: 'center' },
+                        3: { halign: 'left' },
+                        4: { halign: 'center', fontStyle: 'bold' }
+                    }
                 });
             }
 
@@ -5034,7 +5147,7 @@
         }
 
         function exportSummaryXLS(pkg, fileTag) {
-            const { kpis } = pkg;
+            const { kpis, followers, liveStats, leadsStats } = pkg;
             const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const html = `
                 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
@@ -5047,33 +5160,45 @@
                             <th>Total Postingan</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>Avg Views/Post</th><th>Avg ER Reach</th>
                         </tr>
                         <tr>
-                            <td align="right">${kpis.totalPost}</td><td align="right">${kpis.totalViews}</td><td align="right">${kpis.totalReach}</td>
-                            <td align="right">${kpis.totalInteraksi}</td><td align="right">${kpis.avgViewsPerPost}</td><td align="right">${kpis.avgErReach}%</td>
+                            <td align="center">${kpis.totalPost}</td><td align="center">${kpis.totalViews}</td><td align="center">${kpis.totalReach}</td>
+                            <td align="center">${kpis.totalInteraksi}</td><td align="center">${kpis.avgViewsPerPost}</td><td align="center">${kpis.avgErReach}%</td>
+                        </tr>
+                    </table><br>
+                    <table border="1" cellpadding="6" cellspacing="0">
+                        <tr style="background:#334155;color:#FFFFFF;font-weight:bold;">
+                            <th>Followers Awal</th><th>Followers Akhir</th><th>Growth (+/-)</th>
+                            <th>Sesi Live</th><th>Total Viewers Live</th><th>Leads WA dari Live</th>
+                            <th>Total Leads WA</th><th>Leads Sales / Aftersales</th><th>Booking & SPK</th>
+                        </tr>
+                        <tr>
+                            <td align="center">${followers.start}</td><td align="center">${followers.end}</td><td align="center">${followers.growth}</td>
+                            <td align="center">${liveStats.sessions}</td><td align="center">${liveStats.viewers}</td><td align="center">${liveStats.leads}</td>
+                            <td align="center">${leadsStats.total}</td><td align="center">${leadsStats.sales} / ${leadsStats.aftersales}</td><td align="center">${leadsStats.closing} (${leadsStats.convRate}%)</td>
                         </tr>
                     </table><br>
                     <table border="1" cellpadding="6" cellspacing="0">
                         <tr style="background:#CC0000;color:#FFFFFF;font-weight:bold;">
                             <th>Platform</th><th>Jumlah Post</th><th>Total Views</th><th>Total Reach</th><th>Total Interaksi</th><th>Avg ER Reach</th>
                         </tr>
-                        ${pkg.byPlatform.map(p => `<tr><td>${esc(p.label)}</td><td align="right">${p.post}</td><td align="right">${p.views}</td><td align="right">${p.reach}</td><td align="right">${p.interaksi}</td><td align="right">${p.erReach}%</td></tr>`).join('')}
+                        ${pkg.byPlatform.map(p => `<tr><td>${esc(p.label)}</td><td align="center">${p.post}</td><td align="center">${p.views}</td><td align="center">${p.reach}</td><td align="center">${p.interaksi}</td><td align="center">${p.erReach}%</td></tr>`).join('')}
                     </table><br>
                     <table border="1" cellpadding="6" cellspacing="0">
                         <tr style="background:#2563EB;color:#FFFFFF;font-weight:bold;">
                             <th>Format Konten</th><th>Jumlah Post</th><th>Total Views</th><th>Avg Views</th><th>Total Interaksi</th>
                         </tr>
-                        ${pkg.byFormat.map(f => `<tr><td>${esc(f.label)}</td><td align="right">${f.post}</td><td align="right">${f.views}</td><td align="right">${f.avgViews}</td><td align="right">${f.interaksi}</td></tr>`).join('')}
+                        ${pkg.byFormat.map(f => `<tr><td>${esc(f.label)}</td><td align="center">${f.post}</td><td align="center">${f.views}</td><td align="center">${f.avgViews}</td><td align="center">${f.interaksi}</td></tr>`).join('')}
                     </table><br>
                     <table border="1" cellpadding="6" cellspacing="0">
                         <tr style="background:#059669;color:#FFFFFF;font-weight:bold;">
                             <th>Konten Pilar</th><th>Jumlah Post</th><th>Total Views</th><th>Avg Views</th><th>Total Interaksi</th>
                         </tr>
-                        ${pkg.byPillar.map(p => `<tr><td>${esc(p.label)}</td><td align="right">${p.post}</td><td align="right">${p.views}</td><td align="right">${p.avgViews}</td><td align="right">${p.interaksi}</td></tr>`).join('')}
+                        ${pkg.byPillar.map(p => `<tr><td>${esc(p.label)}</td><td align="center">${p.post}</td><td align="center">${p.views}</td><td align="center">${p.avgViews}</td><td align="center">${p.interaksi}</td></tr>`).join('')}
                     </table><br>
                     <table border="1" cellpadding="6" cellspacing="0">
                         <tr style="background:#D97706;color:#FFFFFF;font-weight:bold;">
                             <th>Divisi</th><th>Jumlah Post</th><th>Total Views</th><th>Avg Views</th><th>Total Interaksi</th>
                         </tr>
-                        ${pkg.byDivisi.map(d => `<tr><td>${esc(d.label)}</td><td align="right">${d.post}</td><td align="right">${d.views}</td><td align="right">${d.avgViews}</td><td align="right">${d.interaksi}</td></tr>`).join('')}
+                        ${pkg.byDivisi.map(d => `<tr><td>${esc(d.label)}</td><td align="center">${d.post}</td><td align="center">${d.views}</td><td align="center">${d.avgViews}</td><td align="center">${d.interaksi}</td></tr>`).join('')}
                     </table>
                 </body>
                 </html>
@@ -5089,7 +5214,7 @@
         }
 
         function exportSummaryCSV(pkg, fileTag) {
-            const { kpis } = pkg;
+            const { kpis, followers, liveStats, leadsStats } = pkg;
             const lines = [
                 ['Rangkuman Performa Honda Bintang', pkg.branchLabel, pkg.platLabel, pkg.periodLabel].map(v => `"${v}"`).join(','),
                 '',
@@ -5100,6 +5225,18 @@
                 `"Total Interaksi","${kpis.totalInteraksi}"`,
                 `"Rata-Rata Views / Post","${kpis.avgViewsPerPost}"`,
                 `"Rata-Rata ER Reach (%)","${kpis.avgErReach}%"`,
+                '',
+                'FOLLOWERS & LIVE & LEADS WHATSAPP,Nilai',
+                `"Followers Awal","${followers.start}"`,
+                `"Followers Akhir","${followers.end}"`,
+                `"Growth Followers (+/-)","${followers.growth}"`,
+                `"Total Sesi Live","${liveStats.sessions}"`,
+                `"Total Viewers Live","${liveStats.viewers}"`,
+                `"Leads WA dari Live","${liveStats.leads}"`,
+                `"Total Leads WhatsApp","${leadsStats.total}"`,
+                `"Leads Divisi Sales","${leadsStats.sales}"`,
+                `"Leads Divisi Service/Body Paint/Part","${leadsStats.aftersales}"`,
+                `"Prospek Booking & SPK","${leadsStats.closing} (${leadsStats.convRate}%)"`,
                 '',
                 'PER PLATFORM,Jumlah Post,Total Views,Total Reach,Total Interaksi,Avg ER Reach (%)',
                 ...pkg.byPlatform.map(p => `"${p.label}","${p.post}","${p.views}","${p.reach}","${p.interaksi}","${p.erReach}%"`),
