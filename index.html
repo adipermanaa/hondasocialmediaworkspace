@@ -162,22 +162,13 @@
                         <i data-lucide="folder-open" class="w-4 h-4 text-slate-400 shrink-0"></i>
                         <span class="sidebar-hide-when-collapsed truncate">Bank Data Referensi</span>
                     </button>
-                </div>
-            </div>
 
-            <!-- Sidebar Bottom Cloud Sync Card -->
-            <div class="p-4">
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                    <div class="sidebar-status-dot-wrap flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                            <span id="cloud-status-title" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
+                    <button onclick="switchModule('leads')" id="nav-leads" title="Rekap Leads WhatsApp" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                            <span class="sidebar-hide-when-collapsed truncate">Rekap Leads WhatsApp</span>
                         </div>
-                    </div>
-                    <p id="cloud-status-desc" class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi real-time antar HP, Tablet & Laptop.</p>
-                    <button onclick="openModal('modal-hosting-guide')" class="sidebar-hide-when-collapsed w-full py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors">
-                        <i data-lucide="globe" class="w-3.5 h-3.5 text-honda-red"></i>
-                        <span>Panduan Hosting & Link</span>
+                        <span id="sidebar-leads-badge" class="sidebar-hide-when-collapsed px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700">0</span>
                     </button>
                 </div>
             </div>
@@ -247,27 +238,8 @@
                                 <button onclick="closeQuickAdd(); openBankModal()" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
                                     <i data-lucide="sparkles" class="w-4 h-4 text-honda-red"></i> Simpan Ide ke Bank Data
                                 </button>
-                            </div>
-                        </div>
-
-                        <!-- Three-Dots Menu (⋮) -->
-                        <div class="relative">
-                            <button onclick="toggleMoreMenu()" title="Menu Lainnya" class="p-2 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition-all cursor-pointer">
-                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                            </button>
-                            <div id="more-actions-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50">
-                                <button onclick="closeMoreMenu(); openDownloadFullModal()" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-honda-red flex items-center gap-2.5 transition-colors">
-                                    <i data-lucide="file-down" class="w-4 h-4 text-honda-red"></i>
-                                    <span>Download Laporan Lengkap</span>
-                                </button>
-                                <button onclick="closeMoreMenu(); openModal('modal-hosting-guide')" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-                                    <i data-lucide="cloud-cog" class="w-4 h-4 text-emerald-600"></i>
-                                    <span>Pengaturan Cloud & Hosting</span>
-                                </button>
-                                <div class="my-1 border-t border-slate-100"></div>
-                                <button onclick="closeMoreMenu(); downloadTemplateCSV()" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2.5">
-                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-600"></i>
-                                    <span>Unduh Template CSV</span>
+                                <button onclick="closeQuickAdd(); openLeadModal()" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                    <i data-lucide="message-circle-plus" class="w-4 h-4 text-emerald-600"></i> Input Leads WhatsApp
                                 </button>
                             </div>
                         </div>
@@ -990,6 +962,156 @@
                     </div>
                 </section>
 
+                <!-- ===================================================================== -->
+                <!-- 6. REKAP LEADS WHATSAPP VIEW                                          -->
+                <!-- ===================================================================== -->
+                <section id="view-leads" class="module-view hidden space-y-4">
+                    <!-- Summary KPI Strip Leads -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Total Leads Masuk</span>
+                                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span id="leads-stat-total" class="font-display font-extrabold text-2xl text-slate-900">0</span>
+                                <span class="text-[11px] text-slate-400">customer</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Divisi Sales</span>
+                                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i data-lucide="car" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span id="leads-stat-sales" class="font-display font-extrabold text-2xl text-blue-700">0</span>
+                                <span class="text-[11px] text-slate-400">prospek unit</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Service / Body Paint</span>
+                                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span id="leads-stat-service" class="font-display font-extrabold text-2xl text-amber-800">0</span>
+                                <span class="text-[11px] text-slate-400">booking / estimasi</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Sumber Terbanyak</span>
+                                <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <span id="leads-stat-topsource" class="font-display font-extrabold text-lg text-slate-900">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Leads Table Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900">Database Rekap Leads WhatsApp</h3>
+                                <p class="text-xs text-slate-400">Catat prospek customer masuk dari Website, Instagram, TikTok & Threads serta PIC Sales/CCO.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openDownloadLeadsModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="file-down" class="w-3.5 h-3.5 text-honda-red"></i> Download Rekap Leads
+                                </button>
+                                <button onclick="openLeadModal()" class="px-4 py-2 rounded-xl bg-honda-red hover:bg-honda-darkred text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Input Leads Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bulan Masuk</label>
+                                <select id="filter-lead-month" onchange="renderLeadsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                                    <option value="All">Semua Bulan</option>
+                                    <option value="January">January</option>
+                                    <option value="February">February</option>
+                                    <option value="March">March</option>
+                                    <option value="April">April</option>
+                                    <option value="May">May</option>
+                                    <option value="June">June</option>
+                                    <option value="July">July</option>
+                                    <option value="August">August</option>
+                                    <option value="September">September</option>
+                                    <option value="October">October</option>
+                                    <option value="November">November</option>
+                                    <option value="December">December</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sumber Platform</label>
+                                <select id="filter-lead-source" onchange="renderLeadsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                                    <option value="All">Semua Platform</option>
+                                    <option value="Website">Website</option>
+                                    <option value="Instagram">Instagram</option>
+                                    <option value="TikTok">TikTok</option>
+                                    <option value="Threads">Threads</option>
+                                    <option value="WhatsApp Direct">WhatsApp Direct</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Divisi</label>
+                                <select id="filter-lead-divisi" onchange="renderLeadsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                                    <option value="All">Semua Divisi</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Service/Body Paint">Service/Body Paint</option>
+                                    <option value="Sparepart">Sparepart</option>
+                                    <option value="Informasi Umum">Informasi Umum</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">PIC Sales / CCO</label>
+                                <input type="text" id="filter-lead-sales" oninput="renderLeadsTable()" placeholder="Cari nama Sales / CCO..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari Nama / No. WA / Keperluan</label>
+                                <input type="text" id="filter-lead-search" oninput="renderLeadsTable()" placeholder="Cari customer / 081..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Spreadsheet-Style Leads Table matching reference image -->
+                        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+                            <table class="w-full text-left border-collapse whitespace-nowrap text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-900 font-bold border-b-2 border-slate-300">
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center w-12">No</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300">Nama Customer / Id Customer</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center">Platform</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300">No. HP / WA</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300">Keperluan</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center">Divisi</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center">Tanggal</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center">Dealer</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300 text-center">Sales</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-300">Ket</th>
+                                        <th class="py-2.5 px-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -1455,6 +1577,165 @@
         </div>
     </div>
 
+    <!-- Modal: Input / Edit Leads WhatsApp -->
+    <div id="modal-lead" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="modal-lead-title" class="font-display font-bold text-base text-slate-900">Input Leads WhatsApp Baru</h3>
+                <button onclick="closeModal('modal-lead')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveLead(event)" class="space-y-3">
+                <input type="hidden" id="lead-edit-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Customer / Id Customer</label>
+                        <input type="text" id="lead-name" required placeholder="Contoh: Chandra Sekar Pratiwi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. HP / WA</label>
+                        <input type="text" id="lead-phone" required placeholder="Contoh: 082133097707" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Platform Sumber</label>
+                        <select id="lead-source" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="Website">Website</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="Threads">Threads</option>
+                            <option value="WhatsApp Direct">WhatsApp Direct</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Divisi</label>
+                        <select id="lead-divisi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="Sales">Sales</option>
+                            <option value="Service/Body Paint">Service/Body Paint</option>
+                            <option value="Sparepart">Sparepart</option>
+                            <option value="Informasi Umum">Informasi Umum</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Masuk</label>
+                        <input type="date" id="lead-date" required value="2026-12-03" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan Customer</label>
+                    <input type="text" id="lead-need" required placeholder="Contoh: Brio RS pembelian Cash / Tanya slot booking service" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Dealer Tujuan</label>
+                        <select id="lead-dealer" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="Honda Bintang Tabanan">Honda Bintang Tabanan</option>
+                            <option value="Honda Bintang Singaraja">Honda Bintang Singaraja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">PIC Sales / CCO</label>
+                        <input type="text" id="lead-sales" required placeholder="Contoh: Budi Purni atau CCO" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Status Follow-Up (Ket)</label>
+                    <input type="text" id="lead-notes" placeholder="Contoh: Sudah dihubungi Sales / SPK / Booking terjadwal..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-lead')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" id="modal-lead-submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Simpan Leads</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Download Rekap Leads WhatsApp -->
+    <div id="modal-download-leads" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Download Rekap Leads WhatsApp</h3>
+                        <p class="text-[11px] text-slate-400">Pilih dealer, divisi & format file unduhan</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-download-leads')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="executeDownloadLeads(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Dealer</label>
+                    <select id="dl-lead-dealer" onchange="updateLeadDlPreview()" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
+                        <option value="All">Semua Dealer (Tabanan & Singaraja)</option>
+                        <option value="Honda Bintang Tabanan">Honda Bintang Tabanan</option>
+                        <option value="Honda Bintang Singaraja">Honda Bintang Singaraja</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Divisi</label>
+                        <select id="dl-lead-divisi" onchange="updateLeadDlPreview()" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
+                            <option value="All">Semua Divisi</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Service/Body Paint">Service/Body Paint</option>
+                            <option value="Sparepart">Sparepart</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bulan Masuk</label>
+                        <select id="dl-lead-month" onchange="updateLeadDlPreview()" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
+                            <option value="All">Semua Bulan</option>
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Format Unduhan</label>
+                    <select id="dl-lead-format" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
+                        <option value="xls">Excel Spreadsheet (.xls) — Format Tabel Berwarna</option>
+                        <option value="pdf">Dokumen PDF (.pdf) — Siap Cetak / Laporan</option>
+                        <option value="csv">CSV Data (.csv)</option>
+                    </select>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] flex items-center justify-between">
+                    <span class="text-slate-600">Total data leads yang akan diunduh:</span>
+                    <span id="dl-lead-count" class="font-bold text-slate-900">0 leads</span>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-download-leads')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Download Rekap Leads</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Download Laporan Lengkap -->
     <div id="modal-download-full" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -1853,6 +2134,14 @@
                 { id: 2, title: 'Hook Video TikTok/Reels Promo DP Ringan', category: 'Hook & Script', platform: 'TikTok', link: 'https://www.tiktok.com', used: true, notes: 'HOOK (0-3 detik): "Gaji UMR Tabanan & Singaraja pengen punya mobil baru tanpa pusing cicilan? Tonton ini sampai habis!"\nBODY: Tunjukkan eksterior Brio Satya + simulasi angsuran ringan.\nCTA: "Klik link di bio atau DM \'BRIO\' sekarang!"' },
                 { id: 3, title: 'Ide Konten Threads Interaktif (Tanya Jawab)', category: 'Ide Reels/TikTok', platform: 'Threads', link: 'https://www.threads.net', used: false, notes: 'Format polling/pertanyaan singkat: "Tim Brio Satya RS atau WR-V RS buat jalan-jalan ke Bedugul weekend ini? Komen di bawah!"' },
                 { id: 4, title: 'Checklist Servis Berkala & Booking Bengkel', category: 'Promo & Unit', platform: 'Instagram', link: '', used: false, notes: 'Ingatkan konsumen booking servis via aplikasi Honda e-Care agar bebas antre di bengkel Tabanan & Singaraja.' }
+            ],
+            whatsappLeads: [
+                { id: 1, name: 'Chandra Sekar Pratiwi', source: 'Website', phone: '082133097707', need: 'Brio RS pembelian Cash', divisi: 'Sales', date: '2026-09-04', dealer: 'Honda Bintang Tabanan', sales: 'Budi Purni', notes: '' },
+                { id: 2, name: 'I Made Suana Yasa', source: 'Website', phone: '087861737616', need: 'Info dan promo Honda', divisi: 'Sales', date: '2026-09-05', dealer: 'Honda Bintang Tabanan', sales: 'Budi Purni', notes: '' },
+                { id: 3, name: 'Jacky', source: 'Website', phone: '087767023881', need: 'Estimasi paint kap mobil brio', divisi: 'Service/Body Paint', date: '2026-09-07', dealer: 'Honda Bintang Tabanan', sales: 'CCO', notes: '' },
+                { id: 4, name: 'MND', source: 'Website', phone: '081338048900', need: 'Tanya slot booking service', divisi: 'Service/Body Paint', date: '2026-09-11', dealer: 'Honda Bintang Tabanan', sales: 'CCO', notes: '' },
+                { id: 5, name: 'Dewa Datta', source: 'Website', phone: '088987045395', need: 'Tanya Service', divisi: 'Service/Body Paint', date: '2026-09-14', dealer: 'Honda Bintang Tabanan', sales: 'CCO', notes: '' },
+                { id: 6, name: 'Bayu Udayana', source: 'Website', phone: '082340143192', need: 'Tanya estimasi biaya ganti oli HRV 2015', divisi: 'Service/Body Paint', date: '2026-09-17', dealer: 'Honda Bintang Tabanan', sales: 'CCO', notes: '' }
             ]
         };
 
@@ -1868,7 +2157,8 @@
                 weeklySopTasks: state.weeklySopTasks,
                 todos: state.todos,
                 reports: state.reports,
-                bankItems: state.bankItems
+                bankItems: state.bankItems,
+                whatsappLeads: state.whatsappLeads
             };
         };
 
@@ -1880,6 +2170,7 @@
             if (Array.isArray(remoteData.todos)) state.todos = remoteData.todos;
             if (Array.isArray(remoteData.reports)) state.reports = remoteData.reports;
             if (Array.isArray(remoteData.bankItems)) state.bankItems = remoteData.bankItems;
+            if (Array.isArray(remoteData.whatsappLeads)) state.whatsappLeads = remoteData.whatsappLeads;
             refreshAllViews(false);
         };
 
@@ -1955,7 +2246,8 @@
             calendar:  { title: 'Kalender Konten', subtitle: 'Jadwal tayang konten Instagram, TikTok & Threads per cabang.' },
             todo:      { title: 'To-Do List Tim', subtitle: 'Checklist SOP rutin mingguan (Senin–Sabtu) & papan proyek konten.' },
             report:    { title: 'Laporan Konten', subtitle: 'Rekap performa postingan, rangkuman bulanan, dan capaian target KPI.' },
-            bank:      { title: 'Bank Data Referensi', subtitle: 'Kumpulan ide konten, hook, script, dan hashtag resmi Honda Bintang.' }
+            bank:      { title: 'Bank Data Referensi', subtitle: 'Kumpulan ide konten, hook, script, dan hashtag resmi Honda Bintang.' },
+            leads:     { title: 'Rekap Leads WhatsApp', subtitle: 'Database prospek customer masuk dari Website & Sosial Media per cabang dealer.' }
         };
 
         function toggleSidebar() {
@@ -3800,6 +4092,369 @@
         }
 
         // =====================================================================
+        // 6. REKAP LEADS WHATSAPP MODULE & EXPORT
+        // =====================================================================
+        function formatShortLeadDate(dateStr) {
+            if (!dateStr || !dateStr.includes('-')) return dateStr || '-';
+            const [y, m, d] = dateStr.split('-');
+            const mShort = (MONTHS[parseInt(m, 10) - 1] || m).slice(0, 3);
+            return `${parseInt(d, 10)}-${mShort}-${y}`;
+        }
+
+        function getLeadPlatformBadge(src) {
+            const map = {
+                'Website': 'bg-emerald-600 text-white',
+                'Instagram': 'bg-pink-600 text-white',
+                'TikTok': 'bg-slate-900 text-white',
+                'Threads': 'bg-slate-600 text-white',
+                'WhatsApp Direct': 'bg-teal-600 text-white'
+            };
+            return map[src] || 'bg-emerald-600 text-white';
+        }
+
+        function getLeadDivisiBadge(div) {
+            if (div === 'Sales') return 'bg-blue-700 text-white';
+            if (div === 'Service/Body Paint') return 'bg-amber-900 text-white';
+            if (div === 'Sparepart') return 'bg-purple-700 text-white';
+            return 'bg-slate-700 text-white';
+        }
+
+        function getLeadSalesBadge(salesName) {
+            const upper = (salesName || '').toUpperCase().trim();
+            if (upper === 'CCO') return 'bg-slate-800 text-white';
+            return 'bg-orange-200 text-orange-950';
+        }
+
+        function formatWaHref(phone) {
+            let digits = String(phone || '').replace(/\D/g, '');
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return `https://wa.me/${digits}`;
+        }
+
+        function getFilteredLeads() {
+            const mFilter = document.getElementById('filter-lead-month')?.value || 'All';
+            const srcFilter = document.getElementById('filter-lead-source')?.value || 'All';
+            const divFilter = document.getElementById('filter-lead-divisi')?.value || 'All';
+            const salesFilter = (document.getElementById('filter-lead-sales')?.value || '').toLowerCase();
+            const searchFilter = (document.getElementById('filter-lead-search')?.value || '').toLowerCase();
+
+            return state.whatsappLeads.filter(l => {
+                // Global branch filter
+                if (state.branch === 'Tabanan' && !l.dealer.includes('Tabanan')) return false;
+                if (state.branch === 'Singaraja' && !l.dealer.includes('Singaraja')) return false;
+                // Global platform filter (only if IG/TikTok/Threads selected)
+                if (state.platform !== 'All' && l.source !== state.platform) return false;
+
+                if (mFilter !== 'All' && getMonthNameFromDate(l.date) !== mFilter) return false;
+                if (srcFilter !== 'All' && l.source !== srcFilter) return false;
+                if (divFilter !== 'All' && l.divisi !== divFilter) return false;
+                if (salesFilter && !(l.sales || '').toLowerCase().includes(salesFilter)) return false;
+                if (searchFilter) {
+                    const hay = `${l.name} ${l.phone} ${l.need} ${l.notes}`.toLowerCase();
+                    if (!hay.includes(searchFilter)) return false;
+                }
+                return true;
+            }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        }
+
+        function renderLeadsTable() {
+            const badge = document.getElementById('sidebar-leads-badge');
+            if (badge) badge.textContent = state.whatsappLeads.length;
+
+            const leads = getFilteredLeads();
+
+            // Update KPI cards
+            document.getElementById('leads-stat-total').textContent = leads.length.toLocaleString('id-ID');
+            document.getElementById('leads-stat-sales').textContent = leads.filter(l => l.divisi === 'Sales').length.toLocaleString('id-ID');
+            document.getElementById('leads-stat-service').textContent = leads.filter(l => l.divisi === 'Service/Body Paint').length.toLocaleString('id-ID');
+
+            if (leads.length === 0) {
+                document.getElementById('leads-stat-topsource').textContent = '-';
+            } else {
+                const counts = {};
+                leads.forEach(l => { counts[l.source] = (counts[l.source] || 0) + 1; });
+                const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                document.getElementById('leads-stat-topsource').textContent = `${top[0]} (${top[1]})`;
+            }
+
+            const tbody = document.getElementById('leads-table-body');
+            if (!tbody) return;
+
+            if (leads.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-xs text-slate-400">Belum ada data leads WhatsApp sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = leads.map((l, idx) => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 border-r border-slate-200 text-center font-semibold text-slate-600">${idx + 1}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-900">${l.name}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block min-w-[76px] ${getLeadPlatformBadge(l.source)}">${l.source}</span>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 font-mono text-slate-800">
+                        <a href="${formatWaHref(l.phone)}" target="_blank" title="Chat via WhatsApp" class="inline-flex items-center gap-1.5 hover:text-emerald-600 font-medium">
+                            <span>${l.phone}</span>
+                            <i data-lucide="external-link" class="w-3 h-3 text-emerald-600"></i>
+                        </a>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-slate-800 max-w-[240px] truncate" title="${l.need}">${l.need}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block ${getLeadDivisiBadge(l.divisi)}">${l.divisi}</span>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-center text-slate-700 font-medium">${formatShortLeadDate(l.date)}</td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-slate-950 inline-block">${l.dealer}</span>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block min-w-[72px] ${getLeadSalesBadge(l.sales)}">${l.sales}</span>
+                    </td>
+                    <td class="py-2 px-3 border-r border-slate-200 text-slate-600 max-w-[160px] truncate" title="${l.notes || ''}">${l.notes || '-'}</td>
+                    <td class="py-2 px-3 text-center">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openLeadModal(${l.id})" class="p-1 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50" title="Edit Leads">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLeadItem(${l.id})" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="Hapus Leads">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openLeadModal(editId = null) {
+            const titleEl = document.getElementById('modal-lead-title');
+            const submitEl = document.getElementById('modal-lead-submit');
+            const idInput = document.getElementById('lead-edit-id');
+
+            if (editId) {
+                const item = state.whatsappLeads.find(l => l.id === editId);
+                if (!item) return;
+                titleEl.textContent = 'Edit Data Leads WhatsApp';
+                submitEl.textContent = 'Simpan Perubahan';
+                idInput.value = item.id;
+                document.getElementById('lead-name').value = item.name;
+                document.getElementById('lead-phone').value = item.phone;
+                document.getElementById('lead-source').value = item.source;
+                document.getElementById('lead-divisi').value = item.divisi;
+                document.getElementById('lead-date').value = item.date;
+                document.getElementById('lead-need').value = item.need;
+                document.getElementById('lead-dealer').value = item.dealer;
+                document.getElementById('lead-sales').value = item.sales;
+                document.getElementById('lead-notes').value = item.notes || '';
+            } else {
+                titleEl.textContent = 'Input Leads WhatsApp Baru';
+                submitEl.textContent = 'Simpan Leads';
+                idInput.value = '';
+                document.getElementById('lead-name').value = '';
+                document.getElementById('lead-phone').value = '';
+                document.getElementById('lead-source').value = 'Website';
+                document.getElementById('lead-divisi').value = 'Sales';
+                document.getElementById('lead-date').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('lead-need').value = '';
+                document.getElementById('lead-dealer').value = state.branch === 'Singaraja' ? 'Honda Bintang Singaraja' : 'Honda Bintang Tabanan';
+                document.getElementById('lead-sales').value = '';
+                document.getElementById('lead-notes').value = '';
+            }
+            openModal('modal-lead');
+        }
+
+        function handleSaveLead(e) {
+            e.preventDefault();
+            const editId = document.getElementById('lead-edit-id').value;
+            const payload = {
+                name: document.getElementById('lead-name').value.trim(),
+                phone: document.getElementById('lead-phone').value.trim(),
+                source: document.getElementById('lead-source').value,
+                divisi: document.getElementById('lead-divisi').value,
+                date: document.getElementById('lead-date').value,
+                need: document.getElementById('lead-need').value.trim(),
+                dealer: document.getElementById('lead-dealer').value,
+                sales: document.getElementById('lead-sales').value.trim(),
+                notes: document.getElementById('lead-notes').value.trim()
+            };
+
+            if (editId) {
+                const idx = state.whatsappLeads.findIndex(l => String(l.id) === String(editId));
+                if (idx !== -1) {
+                    state.whatsappLeads[idx] = { ...state.whatsappLeads[idx], ...payload };
+                }
+                showToast('Data leads diperbarui & disinkronkan ke cloud!');
+            } else {
+                state.whatsappLeads.push({
+                    id: Date.now(),
+                    ...payload
+                });
+                showToast('Leads WhatsApp baru tersimpan ke cloud!');
+            }
+
+            e.target.reset();
+            closeModal('modal-lead');
+            refreshAllViews(true);
+        }
+
+        function deleteLeadItem(id) {
+            state.whatsappLeads = state.whatsappLeads.filter(l => l.id !== id);
+            refreshAllViews(true);
+            showToast('Data leads dihapus.');
+        }
+
+        function openDownloadLeadsModal() {
+            document.getElementById('dl-lead-dealer').value = 'All';
+            document.getElementById('dl-lead-divisi').value = 'All';
+            document.getElementById('dl-lead-month').value = 'All';
+            document.getElementById('dl-lead-format').value = 'xls';
+            updateLeadDlPreview();
+            openModal('modal-download-leads');
+        }
+
+        function getDownloadableLeadsList() {
+            const dealer = document.getElementById('dl-lead-dealer')?.value || 'All';
+            const divisi = document.getElementById('dl-lead-divisi')?.value || 'All';
+            const month = document.getElementById('dl-lead-month')?.value || 'All';
+
+            return state.whatsappLeads.filter(l => {
+                if (dealer !== 'All' && l.dealer !== dealer) return false;
+                if (divisi !== 'All' && l.divisi !== divisi) return false;
+                if (month !== 'All' && getMonthNameFromDate(l.date) !== month) return false;
+                return true;
+            }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        }
+
+        function updateLeadDlPreview() {
+            const list = getDownloadableLeadsList();
+            const el = document.getElementById('dl-lead-count');
+            if (el) el.textContent = `${list.length} leads`;
+        }
+
+        function executeDownloadLeads(e) {
+            e.preventDefault();
+            const list = getDownloadableLeadsList();
+            if (list.length === 0) {
+                showToast('Tidak ada data leads pada filter yang dipilih.');
+                return;
+            }
+
+            const dealer = document.getElementById('dl-lead-dealer').value;
+            const divisi = document.getElementById('dl-lead-divisi').value;
+            const month = document.getElementById('dl-lead-month').value;
+            const format = document.getElementById('dl-lead-format').value;
+            const fileName = `Rekap_Leads_WhatsApp_Honda_Bintang_${dealer === 'All' ? 'Semua_Cabang' : dealer.replace(/\s+/g, '_')}`;
+
+            if (format === 'pdf') {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+                doc.setFillColor(204, 0, 0);
+                doc.rect(0, 0, 297, 24, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.text('REKAP LEADS WHATSAPP — HONDA BINTANG', 14, 10.5);
+                doc.setFontSize(9.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`Dealer: ${dealer === 'All' ? 'Tabanan & Singaraja' : dealer}  |  Divisi: ${divisi}  |  Bulan: ${month}  |  Total: ${list.length} Leads`, 14, 17.5);
+
+                doc.autoTable({
+                    startY: 29,
+                    head: [['No', 'Nama Customer / Id', 'Platform', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Ket']],
+                    body: list.map((l, idx) => [
+                        idx + 1,
+                        l.name,
+                        l.source,
+                        l.phone,
+                        l.need,
+                        l.divisi,
+                        formatShortLeadDate(l.date),
+                        l.dealer,
+                        l.sales,
+                        l.notes || ''
+                    ]),
+                    theme: 'grid',
+                    headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 8 },
+                    bodyStyles: { fontSize: 8 },
+                    columnStyles: { 0: { halign: 'center', cellWidth: 10 } }
+                });
+
+                doc.save(`${fileName}.pdf`);
+            } else if (format === 'csv') {
+                const headers = ['No', 'Nama Customer / Id Customer', 'Platform', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Ket'];
+                const rows = list.map((l, idx) => [
+                    idx + 1,
+                    l.name,
+                    l.source,
+                    `'${l.phone}`,
+                    l.need,
+                    l.divisi,
+                    formatShortLeadDate(l.date),
+                    l.dealer,
+                    l.sales,
+                    l.notes || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+                const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${fileName}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                const htmlExcel = `
+                    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                    <head><meta charset="utf-8"></head>
+                    <body>
+                        <h2>REKAP LEADS WHATSAPP — HONDA BINTANG</h2>
+                        <p><b>Dealer:</b> ${dealer} | <b>Divisi:</b> ${divisi} | <b>Bulan:</b> ${month} | <b>Total:</b> ${list.length} Leads</p>
+                        <table border="1" cellspacing="0" cellpadding="6">
+                            <tr style="background:#E2E8F0;font-weight:bold;">
+                                <th>No</th>
+                                <th>Nama Customer / Id Customer</th>
+                                <th>Platform</th>
+                                <th>No. HP / WA</th>
+                                <th>Keperluan</th>
+                                <th>Divisi</th>
+                                <th>Tanggal</th>
+                                <th>Dealer</th>
+                                <th>Sales</th>
+                                <th>Ket</th>
+                            </tr>
+                            ${list.map((l, idx) => `
+                                <tr>
+                                    <td align="center">${idx + 1}</td>
+                                    <td>${l.name}</td>
+                                    <td align="center" style="background:#16A34A;color:#FFFFFF;font-weight:bold;">${l.source}</td>
+                                    <td style="mso-number-format:'\\@';">${l.phone}</td>
+                                    <td>${l.need}</td>
+                                    <td align="center" style="background:${l.divisi === 'Sales' ? '#1D4ED8' : '#78350F'};color:#FFFFFF;font-weight:bold;">${l.divisi}</td>
+                                    <td align="center">${formatShortLeadDate(l.date)}</td>
+                                    <td align="center" style="background:#FDE047;font-weight:bold;">${l.dealer}</td>
+                                    <td align="center" style="background:${l.sales.toUpperCase() === 'CCO' ? '#1E293B' : '#FED7AA'};color:${l.sales.toUpperCase() === 'CCO' ? '#FFFFFF' : '#431407'};font-weight:bold;">${l.sales}</td>
+                                    <td>${l.notes || ''}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    </body>
+                    </html>
+                `;
+                const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${fileName}.xls`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            closeModal('modal-download-leads');
+            showToast(`Rekap Leads WhatsApp berhasil diunduh (${format.toUpperCase()})!`);
+        }
+
+        // =====================================================================
         // MODAL, TOAST & GLOBAL REFRESH
         // =====================================================================
         function openModal(id) {
@@ -3840,6 +4495,7 @@
             if (state.reportSubTab === 'summary') renderPerformanceSummary();
             if (state.reportSubTab === 'annual') renderAnnualRecap();
             renderBankCards();
+            renderLeadsTable();
             lucide.createIcons();
         }
 
