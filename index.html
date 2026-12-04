@@ -1025,10 +1025,10 @@
                                     <option value="June">June</option>
                                     <option value="July">July</option>
                                     <option value="August">August</option>
-                                    <option value="September" selected>September</option>
+                                    <option value="September">September</option>
                                     <option value="October">October</option>
                                     <option value="November">November</option>
-                                    <option value="December">December</option>
+                                    <option value="December" selected>December</option>
                                 </select>
                             </div>
                             <div>
@@ -1557,7 +1557,7 @@
                 <button onclick="closeModal('modal-csv')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="space-y-3 text-xs text-slate-600">
-                <p>Export Google Sheet Anda ke format <b>.CSV</b>, lalu pilih cabang tujuan dan unggah di bawah ini.</p>
+                <p>Export Google Sheet Anda ke format <b>.CSV</b>, lalu pilih cabang, platform & mode import di bawah ini.</p>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang Tujuan</label>
@@ -1567,12 +1567,22 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Mode Import</label>
-                        <select id="csv-import-mode" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                            <option value="append">Tambahkan ke Data Ada</option>
-                            <option value="replace">Ganti Data Cabang Ini</option>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Platform Tujuan</label>
+                        <select id="csv-target-platform" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="Threads">Threads</option>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Mode Import Data</label>
+                    <select id="csv-import-mode" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-800">
+                        <option value="upsert" selected>Update Data Lama & Tambah Baru (Anti Duplikat)</option>
+                        <option value="replace">Timpa / Ganti Semua Data Cabang & Platform Ini</option>
+                        <option value="append">Tambahkan Semua sebagai Baris Baru</option>
+                    </select>
+                    <p class="text-[10px] text-slate-400 mt-1">Mode <b>Update Data Lama & Tambah Baru</b> otomatis memperbarui Views, Reach & Interaksi jika Link Post sudah ada.</p>
                 </div>
                 <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center space-y-2 hover:border-honda-red transition-colors">
                     <i data-lucide="file-up" class="w-8 h-8 text-slate-400 mx-auto"></i>
@@ -3544,26 +3554,24 @@
                 return [
                     formatIndoDate(r.date), r.link, getMonthNameFromDate(r.date), r.format, r.pillar, r.divisi,
                     r.reach, r.views, r.likes, r.comments, r.shares, r.reposts, m.totalInteraksi, m.erViews, m.erReach
-                ].map(v => `"${v}"`).join(',');
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
             });
-            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = `Laporan_Konten_Honda_Bintang_${state.branch}_${state.platform}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('File CSV berhasil diunduh!');
+            showToast('File CSV laporan konten berhasil diunduh!');
         }
 
         function downloadTemplateCSV() {
             const sample = [
                 'Tanggal Postingan,Link Post,Bulan Postingan,Jenis Postingan,Konten Pilar,Divisi,Reach,Views,Like,Comment,Share,Repost',
-                '"1 December 2026","https://www.instagram.com/reel/contoh1/","December","Reels","Promosi","Sales",1200,2450,45,3,6,2',
-                '"2 December 2026","https://www.instagram.com/p/contoh2/","December","Carousel","Edukasi","Service/Part",850,1320,28,1,4,0'
+                '18 November 2026,https://www.instagram.com/reel/contoh123/,November,Reels,Promosi,Sales,44461,68174,310,28,45,12'
             ].join('\n');
-            const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -3572,37 +3580,52 @@
             URL.revokeObjectURL(url);
         }
 
-        function parseCSVDate(rawDate) {
-            if (!rawDate) return '2026-12-01';
-            const clean = rawDate.trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-            const parsed = new Date(clean);
-            if (!isNaN(parsed.getTime())) {
-                const y = parsed.getFullYear();
-                const m = String(parsed.getMonth() + 1).padStart(2, '0');
-                const d = String(parsed.getDate()).padStart(2, '0');
-                return `${y}-${m}-${d}`;
-            }
-            return '2026-12-01';
-        }
-
         function splitCSVLine(line) {
             const result = [];
-            let current = '';
+            let cur = '';
             let inQuotes = false;
             for (let i = 0; i < line.length; i++) {
                 const ch = line[i];
                 if (ch === '"') {
-                    inQuotes = !inQuotes;
+                    if (inQuotes && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
                 } else if (ch === ',' && !inQuotes) {
-                    result.push(current.trim());
-                    current = '';
+                    result.push(cur);
+                    cur = '';
                 } else {
-                    current += ch;
+                    cur += ch;
                 }
             }
-            result.push(current.trim());
+            result.push(cur);
             return result;
+        }
+
+        function parseCSVDate(raw) {
+            const clean = String(raw || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+            const parts = clean.split(/[\s\/-]+/);
+            if (parts.length >= 3) {
+                const day = String(parseInt(parts[0], 10) || 1).padStart(2, '0');
+                const mToken = parts[1];
+                let mIdx = MONTHS.findIndex(m => m.toLowerCase().startsWith(mToken.toLowerCase().slice(0, 3)));
+                if (mIdx === -1) mIdx = (parseInt(mToken, 10) || 1) - 1;
+                const month = String(Math.max(1, Math.min(12, mIdx + 1))).padStart(2, '0');
+                const year = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+                return `${year}-${month}-${day}`;
+            }
+            return '2026-12-03';
+        }
+
+        function normalizePostLink(link) {
+            return String(link || '')
+                .trim()
+                .toLowerCase()
+                .split('?')[0]
+                .replace(/\/+$/, '');
         }
 
         function processCSVUpload() {
@@ -3613,8 +3636,9 @@
                 return;
             }
             const targetBranch = document.getElementById('csv-target-branch').value;
+            const platEl = document.getElementById('csv-target-platform');
+            const plat = platEl ? platEl.value : (state.platform === 'All' ? 'Instagram' : state.platform);
             const mode = document.getElementById('csv-import-mode').value;
-            const plat = state.platform === 'All' ? 'Instagram' : state.platform;
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -3624,20 +3648,20 @@
                     return;
                 }
 
-                const newRows = [];
+                const parsedRows = [];
                 for (let i = 1; i < lines.length; i++) {
                     const cols = splitCSVLine(lines[i]);
                     if (cols.length < 7) continue;
                     const num = (idx) => parseInt(String(cols[idx] || '0').replace(/[^0-9-]/g, ''), 10) || 0;
-                    newRows.push({
+                    parsedRows.push({
                         id: Date.now() + i,
                         date: parseCSVDate(cols[0]),
-                        link: cols[1] || '-',
+                        link: (cols[1] || '-').trim(),
                         branch: targetBranch,
                         platform: plat,
-                        format: cols[3] || 'Reels',
-                        pillar: cols[4] || 'Promosi',
-                        divisi: cols[5] || 'Sales',
+                        format: (cols[3] || 'Reels').trim(),
+                        pillar: (cols[4] || 'Promosi').trim(),
+                        divisi: (cols[5] || 'Sales').trim(),
                         reach: num(6),
                         views: num(7),
                         likes: num(8),
@@ -3648,13 +3672,65 @@
                 }
 
                 if (mode === 'replace') {
-                    state.reports = state.reports.filter(r => r.branch !== targetBranch);
+                    state.reports = state.reports.filter(r => !(r.branch === targetBranch && r.platform === plat));
+                    state.reports = [...state.reports, ...parsedRows];
+                    closeModal('modal-csv');
+                    fileInput.value = '';
+                    refreshAllViews(true);
+                    showToast(`Berhasil menimpa data ${targetBranch} (${plat}): ${parsedRows.length} baris!`);
+                    return;
                 }
-                state.reports = [...state.reports, ...newRows];
+
+                if (mode === 'upsert') {
+                    let updatedCount = 0;
+                    let insertedCount = 0;
+
+                    parsedRows.forEach(row => {
+                        const normNewLink = normalizePostLink(row.link);
+                        const hasValidLink = normNewLink && normNewLink !== '-' && normNewLink.startsWith('http');
+
+                        const matchIdx = state.reports.findIndex(existing => {
+                            if (existing.branch !== targetBranch || existing.platform !== plat) return false;
+                            if (hasValidLink) {
+                                return normalizePostLink(existing.link) === normNewLink;
+                            }
+                            return existing.date === row.date && existing.format === row.format && existing.pillar === row.pillar;
+                        });
+
+                        if (matchIdx !== -1) {
+                            state.reports[matchIdx] = {
+                                ...state.reports[matchIdx],
+                                date: row.date,
+                                link: row.link,
+                                format: row.format,
+                                pillar: row.pillar,
+                                divisi: row.divisi,
+                                reach: row.reach,
+                                views: row.views,
+                                likes: row.likes,
+                                comments: row.comments,
+                                shares: row.shares,
+                                reposts: row.reposts
+                            };
+                            updatedCount++;
+                        } else {
+                            state.reports.push(row);
+                            insertedCount++;
+                        }
+                    });
+
+                    closeModal('modal-csv');
+                    fileInput.value = '';
+                    refreshAllViews(true);
+                    showToast(`Selesai: ${updatedCount} data lama di-update, ${insertedCount} postingan baru ditambahkan!`);
+                    return;
+                }
+
+                state.reports = [...state.reports, ...parsedRows];
                 closeModal('modal-csv');
                 fileInput.value = '';
                 refreshAllViews(true);
-                showToast(`Berhasil mengimpor ${newRows.length} baris data ke ${targetBranch}!`);
+                showToast(`Berhasil menambahkan ${parsedRows.length} baris data baru ke ${targetBranch}!`);
             };
             reader.readAsText(file);
         }
@@ -5335,6 +5411,9 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
+            const currentMonthName = MONTHS[new Date().getMonth()] || 'December';
+            const leadsMonthEl = document.getElementById('filter-leads-month');
+            if (leadsMonthEl) leadsMonthEl.value = currentMonthName;
             refreshAllViews(false);
         });
     </script>
