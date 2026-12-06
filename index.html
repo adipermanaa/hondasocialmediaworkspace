@@ -42,6 +42,7 @@
     <!-- jsPDF & AutoTable for PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 
     <style>
         body {
@@ -168,7 +169,7 @@
                         <span class="sidebar-hide-when-collapsed truncate">Bank Referensi</span>
                     </button>
 
-                    <button onclick="switchModule('leads')" id="nav-leads" title="Leads WhatsApp" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                    <button onclick="switchModule('leads')" id="nav-leads" title="Leads WhatsApp" class="admin-only sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
                         <div class="flex items-center gap-3 min-w-0">
                             <i data-lucide="message-circle" class="w-4 h-4 text-slate-400 shrink-0"></i>
                             <span class="sidebar-hide-when-collapsed truncate">Leads WhatsApp</span>
@@ -176,7 +177,7 @@
                         <span id="sidebar-leads-badge" class="sidebar-hide-when-collapsed px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700">0</span>
                     </button>
 
-                    <button onclick="switchModule('other')" id="nav-other" title="Pekerjaan Lain" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                    <button onclick="switchModule('other')" id="nav-other" title="Pekerjaan Lain" class="admin-only sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
                         <div class="flex items-center gap-3 min-w-0">
                             <i data-lucide="briefcase" class="w-4 h-4 text-slate-400 shrink-0"></i>
                             <span class="sidebar-hide-when-collapsed truncate">Pekerjaan Lain</span>
@@ -411,7 +412,7 @@
                             </div>
                         </div>
 
-                        <div onclick="switchModule('leads')" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow cursor-pointer">
+                        <div onclick="switchModule('leads')" class="admin-only bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow cursor-pointer">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-medium text-slate-500">Total Leads WhatsApp</span>
                                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -1051,7 +1052,7 @@
                             </div>
                         </div>
 
-                        <div id="leads-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                        <div id="leads-kpi-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
@@ -1087,8 +1088,10 @@
                                     <option value="All">Semua Status</option>
                                     <option value="Baru Masuk">Baru Masuk</option>
                                     <option value="Sudah Difollow-up">Sudah Difollow-up</option>
-                                    <option value="Test Drive / Booking">Test Drive / Booking</option>
-                                    <option value="SPK / Closing">SPK / Closing</option>
+                                    <option value="Test Drive / Booking">Test Drive / Booking (Sales)</option>
+                                    <option value="SPK / Closing">SPK / Closing (Sales)</option>
+                                    <option value="Booking Service">Booking Service</option>
+                                    <option value="Service Selesai">Service Selesai</option>
                                     <option value="Batal">Batal</option>
                                 </select>
                             </div>
@@ -1112,6 +1115,7 @@
                                         <th class="py-2.5 px-3 border-r border-slate-200">Dealer</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Sales</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Status Prospek</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-200">Campaign</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Ket</th>
                                         <th class="admin-only py-2.5 px-3 text-center">Aksi</th>
                                     </tr>
@@ -1139,7 +1143,7 @@
                             </div>
                         </div>
 
-                        <div id="other-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                        <div id="other-kpi-cards" class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
@@ -1182,7 +1186,9 @@
                                         <th class="py-2.5 px-3 border-r border-slate-200 text-center w-12">No</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Peminta</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Pekerjaan</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-200">Cabang</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Tgl Request</th>
+                                        <th class="py-2.5 px-3 border-r border-slate-200">Deadline</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Status</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Tgl Selesai</th>
                                         <th class="py-2.5 px-3 border-r border-slate-200">Bukti</th>
@@ -1797,7 +1803,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">No. HP / WA</label>
-                        <input type="text" id="lead-phone" required placeholder="Contoh: 082133097707" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                        <div class="flex gap-1.5">
+                            <select id="lead-dial" class="w-28 px-1.5 py-2 text-xs rounded-xl border border-slate-300 bg-white" title="Kode negara"></select>
+                            <input type="text" id="lead-phone" required placeholder="082133097707 atau +65 9123 4567" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">Nomor luar negeri: pilih kode negara, atau ketik langsung diawali +kode negara.</p>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal</label>
@@ -1813,7 +1823,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Divisi</label>
-                        <select id="lead-divisi" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        <select id="lead-divisi" onchange="syncLeadStatusOptions()" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
                             <option value="Sales">Sales</option>
                             <option value="Service/Part">Service/Part</option>
                             <option value="Body & Paint">Body & Paint</option>
@@ -1835,18 +1845,31 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Status Prospek</label>
-                        <select id="lead-status" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
+                        <select id="lead-status" onchange="toggleLostReason()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
                             <option value="Baru Masuk">Baru Masuk</option>
-                            <option value="Sudah Difollow-up">Sudah Difollow-up</option>
-                            <option value="Test Drive / Booking">Test Drive / Booking</option>
-                            <option value="SPK / Closing">SPK / Closing</option>
-                            <option value="Batal">Batal</option>
                         </select>
+                        <p class="text-[10px] text-slate-400 mt-1">Pilihan status menyesuaikan Divisi (Sales: Test Drive/SPK • Service/Body &amp; Paint: Booking Service).</p>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Ket</label>
                         <input type="text" id="lead-notes" placeholder="Catatan tambahan (opsional)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Sumber Konten / Campaign</label>
+                        <input type="text" id="lead-campaign" list="lead-campaign-list" placeholder="Contoh: Promo Auto Deal / Reels Brio" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                        <datalist id="lead-campaign-list"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Follow-up Berikutnya</label>
+                        <input type="date" id="lead-nextfu" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+                <div id="lead-lost-wrap" class="hidden">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alasan Batal</label>
+                    <select id="lead-lost" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -1877,11 +1900,23 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang</label>
+                    <select id="other-branch" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Request</label>
                         <input type="date" id="other-request-date" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Deadline</label>
+                        <input type="date" id="other-deadline" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Status</label>
                         <select id="other-status" onchange="onOtherStatusChange()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
@@ -1890,17 +1925,20 @@
                             <option value="Selesai">Selesai</option>
                         </select>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Selesai</label>
                         <input type="date" id="other-done-date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Bukti (Link Google Drive)</label>
-                        <input type="text" id="other-proof" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
-                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Bukti (Link Google Drive)</label>
+                    <input type="text" id="other-proof" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan</label>
+                    <input type="text" id="other-notes" placeholder="Ukuran, bahan, detail permintaan (opsional)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -1960,7 +1998,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Format Unduhan</label>
                     <select id="dl-leads-format" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
-                        <option value="xls">Excel Spreadsheet (.xls)</option>
+                        <option value="xls">Excel Spreadsheet (.xlsx)</option>
                         <option value="csv">File CSV (.csv)</option>
                         <option value="pdf">Dokumen PDF (.pdf)</option>
                     </select>
@@ -2059,7 +2097,7 @@
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Format Unduhan</label>
                         <select id="dl-format" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-800">
                             <option value="pdf">Dokumen PDF (.pdf)</option>
-                            <option value="xls">Excel Rangkuman (.xls)</option>
+                            <option value="xls">Excel Rangkuman (.xlsx)</option>
                             <option value="csv">CSV Rangkuman (.csv)</option>
                         </select>
                     </div>
@@ -2111,7 +2149,7 @@
                     <span id="cloud-modal-status" class="font-bold text-emerald-700">Terhubung</span>
                 </div>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 admin-only">
                 <p class="text-xs font-bold text-slate-800">Cadangkan / Pulihkan Seluruh Data (.JSON)</p>
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" onclick="exportWorkspaceJSON()" class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 cursor-pointer">
@@ -2122,6 +2160,19 @@
                         <input type="file" accept=".json" onchange="importWorkspaceJSON(event)" class="hidden">
                     </label>
                 </div>
+            </div>
+            <div class="space-y-2 pt-3 border-t border-slate-100 admin-only">
+                <p class="text-xs font-bold text-slate-800">Backup Terjadwal (otomatis)</p>
+                <div class="flex items-center gap-2">
+                    <select id="backup-schedule-select" onchange="setBackupSchedule(this.value)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        <option value="off">Nonaktif</option>
+                        <option value="daily">Harian</option>
+                        <option value="weekly">Mingguan</option>
+                        <option value="monthly">Bulanan</option>
+                    </select>
+                    <button type="button" onclick="runScheduledBackup(true)" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Backup sekarang</button>
+                </div>
+                <p id="backup-schedule-info" class="text-[11px] text-slate-500 leading-relaxed"></p>
             </div>
             <div class="flex justify-end pt-2">
                 <button type="button" onclick="closeModal('modal-cloud-settings')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white cursor-pointer">Tutup</button>
@@ -2754,6 +2805,7 @@
         // =====================================================================
         function syncRoleUI() {
             document.body.classList.toggle('role-viewer', !state.isAdmin);
+            if (window.renderAlerts) setTimeout(window.renderAlerts, 0);
             const btn = document.getElementById('header-role-btn');
             const icon = document.getElementById('header-role-icon');
             const txt = document.getElementById('header-role-text');
@@ -2803,6 +2855,7 @@
             if (ok) {
                 state.isAdmin = true;
                 sessionStorage.setItem('hb_admin_unlocked', '1');
+                setTimeout(() => runScheduledBackup(false), 2500);
                 closeModal('modal-role-access');
                 syncRoleUI();
                 showToast(!state.adminPinHash ? 'Masuk Mode Admin. Segera ganti PIN bawaan di Pengaturan!' : 'Berhasil masuk Mode Admin! Seluruh menu edit terbuka.');
@@ -2835,6 +2888,7 @@
             sessionStorage.removeItem('hb_admin_unlocked');
             closeModal('modal-role-access');
             syncRoleUI();
+            if (['leads', 'other', 'activity'].includes(state.module)) switchModule('dashboard');
             showToast('Dikunci ke Mode Lihat (Read-Only).');
         }
 
@@ -3181,7 +3235,8 @@
             openModal('modal-cloud-settings');
         }
 
-        function exportWorkspaceJSON() {
+        function exportWorkspaceJSON(auto) {
+            if (!state.isAdmin) { showToast('Backup data khusus Admin.'); return; }
             const bundle = {
                 app: 'Honda Bintang Social Hub',
                 exportedAt: new Date().toISOString(),
@@ -3191,11 +3246,49 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Backup_Honda_Bintang_Hub_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `Backup_${auto === true ? 'Otomatis_' : ''}Honda_Bintang_Hub_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('File backup JSON berhasil diunduh!');
+            try { localStorage.setItem(BK_LAST_KEY, new Date().toISOString()); } catch (_) { }
+            if (auto !== true) showToast('File backup JSON berhasil diunduh!');
         }
+
+        // ---- Backup terjadwal: unduh file JSON otomatis saat Admin membuka aplikasi dan jadwalnya sudah tiba ----
+        const BK_SCHED_KEY = 'hb_bk_sched', BK_LAST_KEY = 'hb_bk_lastfile';
+        const BK_SCHED_DAYS = { off: 0, daily: 1, weekly: 7, monthly: 30 };
+        const BK_SCHED_LABEL = { off: 'Nonaktif', daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan' };
+        function getBackupSchedule() { try { return localStorage.getItem(BK_SCHED_KEY) || 'weekly'; } catch (_) { return 'weekly'; } }
+        function getLastFileBackup() { try { return localStorage.getItem(BK_LAST_KEY) || ''; } catch (_) { return ''; } }
+        function setBackupSchedule(v) { try { localStorage.setItem(BK_SCHED_KEY, v); } catch (_) { } renderBackupSchedule(); if (v !== 'off') runScheduledBackup(false); }
+        function runScheduledBackup(force) {
+            if (!state.isAdmin) return;
+            const v = getBackupSchedule();
+            if (!force) {
+                if (v === 'off') return;
+                const last = getLastFileBackup();
+                const age = last ? (Date.now() - new Date(last).getTime()) / 86400000 : Infinity;
+                if (age < BK_SCHED_DAYS[v]) return;
+                const d = window.getSerializableWorkspaceState ? window.getSerializableWorkspaceState() : null;
+                const n = d ? Object.values(d).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0) : 0;
+                if (n < 5) return; // data belum selesai dimuat dari cloud: jangan backup data kosong
+            }
+            exportWorkspaceJSON(true);
+            showToast(force ? 'Backup berhasil diunduh.' : `Backup ${BK_SCHED_LABEL[v].toLowerCase()} otomatis berhasil diunduh ke folder Download.`);
+            renderBackupSchedule();
+        }
+        function renderBackupSchedule() {
+            const sel = document.getElementById('backup-schedule-select'), info = document.getElementById('backup-schedule-info');
+            if (!sel || !info) return;
+            const v = getBackupSchedule(), last = getLastFileBackup();
+            sel.value = v;
+            const fmtD = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            let t = `Backup file terakhir: ${last ? fmtD(last) : 'belum pernah'}.`;
+            if (v !== 'off') t += ` Berikutnya: ${last ? fmtD(new Date(last).getTime() + BK_SCHED_DAYS[v] * 86400000) : 'saat Admin membuka aplikasi'}.`;
+            t += ' Berjalan saat Admin membuka aplikasi (browser harus terbuka). Simpan file di Google Drive / flashdisk, jangan hanya di perangkat ini.';
+            info.textContent = t;
+        }
+        setTimeout(() => runScheduledBackup(false), 6000);
+        setInterval(() => runScheduledBackup(false), 30 * 60 * 1000);
 
         function importWorkspaceJSON(evt) {
             const file = evt.target.files[0];
@@ -3265,6 +3358,10 @@
         }
 
         function switchModule(mod) {
+            if (['leads', 'other', 'activity'].includes(mod) && !state.isAdmin) {
+                showToast('Menu ini khusus Admin. Masuk dengan PIN Admin untuk membukanya.');
+                mod = 'dashboard';
+            }
             state.module = mod;
             document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
             const targetView = document.getElementById(`view-${mod}`);
@@ -3420,6 +3517,16 @@
             return map[pil] || 'bg-slate-200 text-slate-800';
         }
 
+        // Menyeragamkan penulisan divisi postingan ke 4 divisi resmi.
+        // Postingan tanpa divisi / tidak dikenal (greeting, ulang tahun, acara umum) masuk ke "Dealer".
+        function normalizeReportDivisi(raw) {
+            const d = String(raw == null ? '' : raw).trim().toLowerCase().replace(/\s+/g, ' ');
+            if (['sales', 'sale', 'penjualan'].includes(d)) return 'Sales';
+            if (['service/part', 'service / part', 'service', 'servis', 'part', 'parts', 'sparepart', 'spare part', 'aftersales', 'after sales'].includes(d)) return 'Service/Part';
+            if (['body & paint', 'body&paint', 'body and paint', 'body paint', 'bodypaint', 'bp'].includes(d)) return 'Body & Paint';
+            return 'Dealer';
+        }
+
         function getDivisiBadgeClass(div) {
             const map = {
                 'Sales': 'bg-blue-700 text-white',
@@ -3504,15 +3611,16 @@
             });
 
             const totalViews = filteredReports.reduce((sum, r) => sum + Number(r.views || 0), 0);
-            const convertedLeads = filteredLeads.filter(l => l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing').length;
-            const convPct = filteredLeads.length > 0 ? ((convertedLeads / filteredLeads.length) * 100).toFixed(1) : '0.0';
+            const _ls = filteredLeads.filter(isSalesLead), _lv = filteredLeads.filter(l => !isSalesLead(l));
+            const _ps = _ls.length ? ((_ls.filter(isLeadConverted).length / _ls.length) * 100).toFixed(0) : '0';
+            const _pv = _lv.length ? ((_lv.filter(isLeadConverted).length / _lv.length) * 100).toFixed(0) : '0';
 
             document.getElementById('stat-scheduled-count').textContent = filteredCal.length.toLocaleString('id-ID');
             document.getElementById('stat-posts-count').textContent = filteredReports.length.toLocaleString('id-ID');
             document.getElementById('stat-total-views').textContent = totalViews.toLocaleString('id-ID');
             document.getElementById('stat-leads-count').textContent = filteredLeads.length.toLocaleString('id-ID');
             const convEl = document.getElementById('stat-leads-conv');
-            if (convEl) convEl.textContent = `${convPct}% Conv`;
+            if (convEl) { convEl.textContent = `Sales ${_ps}% • Svc ${_pv}%`; convEl.title = 'Konversi Sales (Test Drive/SPK) dan Booking Service dihitung terpisah'; }
 
             const queueSub = document.getElementById('dash-queue-subtitle');
             if (queueSub) {
@@ -4554,7 +4662,7 @@
                         platform: plat,
                         format: (cols[3] || 'Reels').trim(),
                         pillar: (cols[4] || 'Promosi').trim(),
-                        divisi: (cols[5] || 'Sales').trim(),
+                        divisi: normalizeReportDivisi(cols[5]),
                         reach: num(6),
                         views: num(7),
                         likes: num(8),
@@ -5410,6 +5518,86 @@
             return 'bg-yellow-300 text-slate-950 font-bold';
         }
 
+
+        // =====================================================================
+        // HELPER LEADS: NOMOR LUAR NEGERI & STATUS PER DIVISI (Sales vs Booking Service)
+        // =====================================================================
+        const LEAD_DIAL_CODES = [
+            ['62', '+62 Indonesia'], ['65', '+65 Singapura'], ['60', '+60 Malaysia'], ['61', '+61 Australia'],
+            ['81', '+81 Jepang'], ['82', '+82 Korea Selatan'], ['886', '+886 Taiwan'], ['852', '+852 Hong Kong'],
+            ['86', '+86 Tiongkok'], ['66', '+66 Thailand'], ['63', '+63 Filipina'], ['91', '+91 India'],
+            ['971', '+971 UEA'], ['966', '+966 Arab Saudi'], ['974', '+974 Qatar'], ['44', '+44 Inggris'],
+            ['31', '+31 Belanda'], ['49', '+49 Jerman'], ['33', '+33 Prancis'], ['39', '+39 Italia'],
+            ['1', '+1 AS / Kanada'], ['64', '+64 Selandia Baru'], ['other', 'Lainnya (ketik +kode negara)']
+        ];
+        function normalizeWaNumber(raw, dial) {
+            const s0 = String(raw || '').trim();
+            let digits = s0.replace(/\D/g, '');
+            if (!digits) return '';
+            if (s0.startsWith('+')) return digits;                 // sudah format internasional
+            if (digits.startsWith('00')) return digits.slice(2);   // 0065xxxx -> 65xxxx
+            const d = (dial && dial !== 'other') ? String(dial) : '62';
+            if (d === '62') {                                      // perilaku lama (Indonesia)
+                if (digits.startsWith('0')) return '62' + digits.slice(1);
+                if (digits.startsWith('8')) return '62' + digits;
+                return digits;
+            }
+            if (digits.startsWith('0')) digits = digits.slice(1);
+            if (digits.startsWith(d) && digits.length >= d.length + 8) return digits; // kode negara sudah ikut diketik
+            return d + digits;
+        }
+        function leadIsIntl(l) { return !normalizeWaNumber(l.phone, l.dial || '62').startsWith('62'); }
+        function leadIntlBadge(l) {
+            if (!leadIsIntl(l)) return '';
+            const d = (l.dial && l.dial !== 'other') ? '+' + l.dial : 'LN';
+            return `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold" title="Nomor luar negeri">🌐 ${d}</span>`;
+        }
+        function leadPhoneExport(l) { return leadIsIntl(l) ? '+' + normalizeWaNumber(l.phone, l.dial || '62') : String(l.phone || ''); }
+
+        const LEAD_STATUS_SALES = ['Baru Masuk', 'Sudah Difollow-up', 'Test Drive / Booking', 'SPK / Closing', 'Batal'];
+        const LEAD_STATUS_SERVICE = ['Baru Masuk', 'Sudah Difollow-up', 'Booking Service', 'Service Selesai', 'Batal'];
+        function isSalesLead(l) { return (l.divisi || '') === 'Sales'; }
+        function leadStatusOptions(divisi) { return divisi === 'Sales' ? LEAD_STATUS_SALES : LEAD_STATUS_SERVICE; }
+        function normLeadStatus(l) {
+            const st = l.status || 'Baru Masuk';
+            if (!isSalesLead(l)) {                                 // data lama di divisi service dipetakan otomatis
+                if (st === 'Test Drive / Booking') return 'Booking Service';
+                if (st === 'SPK / Closing') return 'Service Selesai';
+            }
+            return st;
+        }
+        function isLeadConverted(l) {
+            const st = normLeadStatus(l);
+            return isSalesLead(l) ? (st === 'Test Drive / Booking' || st === 'SPK / Closing')
+                                  : (st === 'Booking Service' || st === 'Service Selesai');
+        }
+        function syncLeadStatusOptions() {
+            const sel = document.getElementById('lead-status'); if (!sel) return;
+            const cur = sel.value;
+            const opts = leadStatusOptions(document.getElementById('lead-divisi').value);
+            sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+            sel.value = opts.includes(cur) ? cur : 'Baru Masuk';
+            toggleLostReason();
+        }
+        const LEAD_LOST_REASONS = ['Harga / cicilan', 'Stok / indent', 'Lokasi jauh', 'Sudah beli / service di tempat lain', 'Tidak merespons', 'Lainnya'];
+        function toggleLostReason() {
+            const w = document.getElementById('lead-lost-wrap'), st = document.getElementById('lead-status');
+            if (w && st) w.classList.toggle('hidden', st.value !== 'Batal');
+        }
+        function fillLeadCampaignList() {
+            window.__dupOk = null;
+            const dl = document.getElementById('lead-campaign-list'); if (!dl) return;
+            const base = ['Promo Auto Deal', 'STECU September Cuan', 'Pesta Bola Dunia', 'Honda Super-ONE', 'Reels Brio', 'Live TikTok', 'Walk-in / Referral', 'Iklan Berbayar'];
+            const all = [...new Set([...base, ...state.whatsappLeads.map(l => (l.campaign || '').trim()).filter(Boolean)])];
+            dl.innerHTML = all.map(c => `<option value="${esc(c)}"></option>`).join('');
+            const ls = document.getElementById('lead-lost');
+            if (ls && !ls.options.length) ls.innerHTML = '<option value="">— pilih alasan —</option>' + LEAD_LOST_REASONS.map(o => `<option value="${o}">${o}</option>`).join('');
+        }
+        function initLeadDialSelect() {
+            const sel = document.getElementById('lead-dial'); if (!sel || sel.options.length) return;
+            sel.innerHTML = LEAD_DIAL_CODES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+        }
+
         function getLeadSalesBadge(sales) {
             const s = (sales || '').toLowerCase();
             if (s.includes('cco')) return 'bg-slate-700 text-white';
@@ -5417,17 +5605,15 @@
         }
 
         function getLeadStatusBadge(st) {
-            if (st === 'SPK / Closing') return 'bg-emerald-100 text-emerald-800 border-emerald-300';
-            if (st === 'Test Drive / Booking') return 'bg-blue-100 text-blue-800 border-blue-300';
+            if (st === 'SPK / Closing' || st === 'Service Selesai') return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+            if (st === 'Test Drive / Booking' || st === 'Booking Service') return 'bg-blue-100 text-blue-800 border-blue-300';
             if (st === 'Sudah Difollow-up') return 'bg-amber-100 text-amber-800 border-amber-300';
             if (st === 'Batal') return 'bg-red-100 text-red-700 border-red-300';
             return 'bg-slate-100 text-slate-700 border-slate-300';
         }
 
         function formatWaLink(lead) {
-            let digits = String(lead.phone || '').replace(/[^0-9]/g, '');
-            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-            else if (digits.startsWith('8')) digits = '62' + digits;
+            const digits = normalizeWaNumber(lead.phone, lead.dial);
             const msg = encodeURIComponent(`Halo Kak ${lead.name}, terima kasih telah menghubungi ${lead.dealer} terkait "${lead.need}". Ada yang bisa kami bantu lebih lanjut?`);
             return `https://wa.me/${digits}?text=${msg}`;
         }
@@ -5443,7 +5629,7 @@
                 if (state.platform !== 'All' && l.platform !== state.platform && l.platform !== 'Website' && l.platform !== 'WhatsApp') return false;
                 if (mFilter !== 'All' && getMonthNameFromDate(l.date) !== mFilter) return false;
                 if (dFilter !== 'All' && l.divisi !== dFilter) return false;
-                if (stFilter !== 'All' && (l.status || 'Baru Masuk') !== stFilter) return false;
+                if (stFilter !== 'All' && normLeadStatus(l) !== stFilter) return false;
                 if (sFilter) {
                     const hay = `${l.name} ${l.phone} ${l.need} ${l.sales} ${l.dealer} ${l.notes}`.toLowerCase();
                     if (!hay.includes(sFilter)) return false;
@@ -5454,8 +5640,9 @@
             const totalFiltered = filtered.length;
             const salesCount = filtered.filter(l => l.divisi === 'Sales').length;
             const aftersalesCount = filtered.filter(l => l.divisi !== 'Sales').length;
-            const closingCount = filtered.filter(l => l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing').length;
-            const convRate = totalFiltered > 0 ? ((closingCount / totalFiltered) * 100).toFixed(1) : '0.0';
+            const salesConvN = filtered.filter(l => isSalesLead(l) && isLeadConverted(l)).length;
+            const svcConvN = filtered.filter(l => !isSalesLead(l) && isLeadConverted(l)).length;
+            const pctOf = (a, b) => b > 0 ? ((a / b) * 100).toFixed(1) : '0.0';
 
             const kpiEl = document.getElementById('leads-kpi-cards');
             if (kpiEl) {
@@ -5463,7 +5650,8 @@
                     { label: 'Total Leads Terfilter', val: totalFiltered.toLocaleString('id-ID'), cls: 'text-slate-900' },
                     { label: 'Divisi Sales', val: salesCount.toLocaleString('id-ID'), cls: 'text-blue-700' },
                     { label: 'Service / Body Paint / Part', val: aftersalesCount.toLocaleString('id-ID'), cls: 'text-amber-700' },
-                    { label: 'Booking / SPK & Konversi', val: `${closingCount} (${convRate}%)`, cls: 'text-emerald-700' }
+                    { label: 'Konversi Sales (Test Drive / SPK)', val: `${salesConvN}/${salesCount} (${pctOf(salesConvN, salesCount)}%)`, cls: 'text-emerald-700' },
+                    { label: 'Konversi Booking Service', val: `${svcConvN}/${aftersalesCount} (${pctOf(svcConvN, aftersalesCount)}%)`, cls: 'text-sky-800' }
                 ].map(k => `
                     <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
                         <p class="text-[11px] font-medium text-slate-500">${esc(k.label)}</p>
@@ -5476,12 +5664,12 @@
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-xs text-slate-400">Belum ada data leads WhatsApp sesuai filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-xs text-slate-400">Belum ada data leads WhatsApp sesuai filter.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map((l, idx) => {
-                const curStatus = l.status || 'Baru Masuk';
+                const curStatus = normLeadStatus(l);
                 return `
                     <tr class="hover:bg-slate-50/90 transition-colors">
                         <td class="py-2 px-3 border-r border-slate-200 text-center font-semibold text-slate-600">${idx + 1}</td>
@@ -5495,7 +5683,7 @@
                             <a href="${formatWaLink(l)}" target="_blank" rel="noopener noreferrer" title="Chat WhatsApp dengan sapaan otomatis" class="text-emerald-700 hover:underline font-semibold inline-flex items-center gap-1">
                                 <span>${esc(l.phone)}</span>
                                 <i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
-                            </a>
+                            </a>${leadIntlBadge(l)}
                         </td>
                         <td class="py-2 px-3 border-r border-slate-200 text-slate-800">${esc(l.need)}</td>
                         <td class="py-2 px-3 border-r border-slate-200">
@@ -5516,14 +5704,11 @@
                         </td>
                         <td class="py-2 px-3 border-r border-slate-200">
                             <select onchange="quickUpdateLeadStatus(${l.id}, this.value)" ${state.isAdmin ? '' : 'disabled'} class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer focus:outline-none ${getLeadStatusBadge(curStatus)}">
-                                <option value="Baru Masuk" ${curStatus === 'Baru Masuk' ? 'selected' : ''}>Baru Masuk</option>
-                                <option value="Sudah Difollow-up" ${curStatus === 'Sudah Difollow-up' ? 'selected' : ''}>Sudah Difollow-up</option>
-                                <option value="Test Drive / Booking" ${curStatus === 'Test Drive / Booking' ? 'selected' : ''}>Test Drive / Booking</option>
-                                <option value="SPK / Closing" ${curStatus === 'SPK / Closing' ? 'selected' : ''}>SPK / Closing</option>
-                                <option value="Batal" ${curStatus === 'Batal' ? 'selected' : ''}>Batal</option>
+                                ${leadStatusOptions(l.divisi).map(o => `<option value="${o}" ${curStatus === o ? 'selected' : ''}>${o}</option>`).join('')}
                             </select>
                         </td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-slate-600">${esc(l.notes || '-')}</td>
+                        <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${esc(l.campaign || '-')}</td>
+                        <td class="py-2 px-3 border-r border-slate-200 text-slate-600">${esc(l.notes || '-')}${(l.lostReason && curStatus === 'Batal') ? ` <span class="text-red-600 font-semibold">• ${esc(l.lostReason)}</span>` : ''}${l.nextFu ? ` <span class="text-amber-700 font-semibold">• FU ${formatShortLeadDate(l.nextFu)}</span>` : ''}</td>
                         <td class="admin-only py-2 px-3 text-center">
                             <div class="inline-flex items-center gap-1">
                                 <button onclick="openLeadModal(${l.id})" class="text-slate-400 hover:text-blue-600 p-1 cursor-pointer" title="Edit Leads">
@@ -5565,23 +5750,26 @@
                 submitEl.textContent = 'Simpan Perubahan';
                 document.getElementById('lead-name').value = l.name;
                 document.getElementById('lead-platform').value = l.platform;
-                document.getElementById('lead-phone').value = l.phone;
+                initLeadDialSelect(); document.getElementById('lead-phone').value = l.phone; document.getElementById('lead-dial').value = l.dial || '62';
                 document.getElementById('lead-date').value = l.date;
                 document.getElementById('lead-need').value = l.need;
-                document.getElementById('lead-divisi').value = l.divisi;
+                { const dv = document.getElementById('lead-divisi'); if (l.divisi && ![...dv.options].some(o => o.value === l.divisi)) dv.add(new Option(l.divisi, l.divisi)); dv.value = l.divisi; }
                 document.getElementById('lead-dealer').value = l.dealer;
                 document.getElementById('lead-sales').value = l.sales;
-                document.getElementById('lead-status').value = l.status || 'Baru Masuk';
+                fillLeadCampaignList(); syncLeadStatusOptions(); document.getElementById('lead-status').value = normLeadStatus(l);
+                document.getElementById('lead-campaign').value = l.campaign || ''; document.getElementById('lead-nextfu').value = l.nextFu || ''; document.getElementById('lead-lost').value = l.lostReason || ''; toggleLostReason();
                 document.getElementById('lead-notes').value = l.notes || '';
             } else {
                 editInp.value = '';
                 titleEl.textContent = 'Input Data Leads WhatsApp';
                 submitEl.textContent = 'Simpan Leads';
                 document.getElementById('lead-name').value = '';
+                initLeadDialSelect(); document.getElementById('lead-dial').value = '62';
                 document.getElementById('lead-phone').value = '';
                 document.getElementById('lead-need').value = '';
                 document.getElementById('lead-sales').value = '';
-                document.getElementById('lead-status').value = 'Baru Masuk';
+                fillLeadCampaignList(); syncLeadStatusOptions(); document.getElementById('lead-status').value = 'Baru Masuk';
+                document.getElementById('lead-campaign').value = ''; document.getElementById('lead-nextfu').value = ''; document.getElementById('lead-lost').value = ''; toggleLostReason();
                 document.getElementById('lead-notes').value = '';
                 if (state.branch === 'Singaraja') {
                     document.getElementById('lead-dealer').value = 'Honda Bintang Singaraja';
@@ -5600,6 +5788,10 @@
                 name: document.getElementById('lead-name').value.trim(),
                 platform: document.getElementById('lead-platform').value,
                 phone: document.getElementById('lead-phone').value.trim(),
+                dial: document.getElementById('lead-dial').value,
+                campaign: document.getElementById('lead-campaign').value.trim(),
+                nextFu: document.getElementById('lead-nextfu').value,
+                lostReason: document.getElementById('lead-status').value === 'Batal' ? document.getElementById('lead-lost').value : '',
                 date: document.getElementById('lead-date').value,
                 need: document.getElementById('lead-need').value.trim(),
                 divisi: document.getElementById('lead-divisi').value,
@@ -5638,6 +5830,47 @@
         }
 
         // =====================================================================
+        // HELPER EXCEL ASLI (.xlsx) — memakai ExcelJS; bila gagal dimuat, dipakai format cadangan
+        // =====================================================================
+        const XL_BORDER = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        function xlFill(argb) { return { type: 'pattern', pattern: 'solid', fgColor: { argb } }; }
+        function xlHeadRow(ws, rowNum, values, argb) {
+            const row = ws.getRow(rowNum);
+            values.forEach((v, i) => {
+                const c = row.getCell(i + 1);
+                c.value = v;
+                c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                c.fill = xlFill(argb);
+                c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+                c.border = XL_BORDER;
+            });
+            row.height = 22;
+        }
+        // fmts: format angka per kolom ('#,##0', '0.00', '@' untuk teks); aligns: 'left' | 'center' | 'right'
+        function xlBodyRow(ws, rowNum, values, fmts = [], aligns = [], opts = {}) {
+            const row = ws.getRow(rowNum);
+            values.forEach((v, i) => {
+                const c = row.getCell(i + 1);
+                c.value = v;
+                c.border = XL_BORDER;
+                if (fmts[i]) c.numFmt = fmts[i];
+                c.alignment = { horizontal: aligns[i] || (typeof v === 'number' ? 'center' : 'left'), vertical: 'middle', wrapText: !!opts.wrap };
+                if (opts.bold) c.font = { bold: true };
+                if (opts.fill) c.fill = xlFill(opts.fill);
+            });
+            return row;
+        }
+        function xlLink(url) { return url ? { text: url, hyperlink: url } : ''; }
+        function xlStyleLink(cell) { if (cell.value && cell.value.hyperlink) cell.font = { color: { argb: 'FF2563EB' }, underline: true }; }
+        async function xlDownload(wb, filename) {
+            const buf = await wb.xlsx.writeBuffer();
+            downloadBlobFile(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename);
+        }
+
+        // =====================================================================
         // 7. PEKERJAAN LAIN (di luar sosial media: banner, stiker, dll.)
         // =====================================================================
         function getOtherStatusBadge(st) {
@@ -5665,73 +5898,126 @@
             } catch (_) { return ''; }
         }
 
+        function otherBranchLabel(code) {
+            if (!code) return 'Umum';
+            const b = (state.branches || []).find(x => x.code === code);
+            return b ? String(b.label || b.code).replace('Honda Bintang ', '') : code;
+        }
+
+        // Selisih hari deadline terhadap hari ini (negatif = sudah lewat).
+        function otherDaysToDeadline(deadline) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline || '')) return null;
+            const t = otherTodayStr();
+            const toUtc = (d) => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
+            return Math.round((toUtc(deadline) - toUtc(t)) / 86400000);
+        }
+        function isOtherOverdue(j) {
+            const d = otherDaysToDeadline(j.deadline);
+            return (j.status || 'Progress') !== 'Selesai' && d !== null && d < 0;
+        }
+
         function getFilteredOtherJobs() {
             const list = Array.isArray(state.otherJobs) ? state.otherJobs : (state.otherJobs = []);
             const mFilter = document.getElementById('filter-other-month')?.value || 'All';
             const stFilter = document.getElementById('filter-other-status')?.value || 'All';
             const sFilter = (document.getElementById('filter-other-search')?.value || '').toLowerCase();
             return list.filter(j => {
+                // Pekerjaan tanpa cabang ("Umum") tampil di semua cabang.
+                if (state.branch !== 'All' && j.branch && j.branch !== state.branch) return false;
                 if (mFilter !== 'All' && getMonthNameFromDate(j.requestDate) !== mFilter) return false;
                 if (stFilter !== 'All' && (j.status || 'Progress') !== stFilter) return false;
-                if (sFilter && !`${j.requester} ${j.job} ${j.proof || ''}`.toLowerCase().includes(sFilter)) return false;
+                if (sFilter && !`${j.requester} ${j.job} ${j.notes || ''} ${j.proof || ''}`.toLowerCase().includes(sFilter)) return false;
                 return true;
             }).sort((a, b) => String(b.requestDate || '').localeCompare(String(a.requestDate || '')) || (Number(b.id) - Number(a.id)));
         }
 
-        // Unduh Excel (.xls) sesuai filter yang sedang tampil, gaya sama dengan Rekap Leads.
+        // Unduh Excel asli (.xlsx) sesuai filter yang sedang tampil.
         function downloadOtherJobsExcel() {
             const rows = getFilteredOtherJobs();
             if (rows.length === 0) {
                 showToast('Belum ada data pekerjaan untuk diunduh.');
                 return;
             }
-            const h = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            if (window.ExcelJS) {
+                exportOtherJobsXLSX(rows).catch(err => {
+                    console.error(err);
+                    showToast('Gagal membuat file Excel. Memakai format cadangan.');
+                    exportOtherJobsLegacy(rows);
+                });
+            } else {
+                exportOtherJobsLegacy(rows);
+            }
+        }
+
+        function otherExportMeta(rows) {
             const month = document.getElementById('filter-other-month')?.value || 'All';
             const status = document.getElementById('filter-other-status')?.value || 'All';
             const monthLabel = month === 'All' ? 'Semua Bulan' : (typeof idMonthStr === 'function' ? idMonthStr(month) : month);
             const statusLabel = status === 'All' ? 'Semua Status' : status;
-            const statusBg = { Selesai: '#D1FAE5;color:#065F46', Revisi: '#DBEAFE;color:#1E40AF', Progress: '#FEF3C7;color:#92400E' };
+            const branchLabel = state.branch === 'All' ? 'Semua Cabang' : otherBranchLabel(state.branch);
             const count = (st) => rows.filter(j => (j.status || 'Progress') === st).length;
+            return { month, monthLabel, statusLabel, branchLabel, progress: count('Progress'), revisi: count('Revisi'), selesai: count('Selesai'), terlambat: rows.filter(isOtherOverdue).length };
+        }
 
+        async function exportOtherJobsXLSX(rows) {
+            const m = otherExportMeta(rows);
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Honda Bintang Social Hub';
+            wb.created = new Date();
+            const ws = wb.addWorksheet('Pekerjaan Lain', { views: [{ state: 'frozen', ySplit: 5 }] });
+            ws.columns = [{ width: 6 }, { width: 22 }, { width: 34 }, { width: 14 }, { width: 28 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 38 }];
+            ws.getCell('A1').value = 'REKAP PEKERJAAN LAIN — HONDA BINTANG';
+            ws.getCell('A1').font = { bold: true, size: 15, color: { argb: 'FFCC0000' } };
+            ws.getCell('A2').value = `Cabang: ${m.branchLabel}  |  Bulan: ${m.monthLabel}  |  Status: ${m.statusLabel}`;
+            ws.getCell('A3').value = `Total: ${rows.length}  •  Progress: ${m.progress}  •  Revisi: ${m.revisi}  •  Selesai: ${m.selesai}  •  Terlambat: ${m.terlambat}`;
+            ws.getCell('A3').font = { bold: true };
+            xlHeadRow(ws, 5, ['No', 'Peminta', 'Pekerjaan', 'Cabang', 'Catatan', 'Tgl Request', 'Deadline', 'Status', 'Tgl Selesai', 'Bukti'], 'FF0F172A');
+            const statusFill = { Selesai: 'FFD1FAE5', Revisi: 'FFDBEAFE', Progress: 'FFFEF3C7' };
+            rows.forEach((j, i) => {
+                const st = j.status || 'Progress';
+                const url = otherProofUrl(j.proof);
+                const row = xlBodyRow(ws, 6 + i,
+                    [i + 1, j.requester, j.job, otherBranchLabel(j.branch), j.notes || '', formatShortLeadDate(j.requestDate), j.deadline ? formatShortLeadDate(j.deadline) : '', st, j.doneDate ? formatShortLeadDate(j.doneDate) : '', url ? xlLink(url) : (j.proof || '')],
+                    ['0', '@', '@', '@', '@', '@', '@', '@', '@', '@'], ['center', 'left', 'left', 'left', 'left', 'center', 'center', 'center', 'center', 'left'], { wrap: true });
+                row.getCell(8).fill = xlFill(statusFill[st] || statusFill.Progress);
+                row.getCell(8).font = { bold: true };
+                if (isOtherOverdue(j)) row.getCell(7).font = { bold: true, color: { argb: 'FFDC2626' } };
+                xlStyleLink(row.getCell(10));
+            });
+            ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + rows.length, column: 10 } };
+            await xlDownload(wb, `Rekap_Pekerjaan_Lain_${m.month}_${otherTodayStr()}.xlsx`);
+            showToast('Rekap Pekerjaan Lain (.XLSX) berhasil diunduh!');
+        }
+
+        // Format cadangan (tabel HTML .xls) bila library Excel tidak termuat.
+        function exportOtherJobsLegacy(rows) {
+            const m = otherExportMeta(rows);
+            const h = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const statusBg = { Selesai: '#D1FAE5;color:#065F46', Revisi: '#DBEAFE;color:#1E40AF', Progress: '#FEF3C7;color:#92400E' };
             const htmlTable = `
                 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
                 <head><meta charset="UTF-8"></head>
                 <body>
-                    <h3>REKAP PEKERJAAN LAIN — HONDA BINTANG (${h(monthLabel)} • ${h(statusLabel)})</h3>
-                    <p>Total: ${rows.length} • Progress: ${count('Progress')} • Revisi: ${count('Revisi')} • Selesai: ${count('Selesai')}</p>
+                    <h3>REKAP PEKERJAAN LAIN — HONDA BINTANG (${h(m.branchLabel)} • ${h(m.monthLabel)} • ${h(m.statusLabel)})</h3>
+                    <p>Total: ${rows.length} • Progress: ${m.progress} • Revisi: ${m.revisi} • Selesai: ${m.selesai} • Terlambat: ${m.terlambat}</p>
                     <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;">
-                        <thead>
-                            <tr style="background:#F1F5F9;font-weight:bold;">
-                                <th>No</th><th>Peminta</th><th>Pekerjaan</th><th>Tgl Request</th><th>Status</th><th>Tgl Selesai</th><th>Bukti</th>
-                            </tr>
-                        </thead>
+                        <thead><tr style="background:#F1F5F9;font-weight:bold;">
+                            <th>No</th><th>Peminta</th><th>Pekerjaan</th><th>Cabang</th><th>Catatan</th><th>Tgl Request</th><th>Deadline</th><th>Status</th><th>Tgl Selesai</th><th>Bukti</th>
+                        </tr></thead>
                         <tbody>
                             ${rows.map((j, i) => {
                                 const st = j.status || 'Progress';
                                 const url = otherProofUrl(j.proof);
-                                const proof = url ? `<a href="${h(url)}">${h(url)}</a>` : h(j.proof || '');
-                                return `
-                                    <tr>
-                                        <td align="center">${i + 1}</td>
-                                        <td>${h(j.requester)}</td>
-                                        <td>${h(j.job)}</td>
-                                        <td>${h(formatShortLeadDate(j.requestDate))}</td>
-                                        <td style="background:${statusBg[st] || statusBg.Progress};font-weight:bold;">${h(st)}</td>
-                                        <td>${j.doneDate ? h(formatShortLeadDate(j.doneDate)) : ''}</td>
-                                        <td>${proof}</td>
-                                    </tr>`;
+                                return `<tr><td align="center">${i + 1}</td><td>${h(j.requester)}</td><td>${h(j.job)}</td><td>${h(otherBranchLabel(j.branch))}</td><td>${h(j.notes || '')}</td>
+                                    <td>${h(formatShortLeadDate(j.requestDate))}</td><td${isOtherOverdue(j) ? ' style="color:#DC2626;font-weight:bold;"' : ''}>${j.deadline ? h(formatShortLeadDate(j.deadline)) : ''}</td>
+                                    <td style="background:${statusBg[st] || statusBg.Progress};font-weight:bold;">${h(st)}</td><td>${j.doneDate ? h(formatShortLeadDate(j.doneDate)) : ''}</td>
+                                    <td>${url ? `<a href="${h(url)}">${h(url)}</a>` : h(j.proof || '')}</td></tr>`;
                             }).join('')}
                         </tbody>
                     </table>
                 </body>
                 </html>`;
-            const blob = new Blob(['\uFEFF' + htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Rekap_Pekerjaan_Lain_${month}_${otherTodayStr()}.xls`;
-            a.click();
-            URL.revokeObjectURL(url);
+            downloadBlobFile(new Blob(['\uFEFF' + htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8;' }), `Rekap_Pekerjaan_Lain_${m.month}_${otherTodayStr()}.xls`);
             showToast('Rekap Pekerjaan Lain (.XLS) berhasil diunduh!');
         }
 
@@ -5740,13 +6026,15 @@
             const filtered = getFilteredOtherJobs();
 
             const cnt = (st) => filtered.filter(j => (j.status || 'Progress') === st).length;
+            const overdue = filtered.filter(isOtherOverdue).length;
             const kpiEl = document.getElementById('other-kpi-cards');
             if (kpiEl) {
                 kpiEl.innerHTML = [
                     { label: 'Total Pekerjaan', val: filtered.length, cls: 'text-slate-900' },
                     { label: 'Progress', val: cnt('Progress'), cls: 'text-amber-700' },
                     { label: 'Revisi', val: cnt('Revisi'), cls: 'text-blue-700' },
-                    { label: 'Selesai', val: cnt('Selesai'), cls: 'text-emerald-700' }
+                    { label: 'Selesai', val: cnt('Selesai'), cls: 'text-emerald-700' },
+                    { label: 'Terlambat', val: overdue, cls: overdue > 0 ? 'text-red-600' : 'text-slate-400' }
                 ].map(k => `
                     <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
                         <p class="text-[11px] font-medium text-slate-500">${esc(k.label)}</p>
@@ -5762,7 +6050,7 @@
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">Belum ada pekerjaan sesuai filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Belum ada pekerjaan sesuai filter.</td></tr>`;
                 return;
             }
 
@@ -5772,12 +6060,28 @@
                 const proofCell = url
                     ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Buka bukti" class="text-emerald-700 hover:underline font-semibold inline-flex items-center gap-1"><span>Buka Bukti</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i></a>`
                     : (j.proof ? esc(j.proof) : '-');
+
+                // Deadline: merah bila terlambat, kuning bila hari ini / besok.
+                let deadlineCell = '-';
+                if (j.deadline) {
+                    const d = otherDaysToDeadline(j.deadline);
+                    deadlineCell = formatShortLeadDate(j.deadline);
+                    if (cur !== 'Selesai' && d !== null) {
+                        if (d < 0) deadlineCell = `<span class="font-bold text-red-600">${deadlineCell}</span> <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border bg-red-100 text-red-800 border-red-300">Terlambat ${Math.abs(d)} hr</span>`;
+                        else if (d === 0) deadlineCell = `<span class="font-bold text-amber-700">${deadlineCell}</span> <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300">Hari ini</span>`;
+                        else if (d === 1) deadlineCell = `<span class="font-bold text-amber-700">${deadlineCell}</span> <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300">Besok</span>`;
+                    }
+                }
+                const notes = j.notes ? `<div class="text-[10px] text-slate-400 mt-0.5" style="max-width:240px;overflow:hidden;text-overflow:ellipsis" title="${esc(j.notes)}">${esc(j.notes)}</div>` : '';
+
                 return `
                     <tr class="hover:bg-slate-50/90 transition-colors">
                         <td class="py-2 px-3 border-r border-slate-200 text-center font-semibold text-slate-600">${idx + 1}</td>
                         <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-900">${esc(j.requester)}</td>
-                        <td class="py-2 px-3 border-r border-slate-200 text-slate-800">${esc(j.job)}</td>
+                        <td class="py-2 px-3 border-r border-slate-200 text-slate-800"><div>${esc(j.job)}</div>${notes}</td>
+                        <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${esc(otherBranchLabel(j.branch))}</td>
                         <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${formatShortLeadDate(j.requestDate)}</td>
+                        <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${deadlineCell}</td>
                         <td class="py-2 px-3 border-r border-slate-200">
                             <select onchange="quickUpdateOtherStatus(${j.id}, this.value)" ${state.isAdmin ? '' : 'disabled'} class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer focus:outline-none ${getOtherStatusBadge(cur)}">
                                 <option value="Progress" ${cur === 'Progress' ? 'selected' : ''}>Progress</option>
@@ -5823,6 +6127,8 @@
         function openOtherModal(editId = null) {
             const titleEl = document.getElementById('modal-other-title');
             const submitEl = document.getElementById('modal-other-submit');
+            const brSel = document.getElementById('other-branch');
+            brSel.innerHTML = `<option value="">Umum (semua cabang)</option>` + (state.branches || []).map(b => `<option value="${esc(b.code)}">${esc(otherBranchLabel(b.code))}</option>`).join('');
             if (editId) {
                 const j = state.otherJobs.find(item => item.id === editId);
                 if (!j) return;
@@ -5831,20 +6137,26 @@
                 submitEl.textContent = 'Simpan Perubahan';
                 document.getElementById('other-requester').value = j.requester || '';
                 document.getElementById('other-job').value = j.job || '';
+                brSel.value = j.branch || '';
                 document.getElementById('other-request-date').value = j.requestDate || '';
+                document.getElementById('other-deadline').value = j.deadline || '';
                 document.getElementById('other-status').value = j.status || 'Progress';
                 document.getElementById('other-done-date').value = j.doneDate || '';
                 document.getElementById('other-proof').value = j.proof || '';
+                document.getElementById('other-notes').value = j.notes || '';
             } else {
                 document.getElementById('other-edit-id').value = '';
                 titleEl.textContent = 'Tambah Pekerjaan';
                 submitEl.textContent = 'Simpan Pekerjaan';
                 document.getElementById('other-requester').value = '';
                 document.getElementById('other-job').value = '';
+                brSel.value = state.branch !== 'All' ? state.branch : '';
                 document.getElementById('other-request-date').value = otherTodayStr();
+                document.getElementById('other-deadline').value = '';
                 document.getElementById('other-status').value = 'Progress';
                 document.getElementById('other-done-date').value = '';
                 document.getElementById('other-proof').value = '';
+                document.getElementById('other-notes').value = '';
             }
             openModal('modal-other');
         }
@@ -5856,14 +6168,21 @@
             const payload = {
                 requester: document.getElementById('other-requester').value.trim(),
                 job: document.getElementById('other-job').value.trim(),
+                branch: document.getElementById('other-branch').value,
                 requestDate: document.getElementById('other-request-date').value,
+                deadline: document.getElementById('other-deadline').value,
                 status: document.getElementById('other-status').value,
                 doneDate: document.getElementById('other-done-date').value,
-                proof: document.getElementById('other-proof').value.trim()
+                proof: document.getElementById('other-proof').value.trim(),
+                notes: document.getElementById('other-notes').value.trim()
             };
             if (payload.status === 'Selesai' && !payload.doneDate) payload.doneDate = otherTodayStr();
             if (payload.doneDate && payload.requestDate && payload.doneDate < payload.requestDate) {
                 showToast('Tanggal selesai tidak boleh sebelum tanggal request.');
+                return;
+            }
+            if (payload.deadline && payload.requestDate && payload.deadline < payload.requestDate) {
+                showToast('Deadline tidak boleh sebelum tanggal request.');
                 return;
             }
 
@@ -5917,6 +6236,32 @@
             });
         }
 
+        async function exportLeadsXLSX(rows, dealer, month, tag) {
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Honda Bintang Social Hub';
+            wb.created = new Date();
+            const ws = wb.addWorksheet('Rekap Leads', { views: [{ state: 'frozen', ySplit: 4 }] });
+            ws.columns = [{ width: 6 }, { width: 28 }, { width: 14 }, { width: 18 }, { width: 34 }, { width: 14 }, { width: 12 }, { width: 24 }, { width: 14 }, { width: 22 }, { width: 34 }];
+            ws.getCell('A1').value = `REKAP LEADS WHATSAPP — ${dealer === 'All' ? 'Semua Dealer' : dealer} (${typeof idMonthStr === 'function' && month !== 'All' ? idMonthStr(month) : (month === 'All' ? 'Semua Bulan' : month)})`;
+            ws.getCell('A1').font = { bold: true, size: 15, color: { argb: 'FFCC0000' } };
+            ws.getCell('A2').value = `Total: ${rows.length} leads`;
+            ws.getCell('A2').font = { bold: true };
+            xlHeadRow(ws, 4, ['No', 'Nama Customer / Id Customer', 'Platfom', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Status Prospek', 'Ket'], 'FF0F172A');
+            const paint = (cell, bg, fg) => { cell.fill = xlFill(bg); cell.font = { bold: true, color: { argb: fg } }; };
+            rows.forEach((r, i) => {
+                const row = xlBodyRow(ws, 5 + i,
+                    [i + 1, r.name, r.platform, leadPhoneExport(r), r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, normLeadStatus(r), r.notes || ''],
+                    ['0', '@', '@', '@', '@', '@', '@', '@', '@', '@', '@'], ['center', 'left', 'center', 'left', 'left', 'center', 'center', 'center', 'center', 'left', 'left'], { wrap: true });
+                paint(row.getCell(3), (r.platform || '').toLowerCase().includes('web') ? 'FF16A34A' : 'FF1E293B', 'FFFFFFFF');
+                paint(row.getCell(6), r.divisi === 'Sales' ? 'FF1D4ED8' : 'FF44403C', 'FFFFFFFF');
+                paint(row.getCell(8), (r.dealer || '').includes('Singaraja') ? 'FF7DD3FC' : 'FFFDE047', 'FF0F172A');
+                paint(row.getCell(9), (r.sales || '').toLowerCase().includes('cco') ? 'FF334155' : 'FFFED7AA', (r.sales || '').toLowerCase().includes('cco') ? 'FFFFFFFF' : 'FF431407');
+            });
+            ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + rows.length, column: 11 } };
+            await xlDownload(wb, `Rekap_Leads_WA_${tag}.xlsx`);
+            showToast('Rekap Leads WA (.XLSX) berhasil diunduh!');
+        }
+
         function updateLeadsDlPreview() {
             const rows = getFilteredLeadsForExport();
             const el = document.getElementById('dl-leads-count');
@@ -5934,7 +6279,7 @@
             if (format === 'csv') {
                 const headers = ['No', 'Nama Customer / Id Customer', 'Platfom', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Status Prospek', 'Ket'];
                 const csvLines = rows.map((r, i) => [
-                    i + 1, r.name, r.platform, r.phone, r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, r.status || 'Baru Masuk', r.notes || ''
+                    i + 1, r.name, r.platform, leadPhoneExport(r), r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, normLeadStatus(r), r.notes || ''
                 ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
                 const blob = new Blob(['\uFEFF' + [headers.join(','), ...csvLines].join('\n')], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
@@ -5945,6 +6290,11 @@
                 URL.revokeObjectURL(url);
                 showToast('Rekap Leads WA (.CSV) berhasil diunduh!');
             } else if (format === 'xls') {
+                if (window.ExcelJS) {
+                    exportLeadsXLSX(rows, dealer, month, tag).catch(err => { console.error(err); showToast('Gagal membuat file Excel.'); });
+                    closeModal('modal-download-leads');
+                    return;
+                }
                 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const htmlTable = `
                     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
@@ -5969,13 +6319,13 @@
                                             <td align="center">${i + 1}</td>
                                             <td>${esc(r.name)}</td>
                                             <td style="background:${platBg};font-weight:bold;">${esc(r.platform)}</td>
-                                            <td>'${esc(r.phone)}</td>
+                                            <td>'${esc(leadPhoneExport(r))}</td>
                                             <td>${esc(r.need)}</td>
                                             <td style="background:${divBg};font-weight:bold;">${esc(r.divisi)}</td>
                                             <td>${esc(formatShortLeadDate(r.date))}</td>
                                             <td style="background:${dealBg};font-weight:bold;">${esc(r.dealer)}</td>
                                             <td style="background:${salesBg};font-weight:bold;">${esc(r.sales)}</td>
-                                            <td>${esc(r.status || 'Baru Masuk')}</td>
+                                            <td>${esc(normLeadStatus(r))}</td>
                                             <td>${esc(r.notes || '')}</td>
                                         </tr>
                                     `;
@@ -6013,7 +6363,7 @@
                     startY: 25,
                     head: [['No', 'Nama Customer', 'Platfom', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Status', 'Ket']],
                     body: rows.map((r, i) => [
-                        i + 1, r.name, r.platform, r.phone, r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, r.status || 'Baru Masuk', r.notes || '-'
+                        i + 1, r.name, r.platform, leadPhoneExport(r), r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, normLeadStatus(r), r.notes || '-'
                     ]),
                     styles: { fontSize: 8, cellPadding: 2 },
                     headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255] },
@@ -6161,6 +6511,24 @@
             closeModal('modal-download-full');
         }
 
+        // Periode pembanding: bulan sebelumnya (untuk YYYY-MM) atau tahun sebelumnya (untuk YYYY).
+        function dlPrevPeriod(period) {
+            if (!period || period === 'All') return null;
+            if (/^\d{4}$/.test(period)) return String(Number(period) - 1);
+            const m = /^(\d{4})-(\d{2})$/.exec(period);
+            if (!m) return null;
+            let y = Number(m[1]); let mo = Number(m[2]) - 1;
+            if (mo === 0) { y -= 1; mo = 12; }
+            return `${y}-${String(mo).padStart(2, '0')}`;
+        }
+        function dlKpiOf(rows) {
+            const views = rows.reduce((t, r) => t + Number(r.views || 0), 0);
+            const reach = rows.reduce((t, r) => t + Number(r.reach || 0), 0);
+            const inter = rows.reduce((t, r) => t + calcMetrics(r).totalInteraksi, 0);
+            const n = rows.length;
+            return { totalPost: n, totalViews: views, totalReach: reach, totalInteraksi: inter, avgViewsPerPost: n ? Math.round(views / n) : 0, avgErReach: reach > 0 ? (inter / reach) * 100 : 0 };
+        }
+
         function buildSummaryPackage(rows, { branches, platforms, period, withDetail }) {
             const totalPost = rows.length;
             const totalViews = rows.reduce((s, r) => s + Number(r.views || 0), 0);
@@ -6248,15 +6616,72 @@
             const leadsTotal = filteredLeads.length;
             const leadsSales = filteredLeads.filter(l => l.divisi === 'Sales').length;
             const leadsAftersales = filteredLeads.filter(l => l.divisi !== 'Sales').length;
-            const leadsClosing = filteredLeads.filter(l => l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing').length;
+            const leadsClosing = filteredLeads.filter(l => isLeadConverted(l)).length;
             const leadsConv = leadsTotal > 0 ? ((leadsClosing / leadsTotal) * 100).toFixed(1) : '0.0';
+            const _leadsIn = (per) => state.whatsappLeads.filter(l => {
+                const bm = (state.branches || []).find(x => dealerMatchesBranch(l.dealer, x.code));
+                const bo = bm ? branches.includes(bm.code) : branches.length >= (state.branches || []).length;
+                return bo && ((!per || per === 'All') ? true : (l.date || '').startsWith(per));
+            });
+            const _rate = (a, b) => b > 0 ? ((a / b) * 100).toFixed(1) : '0.0';
+            const _lsOf = (arr) => {
+                const sl = arr.filter(isSalesLead), sv = arr.filter(l => !isSalesLead(l));
+                const sc = sl.filter(isLeadConverted).length, vc = sv.filter(isLeadConverted).length;
+                return { total: arr.length, sales: sl.length, aftersales: sv.length, salesConv: sc, svcConv: vc, salesRate: _rate(sc, sl.length), svcRate: _rate(vc, sv.length), intl: arr.filter(leadIsIntl).length };
+            };
             const leadsStats = {
                 total: leadsTotal,
                 sales: leadsSales,
                 aftersales: leadsAftersales,
                 closing: leadsClosing,
-                convRate: leadsConv
+                convRate: leadsConv,
+                ..._lsOf(filteredLeads)
             };
+
+            // Perbandingan dengan periode sebelumnya (cabang & platform sama)
+            let compare = null;
+            const prevPeriod = dlPrevPeriod(period);
+            if (prevPeriod) {
+                const prevRows = getFilteredReportsForDownload({ branches, platforms, period: prevPeriod });
+                const label = dlPeriodLabel(prevPeriod);
+                if (prevRows.length === 0) {
+                    compare = { label, none: true };
+                } else {
+                    const pk = dlKpiOf(prevRows);
+                    const ck = { totalPost, totalViews, totalReach, totalInteraksi, avgViewsPerPost, avgErReach: Number(avgErReach) };
+                    const mk = (key) => {
+                        const v = pk[key] > 0 ? ((ck[key] - pk[key]) / pk[key]) * 100 : null;
+                        return { kind: 'pct', value: v, dir: v == null ? 0 : Math.sign(Number(v.toFixed(1))), text: v == null ? '-' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%` };
+                    };
+                    const er = ck.avgErReach - pk.avgErReach;
+                    compare = {
+                        label, none: false,
+                        cells: [mk('totalPost'), mk('totalViews'), mk('totalReach'), mk('totalInteraksi'), mk('avgViewsPerPost'),
+                            { kind: 'pp', value: er, dir: Math.sign(Number(er.toFixed(2))), text: `${er > 0 ? '+' : ''}${er.toFixed(2)} poin` }]
+                    };
+                }
+            }
+
+            // Perbandingan antar cabang (hanya jika lebih dari satu cabang dipilih)
+            let byBranch = null;
+            if (branches.length > 1) {
+                byBranch = branches.map(code => {
+                    const b = (state.branches || []).find(x => x.code === code);
+                    const sub = rows.filter(r => r.branch === code);
+                    const v = sub.reduce((t, r) => t + Number(r.views || 0), 0);
+                    const rc = sub.reduce((t, r) => t + Number(r.reach || 0), 0);
+                    const inter = sub.reduce((t, r) => t + calcMetrics(r).totalInteraksi, 0);
+                    const L = filteredLeads.filter(l => { const mm = (state.branches || []).find(x => dealerMatchesBranch(l.dealer, x.code)); return mm && mm.code === code; });
+                    return {
+                        label: String((b && b.label) || code).replace('Honda Bintang ', 'Honda '),
+                        post: sub.length, views: v, reach: rc, interaksi: inter,
+                        erReach: rc > 0 ? ((inter / rc) * 100).toFixed(2) : '0.00',
+                        leads: L.length,
+                        closing: L.filter(l => isLeadConverted(l)).length
+                    };
+                });
+            }
+            const leadRows = [...filteredLeads].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 
             const allBranchCodes = (state.branches || []).map(b => b.code);
             const branchLabel = branches.length >= allBranchCodes.length ? `Honda ${allBranchCodes.join(' & ')}` : `Honda ${branches.join(' & ')}`;
@@ -6265,14 +6690,41 @@
             const generatedAt = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
             const detailRows = [...rows].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 
+            const _cm = {};
+            filteredLeads.forEach(l => {
+                const k = (l.campaign || '').trim() || '(Tanpa Campaign)';
+                const o = _cm[k] = _cm[k] || { label: k, leads: 0, salesConv: 0, svcConv: 0, batal: 0 };
+                o.leads++;
+                if (isLeadConverted(l)) { if (isSalesLead(l)) o.salesConv++; else o.svcConv++; }
+                if (normLeadStatus(l) === 'Batal') o.batal++;
+            });
+            const campaignRows = Object.values(_cm).sort((a, b) => b.leads - a.leads);
+            const _lm = {};
+            filteredLeads.filter(l => normLeadStatus(l) === 'Batal').forEach(l => { const k = l.lostReason || '(Belum diisi)'; _lm[k] = (_lm[k] || 0) + 1; });
+            const lostRows = Object.entries(_lm).map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n);
+            const bottom5 = rows.length > 5 ? [...rows].sort((a, b) => Number(a.views || 0) - Number(b.views || 0)).slice(0, 5) : [];
+            const _pp = dlPrevPeriod(period), _lp = _pp ? _lsOf(_leadsIn(_pp)) : null;
+            const _pct = (c, p) => p > 0 ? `${c >= p ? '+' : ''}${(((c - p) / p) * 100).toFixed(1)}%` : '-';
+            const _pt = (c, p) => { const d = Number(c) - Number(p); return `${d > 0 ? '+' : ''}${d.toFixed(1)} poin`; };
+            const _hc = compare && !compare.none;
+            const exec = [
+                ['Total Postingan', String(totalPost), _hc ? compare.cells[0].text : '-'],
+                ['Total Views', Number(totalViews).toLocaleString('id-ID'), _hc ? compare.cells[1].text : '-'],
+                ['Total Leads WhatsApp', String(leadsStats.total), _lp ? _pct(leadsStats.total, _lp.total) : '-'],
+                ['Konversi Sales (Test Drive / SPK)', `${leadsStats.salesConv}/${leadsStats.sales} (${leadsStats.salesRate}%)`, _lp ? _pt(leadsStats.salesRate, _lp.salesRate) : '-'],
+                ['Konversi Booking Service', `${leadsStats.svcConv}/${leadsStats.aftersales} (${leadsStats.svcRate}%)`, _lp ? _pt(leadsStats.svcRate, _lp.svcRate) : '-'],
+                ['Leads Luar Negeri', String(leadsStats.intl), _lp ? _pct(leadsStats.intl, _lp.intl) : '-']
+            ];
+
             return {
+                campaignRows, lostRows, bottom5, exec,
                 branchLabel, platLabel, periodLabel,
                 kpis: { totalPost, totalViews, totalReach, totalInteraksi, avgViewsPerPost, avgErViews, avgErReach },
                 followers: { start: followersStart, end: followersEnd, growth: followersGrowth, year: targetYear },
                 liveStats,
                 leadsStats,
                 byFormat, byPillar, byDivisi, byPlatform, top5,
-                detailRows, withDetail, generatedAt
+                detailRows, withDetail, generatedAt, compare, byBranch, leadRows
             };
         }
 
@@ -6288,6 +6740,8 @@
             const M = 14;
             const MARGIN = { top: 16, bottom: 16, left: M, right: M };
             let y = 30;
+            let secNo = 0;
+            const sn = (t) => `${++secNo}. ${t}`;
 
             // Judul bagian: pindah halaman dulu bila sisa ruang tidak cukup supaya judul tidak terpisah dari tabelnya.
             const section = (title, needed) => {
@@ -6311,25 +6765,59 @@
             doc.setFontSize(9);
             doc.text(`Cabang: ${pkg.branchLabel}   |   Platform: ${pkg.platLabel}   |   Periode: ${pkg.periodLabel}`, 105, 18.5, { align: 'center' });
 
-            section('1. Ringkasan KPI Utama', 22);
+            section(sn('Ringkasan Eksekutif'), 50);
             doc.autoTable({
                 startY: y, margin: MARGIN,
-                head: [['Total Postingan', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views / Post', 'Avg ER Reach']],
-                body: [[fmt(kpis.totalPost), fmt(kpis.totalViews), fmt(kpis.totalReach), fmt(kpis.totalInteraksi), fmt(kpis.avgViewsPerPost), `${kpis.avgErReach}%`]],
+                head: [['Indikator', 'Capaian', (pkg.compare && !pkg.compare.none) ? `vs ${pkg.compare.label}` : 'Perubahan']],
+                body: pkg.exec,
                 theme: 'grid',
-                styles: { fontSize: 8.5, halign: 'center', valign: 'middle', cellPadding: 2.2 },
-                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
-                bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42], halign: 'center' }
+                styles: { fontSize: 8.5, cellPadding: 2 },
+                headStyles: { fillColor: [204, 0, 0], textColor: [255, 255, 255], fontStyle: 'bold' },
+                bodyStyles: { textColor: [15, 23, 42] },
+                columnStyles: { 1: { halign: 'center', fontStyle: 'bold' }, 2: { halign: 'center' } }
             });
             next();
 
-            section('2. Followers, Live Streaming & Leads WhatsApp', 34);
+            section(sn('Ringkasan KPI Utama'), 28);
+            const cmp = pkg.compare;
+            const deltaCells = (cmp && !cmp.none) ? cmp.cells : null;
+            doc.autoTable({
+                startY: y, margin: MARGIN,
+                head: [['Total Postingan', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views / Post', 'Avg ER Reach']],
+                body: [
+                    [fmt(kpis.totalPost), fmt(kpis.totalViews), fmt(kpis.totalReach), fmt(kpis.totalInteraksi), fmt(kpis.avgViewsPerPost), `${kpis.avgErReach}%`],
+                    ...(deltaCells ? [deltaCells.map(c => c.text)] : [])
+                ],
+                theme: 'grid',
+                styles: { fontSize: 8.5, halign: 'center', valign: 'middle', cellPadding: 2.2 },
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42], halign: 'center' },
+                didParseCell: (d) => {
+                    if (deltaCells && d.section === 'body' && d.row.index === 1) {
+                        const c = deltaCells[d.column.index];
+                        d.cell.styles.fontSize = 8;
+                        d.cell.styles.fillColor = [248, 250, 252];
+                        d.cell.styles.textColor = c.dir > 0 ? [5, 150, 105] : (c.dir < 0 ? [220, 38, 38] : [100, 116, 139]);
+                    }
+                }
+            });
+            if (cmp) {
+                doc.setFont('helvetica', 'italic');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(cmp.none ? `Pembanding ${cmp.label}: belum ada data.` : `Baris kedua = perubahan dibanding ${cmp.label}.`, M, doc.lastAutoTable.finalY + 4);
+                y = doc.lastAutoTable.finalY + 10;
+            } else {
+                next();
+            }
+
+            section(sn('Followers, Live Streaming & Leads WhatsApp'), 34);
             const growthSign = followers.growth > 0 ? `+${fmt(followers.growth)}` : fmt(followers.growth);
             doc.autoTable({
                 startY: y, margin: MARGIN,
-                head: [['Followers Awal', 'Followers Akhir', 'Growth', 'Sesi Live', 'Viewers Live', 'Leads Live', 'Total Leads WA', 'Sales / Aftersales', 'Booking & SPK']],
+                head: [['Followers Awal', 'Followers Akhir', 'Growth', 'Sesi Live', 'Viewers Live', 'Leads Live', 'Total Leads WA', 'Sales / Aftersales', 'Konversi Sales', 'Booking Service']],
                 body: [[fmt(followers.start), fmt(followers.end), growthSign, fmt(liveStats.sessions), fmt(liveStats.viewers), fmt(liveStats.leads),
-                    fmt(leadsStats.total), `${leadsStats.sales} / ${leadsStats.aftersales}`, `${leadsStats.closing} (${leadsStats.convRate}%)`]],
+                    fmt(leadsStats.total), `${leadsStats.sales} / ${leadsStats.aftersales}`, `${leadsStats.salesConv}/${leadsStats.sales} (${leadsStats.salesRate}%)`, `${leadsStats.svcConv}/${leadsStats.aftersales} (${leadsStats.svcRate}%)`]],
                 theme: 'grid',
                 styles: { fontSize: 8, halign: 'center', valign: 'middle', cellPadding: 2 },
                 headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
@@ -6341,7 +6829,28 @@
             doc.text(`Catatan: data followers adalah gabungan seluruh akun tahun ${followers.year} (tidak terfilter cabang/platform).`, M, doc.lastAutoTable.finalY + 4);
             y = doc.lastAutoTable.finalY + 10;
 
-            section('3. Rangkuman Per Platform Sosial Media', 32);
+            if (pkg.campaignRows.length) {
+                section(sn('Leads per Campaign / Sumber Konten'), 14 + pkg.campaignRows.length * 7);
+                doc.autoTable({
+                    startY: y, margin: MARGIN, head: ['Campaign / Sumber', 'Leads', 'Konversi Sales', 'Booking Service', 'Batal'], body: pkg.campaignRows.map(c => [c.label, String(c.leads), String(c.salesConv), String(c.svcConv), String(c.batal)]),
+                    theme: 'grid', styles: { fontSize: 8, cellPadding: 2, halign: 'center' },
+                    headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold' },
+                    columnStyles: { 0: { halign: 'left' } }
+                });
+                next();
+            }
+            if (pkg.lostRows.length) {
+                section(sn('Alasan Prospek Batal'), 14 + pkg.lostRows.length * 7);
+                doc.autoTable({
+                    startY: y, margin: MARGIN, head: ['Alasan', 'Jumlah'], body: pkg.lostRows.map(c => [c.label, String(c.n)]),
+                    theme: 'grid', styles: { fontSize: 8, cellPadding: 2, halign: 'center' },
+                    headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold' },
+                    columnStyles: { 0: { halign: 'left' } }
+                });
+                next();
+            }
+
+            section(sn('Rangkuman Per Platform Sosial Media'), 32);
             const sum = (k) => pkg.byPlatform.reduce((t, p) => t + Number(p[k] || 0), 0);
             doc.autoTable({
                 startY: y, margin: MARGIN,
@@ -6355,7 +6864,23 @@
             });
             next();
 
-            section('4. Rangkuman Per Format & Divisi', 40);
+            if (pkg.byBranch) {
+                section(sn('Perbandingan Antar Cabang'), 16 + (pkg.byBranch.length + 1) * 8);
+                const bs = (k) => pkg.byBranch.reduce((t, x) => t + Number(x[k] || 0), 0);
+                doc.autoTable({
+                    startY: y, margin: MARGIN,
+                    head: [['Cabang', 'Post', 'Views', 'Reach', 'Interaksi', 'ER Reach', 'Leads WA', 'Booking & SPK']],
+                    body: pkg.byBranch.map(x => [x.label, fmt(x.post), fmt(x.views), fmt(x.reach), fmt(x.interaksi), `${x.erReach}%`, fmt(x.leads), fmt(x.closing)]),
+                    foot: [['Total', fmt(bs('post')), fmt(bs('views')), fmt(bs('reach')), fmt(bs('interaksi')), `${kpis.avgErReach}%`, fmt(bs('leads')), fmt(bs('closing'))]],
+                    styles: { fontSize: 8.5, cellPadding: 2, valign: 'middle' },
+                    headStyles: { fillColor: [124, 58, 237], textColor: [255, 255, 255], halign: 'center' },
+                    footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', halign: 'center' },
+                    columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'center' }, 7: { halign: 'center' } }
+                });
+                next();
+            }
+
+            section(sn('Rangkuman Per Format & Divisi'), 40);
             const combinedRows = [];
             const maxLen = Math.max(pkg.byFormat.length, pkg.byDivisi.length);
             for (let i = 0; i < maxLen; i++) {
@@ -6376,7 +6901,7 @@
             });
             next();
 
-            section('5. Rangkuman Per Pilar Konten', 14 + pkg.byPillar.length * 7);
+            section(sn('Rangkuman Per Pilar Konten'), 14 + pkg.byPillar.length * 7);
             doc.autoTable({
                 startY: y, margin: MARGIN,
                 head: [['Konten Pilar', 'Jumlah Post', 'Total Views', 'Avg Views', 'Total Interaksi']],
@@ -6388,7 +6913,7 @@
             next();
 
             if (pkg.top5.length > 0) {
-                section('6. Top 5 Konten Views Tertinggi', 14 + pkg.top5.length * 8);
+                section(sn('Top 5 Konten Views Tertinggi'), 14 + pkg.top5.length * 8);
                 doc.autoTable({
                     startY: y, margin: MARGIN,
                     head: [['Tanggal', 'Pilar', 'Format', 'Link Post (klik untuk membuka)', 'Views']],
@@ -6405,6 +6930,17 @@
                             if (url) doc.link(d.cell.x, d.cell.y, d.cell.width, d.cell.height, { url });
                         }
                     }
+                });
+                next();
+            }
+
+            if (pkg.bottom5.length) {
+                section(sn('5 Konten Views Terendah (bahan evaluasi)'), 14 + pkg.bottom5.length * 7);
+                doc.autoTable({
+                    startY: y, margin: MARGIN, head: ['Tanggal', 'Pilar', 'Format', 'Views'], body: pkg.bottom5.map(r => [formatIndoDate(r.date), r.pillar, r.format, fmt(r.views)]),
+                    theme: 'grid', styles: { fontSize: 8, cellPadding: 2, halign: 'center' },
+                    headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold' },
+                    columnStyles: { 0: { halign: 'left' } }
                 });
                 next();
             }
@@ -6458,6 +6994,156 @@
         }
 
         function exportSummaryXLS(pkg, fileTag) {
+            if (window.ExcelJS) {
+                exportSummaryXLSX(pkg, fileTag).catch(err => {
+                    console.error(err);
+                    showToast('Gagal membuat file Excel. Memakai format cadangan.');
+                    exportSummaryXLSLegacy(pkg, fileTag);
+                });
+            } else {
+                exportSummaryXLSLegacy(pkg, fileTag);
+            }
+        }
+
+        async function exportSummaryXLSX(pkg, fileTag) {
+            const { kpis, followers, liveStats, leadsStats } = pkg;
+            const INT = '#,##0', DEC = '0.00';
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Honda Bintang Social Hub';
+            wb.created = new Date();
+            const ws = wb.addWorksheet('Ringkasan', { views: [{ showGridLines: false }] });
+            ws.columns = [{ width: 30 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 14 }];
+            let r = 1;
+            ws.getCell(r, 1).value = 'RANGKUMAN PERFORMA SOSIAL MEDIA — HONDA BINTANG';
+            ws.getCell(r, 1).font = { bold: true, size: 16, color: { argb: 'FFCC0000' } }; r++;
+            ws.getCell(r, 1).value = `Cabang: ${pkg.branchLabel}  |  Platform: ${pkg.platLabel}  |  Periode: ${pkg.periodLabel}`;
+            ws.getCell(r, 1).font = { bold: true }; r++;
+            ws.getCell(r, 1).value = `Dibuat: ${pkg.generatedAt}`;
+            ws.getCell(r, 1).font = { color: { argb: 'FF64748B' } }; r += 2;
+
+            let sec = 0;
+            const title = (t) => { const c = ws.getCell(r, 1); c.value = `${++sec}. ${t}`; c.font = { bold: true, size: 12 }; r++; };
+            const note = (t) => { const c = ws.getCell(r, 1); c.value = t; c.font = { italic: true, size: 9, color: { argb: 'FF64748B' } }; r++; };
+
+            title('Ringkasan Eksekutif');
+            xlHeadRow(ws, r, ['Indikator', 'Capaian', (pkg.compare && !pkg.compare.none) ? `vs ${pkg.compare.label}` : 'Perubahan'], 'FFCC0000'); r++;
+            pkg.exec.forEach(e => { xlBodyRow(ws, r, e, ['@', '@', '@'], ['left', 'center', 'center'], { bold: true }); r++; });
+            r++;
+
+            // 1. KPI + perubahan dibanding periode sebelumnya
+            title('Ringkasan KPI Utama');
+            xlHeadRow(ws, r, ['Total Postingan', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg Views / Post', 'Avg ER Reach (%)'], 'FF0F172A'); r++;
+            xlBodyRow(ws, r, [kpis.totalPost, kpis.totalViews, kpis.totalReach, kpis.totalInteraksi, kpis.avgViewsPerPost, Number(kpis.avgErReach)], [INT, INT, INT, INT, INT, DEC], [], { bold: true }); r++;
+            const cmp = pkg.compare;
+            if (cmp && !cmp.none) {
+                const row = xlBodyRow(ws, r,
+                    cmp.cells.map(c => c.value == null ? '-' : (c.kind === 'pct' ? c.value / 100 : c.value)),
+                    cmp.cells.map(c => c.kind === 'pct' ? '+0.0%;-0.0%;0.0%' : '+0.00" poin";-0.00" poin";0.00" poin"'), [], { fill: 'FFF8FAFC' });
+                cmp.cells.forEach((c, i) => { row.getCell(i + 1).font = { bold: true, color: { argb: c.dir > 0 ? 'FF059669' : (c.dir < 0 ? 'FFDC2626' : 'FF64748B') } }; });
+                r++;
+                note(`Baris kedua = perubahan dibanding ${cmp.label}.`);
+            } else if (cmp) {
+                note(`Pembanding ${cmp.label}: belum ada data.`);
+            }
+            r++;
+
+            // 2. Followers, Live, Leads
+            title('Followers, Live Streaming & Leads WhatsApp');
+            xlHeadRow(ws, r, ['Followers Awal', 'Followers Akhir', 'Growth (+/-)', 'Sesi Live', 'Total Viewers Live', 'Leads WA dari Live', 'Total Leads WA', 'Leads Sales', 'Leads Aftersales', 'Konversi Sales', 'Konversi Sales (%)', 'Booking Service', 'Konversi Service (%)'], 'FF334155'); r++;
+            xlBodyRow(ws, r, [followers.start, followers.end, followers.growth, liveStats.sessions, liveStats.viewers, liveStats.leads, leadsStats.total, leadsStats.sales, leadsStats.aftersales, leadsStats.salesConv, Number(leadsStats.salesRate), leadsStats.svcConv, Number(leadsStats.svcRate)],
+                [INT, INT, '+#,##0;-#,##0;0', INT, INT, INT, INT, INT, INT, INT, '0.0', INT, '0.0'], [], { bold: true }); r++;
+            note(`Catatan: data followers adalah gabungan seluruh akun tahun ${followers.year} (tidak terfilter cabang/platform).`);
+            r++;
+
+            // 3. Per platform + total
+            title('Rangkuman Per Platform');
+            xlHeadRow(ws, r, ['Platform', 'Jumlah Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg ER Reach (%)'], 'FFCC0000'); r++;
+            pkg.byPlatform.forEach(p => { xlBodyRow(ws, r, [p.label, p.post, p.views, p.reach, p.interaksi, Number(p.erReach)], ['@', INT, INT, INT, INT, DEC], ['left'], { bold: false }); r++; });
+            const ps = (k) => pkg.byPlatform.reduce((t, p) => t + Number(p[k] || 0), 0);
+            xlBodyRow(ws, r, ['Total', ps('post'), ps('views'), ps('reach'), ps('interaksi'), Number(kpis.avgErReach)], ['@', INT, INT, INT, INT, DEC], ['left'], { bold: true, fill: 'FFF1F5F9' }); r += 2;
+
+            // 4. Perbandingan antar cabang
+            if (pkg.byBranch) {
+                title('Perbandingan Antar Cabang');
+                xlHeadRow(ws, r, ['Cabang', 'Post', 'Views', 'Reach', 'Interaksi', 'ER Reach (%)', 'Leads WA', 'Booking & SPK'], 'FF7C3AED'); r++;
+                pkg.byBranch.forEach(x => { xlBodyRow(ws, r, [x.label, x.post, x.views, x.reach, x.interaksi, Number(x.erReach), x.leads, x.closing], ['@', INT, INT, INT, INT, DEC, INT, INT], ['left']); r++; });
+                const bs = (k) => pkg.byBranch.reduce((t, x) => t + Number(x[k] || 0), 0);
+                xlBodyRow(ws, r, ['Total', bs('post'), bs('views'), bs('reach'), bs('interaksi'), Number(kpis.avgErReach), bs('leads'), bs('closing')], ['@', INT, INT, INT, INT, DEC, INT, INT], ['left'], { bold: true, fill: 'FFF1F5F9' }); r += 2;
+            }
+
+            // 5-7. Format, Pilar, Divisi
+            const grp = (t, first, color, arr) => {
+                title(t);
+                xlHeadRow(ws, r, [first, 'Jumlah Post', 'Total Views', 'Avg Views', 'Total Interaksi'], color); r++;
+                arr.forEach(x => { xlBodyRow(ws, r, [x.label, x.post, x.views, x.avgViews, x.interaksi], ['@', INT, INT, INT, INT], ['left']); r++; });
+                r++;
+            };
+            grp('Rangkuman Per Format Konten', 'Format Konten', 'FF2563EB', pkg.byFormat);
+            grp('Rangkuman Per Pilar Konten', 'Konten Pilar', 'FF059669', pkg.byPillar);
+            grp('Rangkuman Per Divisi', 'Divisi', 'FFD97706', pkg.byDivisi);
+
+            // Top 5
+            if (pkg.top5.length) {
+                title('Top 5 Konten Views Tertinggi');
+                xlHeadRow(ws, r, ['Tanggal', 'Pilar', 'Format', 'Views', 'Link Post'], 'FFD97706'); r++;
+                pkg.top5.forEach(x => {
+                    const url = otherProofUrl(x.link);
+                    const row = xlBodyRow(ws, r, [formatIndoDate(x.date), x.pillar, x.format, Number(x.views || 0), url ? xlLink(url) : (x.link || '')], ['@', '@', '@', INT, '@'], ['left', 'left', 'left', 'center', 'left']);
+                    xlStyleLink(row.getCell(5)); r++;
+                });
+            }
+
+            if (pkg.campaignRows.length) {
+                r++; title('Leads per Campaign / Sumber Konten');
+                xlHeadRow(ws, r, ['Campaign / Sumber', 'Leads', 'Konversi Sales', 'Booking Service', 'Batal'], 'FF334155'); r++;
+                pkg.campaignRows.forEach(c => { xlBodyRow(ws, r, [c.label, c.leads, c.salesConv, c.svcConv, c.batal], ['@', INT, INT, INT, INT], ['left', 'center', 'center', 'center', 'center']); r++; });
+            }
+            if (pkg.lostRows.length) {
+                r++; title('Alasan Prospek Batal');
+                xlHeadRow(ws, r, ['Alasan', 'Jumlah'], 'FF334155'); r++;
+                pkg.lostRows.forEach(c => { xlBodyRow(ws, r, [c.label, c.n], ['@', INT], ['left', 'center']); r++; });
+            }
+            if (pkg.bottom5.length) {
+                r++; title('5 Konten Views Terendah');
+                xlHeadRow(ws, r, ['Tanggal', 'Pilar', 'Format', 'Views'], 'FF334155'); r++;
+                pkg.bottom5.forEach(c => { xlBodyRow(ws, r, [formatIndoDate(c.date), c.pillar, c.format, Number(c.views || 0)], ['@', '@', '@', INT], ['left', 'left', 'left', 'center']); r++; });
+            }
+
+            // Sheet: Daftar Postingan
+            if (pkg.withDetail && pkg.detailRows.length) {
+                const wd = wb.addWorksheet('Daftar Postingan', { views: [{ state: 'frozen', ySplit: 1 }] });
+                wd.columns = [{ width: 6 }, { width: 18 }, { width: 14 }, { width: 13 }, { width: 14 }, { width: 14 }, { width: 20 }, { width: 14 }, { width: 11 }, { width: 11 }, { width: 9 }, { width: 10 }, { width: 9 }, { width: 9 }, { width: 14 }, { width: 12 }, { width: 12 }, { width: 50 }];
+                xlHeadRow(wd, 1, ['No', 'Tanggal', 'Cabang', 'Platform', 'Bulan', 'Jenis', 'Pilar', 'Divisi', 'Reach', 'Views', 'Like', 'Comment', 'Share', 'Repost', 'Total Interaksi', 'ER Views (%)', 'ER Reach (%)', 'Link Post'], 'FF0F172A');
+                pkg.detailRows.forEach((x, i) => {
+                    const m = calcMetrics(x);
+                    const url = otherProofUrl(x.link);
+                    const row = xlBodyRow(wd, 2 + i,
+                        [i + 1, formatIndoDate(x.date), x.branch, x.platform, idMonthStr(getMonthNameFromDate(x.date)), x.format, x.pillar, x.divisi,
+                            Number(x.reach || 0), Number(x.views || 0), Number(x.likes || 0), Number(x.comments || 0), Number(x.shares || 0), Number(x.reposts || 0), m.totalInteraksi, Number(m.erViews), Number(m.erReach), url ? xlLink(url) : (x.link || '')],
+                        ['0', '@', '@', '@', '@', '@', '@', '@', INT, INT, INT, INT, INT, INT, INT, DEC, DEC, '@'],
+                        ['center', 'left', 'left', 'left', 'left', 'left', 'left', 'left']);
+                    xlStyleLink(row.getCell(18));
+                });
+                wd.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + pkg.detailRows.length, column: 18 } };
+            }
+
+            // Sheet: Leads WhatsApp
+            if (pkg.withDetail && pkg.leadRows.length) {
+                const wl = wb.addWorksheet('Leads WhatsApp', { views: [{ state: 'frozen', ySplit: 1 }] });
+                wl.columns = [{ width: 6 }, { width: 12 }, { width: 28 }, { width: 14 }, { width: 18 }, { width: 34 }, { width: 14 }, { width: 24 }, { width: 14 }, { width: 22 }, { width: 34 }];
+                xlHeadRow(wl, 1, ['No', 'Tanggal', 'Nama Customer', 'Platfom', 'No. HP / WA', 'Keperluan', 'Divisi', 'Dealer', 'Sales', 'Status Prospek', 'Ket'], 'FF334155');
+                pkg.leadRows.forEach((x, i) => {
+                    xlBodyRow(wl, 2 + i, [i + 1, formatShortLeadDate(x.date), x.name, x.platform, leadPhoneExport(x), x.need, x.divisi, x.dealer, x.sales, normLeadStatus(x), x.notes || ''],
+                        ['0', '@', '@', '@', '@', '@', '@', '@', '@', '@', '@'], ['center', 'center', 'left', 'center', 'left', 'left', 'center', 'center', 'center', 'left', 'left'], { wrap: true });
+                });
+                wl.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + pkg.leadRows.length, column: 11 } };
+            }
+
+            await xlDownload(wb, `Rangkuman_Laporan_Honda_Bintang_${fileTag}.xlsx`);
+            showToast('Rangkuman Laporan Lengkap (.XLSX) berhasil diunduh!');
+        }
+
+        function exportSummaryXLSLegacy(pkg, fileTag) {
             const { kpis, followers, liveStats, leadsStats } = pkg;
             const h = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             // Angka disimpan sebagai angka (bukan teks) agar bisa dijumlah/diurutkan di Excel.
@@ -6520,19 +7206,21 @@
         function exportSummaryCSV(pkg, fileTag) {
             const { kpis, followers, liveStats, leadsStats } = pkg;
             const row = (...cells) => cells.map(c => typeof c === 'number' ? c : csvQ(c)).join(',');
+            const cmp = pkg.compare;
+            const dl = (i) => (cmp && !cmp.none) ? cmp.cells[i].text : '';
             const grp = (title, arr) => [row(title, 'Jumlah Post', 'Total Views', 'Avg Views', 'Total Interaksi'), ...arr.map(x => row(x.label, x.post, x.views, x.avgViews, x.interaksi)), ''];
             const lines = [
                 'sep=,', // petunjuk untuk Excel agar kolom terbagi benar di semua pengaturan regional
                 row('Rangkuman Performa Honda Bintang', pkg.branchLabel, pkg.platLabel, pkg.periodLabel),
                 row('Dibuat', pkg.generatedAt),
                 '',
-                row('KPI UTAMA', 'Nilai'),
-                row('Total Postingan', kpis.totalPost),
-                row('Total Views', kpis.totalViews),
-                row('Total Reach', kpis.totalReach),
-                row('Total Interaksi', kpis.totalInteraksi),
-                row('Rata-Rata Views / Post', kpis.avgViewsPerPost),
-                row('Rata-Rata ER Reach (%)', fmtDec(kpis.avgErReach)),
+                row('KPI UTAMA', 'Nilai', cmp ? (cmp.none ? `Pembanding ${cmp.label}: belum ada data` : `Perubahan vs ${cmp.label}`) : ''),
+                row('Total Postingan', kpis.totalPost, dl(0)),
+                row('Total Views', kpis.totalViews, dl(1)),
+                row('Total Reach', kpis.totalReach, dl(2)),
+                row('Total Interaksi', kpis.totalInteraksi, dl(3)),
+                row('Rata-Rata Views / Post', kpis.avgViewsPerPost, dl(4)),
+                row('Rata-Rata ER Reach (%)', fmtDec(kpis.avgErReach), dl(5)),
                 '',
                 row('FOLLOWERS, LIVE & LEADS WHATSAPP', 'Nilai'),
                 row(`Followers Awal (gabungan akun ${followers.year})`, followers.start),
@@ -6544,12 +7232,17 @@
                 row('Total Leads WhatsApp', leadsStats.total),
                 row('Leads Divisi Sales', leadsStats.sales),
                 row('Leads Divisi Service/Part & Body Paint', leadsStats.aftersales),
-                row('Prospek Booking & SPK', leadsStats.closing),
-                row('Konversi Booking & SPK (%)', fmtDec(leadsStats.convRate)),
+                row('Konversi Sales (Test Drive/SPK)', leadsStats.salesConv, fmtDec(leadsStats.salesRate)),
+                row('Konversi Booking Service', leadsStats.svcConv, fmtDec(leadsStats.svcRate)),
                 '',
                 row('PER PLATFORM', 'Jumlah Post', 'Total Views', 'Total Reach', 'Total Interaksi', 'Avg ER Reach (%)'),
                 ...pkg.byPlatform.map(p => row(p.label, p.post, p.views, p.reach, p.interaksi, fmtDec(p.erReach))),
                 '',
+                ...(pkg.byBranch ? [
+                    row('PERBANDINGAN ANTAR CABANG', 'Post', 'Views', 'Reach', 'Interaksi', 'ER Reach (%)', 'Leads WA', 'Booking & SPK'),
+                    ...pkg.byBranch.map(x => row(x.label, x.post, x.views, x.reach, x.interaksi, fmtDec(x.erReach), x.leads, x.closing)),
+                    ''
+                ] : []),
                 ...grp('PER FORMAT KONTEN', pkg.byFormat),
                 ...grp('PER PILAR KONTEN', pkg.byPillar),
                 ...grp('PER DIVISI', pkg.byDivisi)
@@ -6757,6 +7450,7 @@
         state.weeklySopTasks.forEach(t => ensureSopProgress(t));
         state.whatsappLeads.forEach(fixDivisi);
         state.reports.forEach(fixDivisi);
+        state.reports.forEach(r => { r.divisi = normalizeReportDivisi(r.divisi); });
         state.calendarItems.forEach(c => { if (PILLAR_MIGRATION[c.pillar]) c.pillar = PILLAR_MIGRATION[c.pillar]; });
     }
 
@@ -7013,7 +7707,7 @@
         const navAnchor = $('nav-other') || $('nav-leads');
         if (navAnchor) {
             navAnchor.insertAdjacentHTML('afterend', `
-                <button onclick="switchModule('activity')" id="nav-activity" title="Riwayat Kerja" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                <button onclick="switchModule('activity')" id="nav-activity" title="Riwayat Kerja" class="admin-only sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
                     <i data-lucide="history" class="w-4 h-4 text-slate-400 shrink-0"></i>
                     <span class="sidebar-hide-when-collapsed truncate">Riwayat Kerja</span>
                 </button>`);
@@ -7067,8 +7761,9 @@
        ------------------------------------------------------------------ */
     function overdueLeads() {
         const t = todayStr();
-        return state.whatsappLeads.filter(l => (l.status || 'Baru Masuk') === 'Baru Masuk' && l.date && l.date < t
-            && leadInBranch(l));
+        return state.whatsappLeads.filter(l => leadInBranch(l) && l.date && (
+            ((l.status || 'Baru Masuk') === 'Baru Masuk' && l.date < t) ||
+            (l.nextFu && l.nextFu <= t && !['Batal', 'SPK / Closing', 'Service Selesai'].includes(normLeadStatus(l)))));
     }
     function todaySopStatus() {
         const dayName = DAYS_ORDER[new Date().getDay() - 1];
@@ -7087,12 +7782,12 @@
         const leads = overdueLeads();
         const sop = todaySopStatus();
         const rows = [];
-        if (leads.length) rows.push(['red', `${leads.length} leads belum di-follow-up lebih dari 1 hari`, "switchModule('leads');showOverdueLeads()", 'Tindak lanjuti']);
+        if (state.isAdmin && leads.length) rows.push(['red', `${leads.length} leads belum di-follow-up lebih dari 1 hari`, "switchModule('leads');showOverdueLeads()", 'Tindak lanjuti']);
         if (todayPending.length) rows.push(['amber', `${todayPending.length} konten dijadwalkan hari ini dan belum berstatus Posted`, "switchModule('calendar')", 'Buka kalender']);
         if (lateCal.length) rows.push(['amber', `${lateCal.length} jadwal konten sudah lewat tanggal tetapi belum Posted`, "switchModule('calendar')", 'Periksa']);
         if (sop && sop.done < sop.total) rows.push(['sky', `SOP hari ${sop.dayName.charAt(0) + sop.dayName.slice(1).toLowerCase()}: ${sop.done}/${sop.total} tugas selesai (Week ${state.sopWeek})`, "switchModule('todo')", 'Buka SOP']);
         const cls = { red: 'bg-red-50 border-red-200 text-red-800', amber: 'bg-amber-50 border-amber-200 text-amber-900', sky: 'bg-sky-50 border-sky-200 text-sky-900', green: 'bg-emerald-50 border-emerald-200 text-emerald-800' };
-        const head = `<div class="flex justify-end"><button onclick="openWaRecap()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">Ringkasan WA Mingguan</button></div>`;
+        const head = `<div class="flex justify-end"><button onclick="openWaRecap()" class="admin-only px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">Ringkasan WA Mingguan</button></div>`;
         box.innerHTML = head + (rows.length ? rows.map(([c, text, act, label]) => `
             <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border text-xs font-semibold ${cls[c]}">
                 <span>${esc(text)}</span>
@@ -7103,7 +7798,7 @@
     window.showOverdueLeads = function () {
         const sel = $('filter-leads-status');
         const m = $('filter-leads-month'); if (m) m.value = 'All';
-        if (sel) sel.value = 'Baru Masuk';
+        if (sel) sel.value = 'All';
         window.renderLeadsTable();
     };
 
@@ -7122,12 +7817,12 @@
             bySales[k] = bySales[k] || { total: 0, closing: 0, fu: 0 };
             bySales[k].total++;
             if ((l.status || 'Baru Masuk') !== 'Baru Masuk') bySales[k].fu++;
-            if (l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing') bySales[k].closing++;
+            if (isLeadConverted(l)) bySales[k].closing++;
         });
         const rows = Object.entries(bySales).sort((a, b) => b[1].total - a[1].total);
         box.innerHTML = `
             ${overdue.length ? `<div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-800 text-xs font-semibold">
-                <span>${overdue.length} leads berstatus “Baru Masuk” sudah lewat 1 hari: ${esc(overdue.slice(0, 4).map(l => l.name).join(', '))}${overdue.length > 4 ? ', …' : ''}</span>
+                <span>${overdue.length} leads perlu di-follow-up (Baru Masuk >1 hari / jadwal FU sudah tiba): ${esc(overdue.slice(0, 4).map(l => l.name).join(', '))}${overdue.length > 4 ? ', …' : ''}</span>
                 <button onclick="showOverdueLeads()" class="px-3 py-1 rounded-lg bg-white border border-red-200 text-[11px] font-bold cursor-pointer shrink-0">Tampilkan</button></div>` : ''}
             ${rows.length ? `<div class="rounded-xl border border-slate-200 bg-white overflow-x-auto">
                 <table class="w-full text-[11px] sm:text-xs"><thead><tr class="bg-slate-50 text-slate-500 text-left">
@@ -7237,7 +7932,7 @@
         const sopDone = sopTasks.reduce((s, t) => s + getSopProgress(t).current, 0);
         const leads = state.whatsappLeads.filter(l => leadInBranch(l) && inR(l.date));
         const fu = leads.filter(l => (l.status || 'Baru Masuk') !== 'Baru Masuk').length;
-        const book = leads.filter(l => l.status === 'Test Drive / Booking' || l.status === 'SPK / Closing').length;
+        const book = leads.filter(l => isLeadConverted(l)).length;
         const lives = state.liveSessions.filter(s => matchBranchAndPlatform(s) && inR(s.date));
         const label = state.branch === 'All' ? 'Tabanan & Singaraja' : state.branch;
         const platTxt = Object.entries(byPlat).map(([p, n]) => `${p} ${n}`).join(' • ') || '-';
@@ -7252,7 +7947,7 @@
         }
         L.push('', `🗓 *Jadwal konten:* ${cal.length} terjadwal, ${posted} sudah Posted`);
         L.push(`✅ *SOP Week ${state.sopWeek} ${idMonthStr(month)}:* ${sopDone}/${sopTarget} (${sopTarget ? Math.round(sopDone / sopTarget * 100) : 0}%)`);
-        L.push(`💬 *Leads WhatsApp:* ${leads.length} masuk, ${fu} sudah di-follow-up, ${book} booking/SPK`);
+        L.push(`💬 *Leads WhatsApp:* ${leads.length} masuk, ${fu} sudah di-follow-up, ${book} booking/SPK (Sales: ${leads.filter(l => isSalesLead(l) && isLeadConverted(l)).length}, Booking Service: ${leads.filter(l => !isSalesLead(l) && isLeadConverted(l)).length})`);
         if (lives.length) L.push(`🎥 *Live:* ${lives.length} sesi, ${num(lives.reduce((s, x) => s + Number(x.viewers || 0), 0))} viewers, ${num(lives.reduce((s, x) => s + Number(x.leadsCount || 0), 0))} leads`);
         return L.join('\n');
     }
@@ -7375,8 +8070,15 @@
     });
     wrapValidate('handleSaveLead', () => {
         if (val('lead-name').length < 2) return 'Nama prospek minimal 2 karakter.';
-        const digits = val('lead-phone').replace(/\D/g, '');
-        if (digits.length < 9 || digits.length > 15) return 'Nomor WhatsApp tidak valid (9–15 digit).';
+        const _raw = val('lead-phone'), _dial = val('lead-dial') || '62';
+        if (_dial === 'other' && !_raw.startsWith('+') && !_raw.startsWith('00')) return 'Untuk negara lain, ketik nomor diawali + dan kode negara (contoh: +65 9123 4567).';
+        const digits = normalizeWaNumber(_raw, _dial);
+        if (digits.length < 9 || digits.length > 15) return 'Nomor WhatsApp tidak valid (9–15 digit termasuk kode negara).';
+        const _eid = val('lead-edit-id'), _dup = state.whatsappLeads.find(l => String(l.id) !== String(_eid) && normalizeWaNumber(l.phone, l.dial || '62') === digits);
+        if (_dup) {
+            const k = digits + '|' + _eid;
+            if (window.__dupOk !== k) { window.__dupOk = k; return `Nomor ini sudah tercatat: ${_dup.name} (${_dup.divisi}, ${formatShortLeadDate(_dup.date)}, status ${normLeadStatus(_dup)}). Klik Simpan sekali lagi bila memang leads baru.`; }
+        }
         return null;
     });
     wrapValidate('handleSaveBank', () => {
@@ -7409,7 +8111,7 @@
         const modal = $('modal-cloud-settings'); if (!modal) return;
         let box = $('backup-list');
         if (!box) {
-            box = document.createElement('div'); box.id = 'backup-list'; box.className = 'mt-4 pt-4 border-t border-slate-100';
+            box = document.createElement('div'); box.id = 'backup-list'; box.className = 'mt-4 pt-4 border-t border-slate-100 admin-only';
             const panel = modal.querySelector(':scope > div') || modal; panel.appendChild(box);
         }
         const list = readBackups();
@@ -7475,7 +8177,7 @@
         const m = $(id);
         if (m) {
             localizeDOM(m); labelControls(m);
-            if (id === 'modal-cloud-settings') renderBackupList();
+            if (id === 'modal-cloud-settings') { renderBackupList(); renderBackupSchedule(); }
             setTimeout(() => { const f = m.querySelector('input:not([type=hidden]):not([disabled]),select,textarea,button'); if (f) f.focus(); }, 30);
         }
     };
