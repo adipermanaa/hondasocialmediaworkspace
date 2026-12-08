@@ -98,6 +98,7 @@
             display: none !important;
         }
     </style>
+<style>body:not(.role-viewer) .live-div-badge{display:none}</style>
 </head>
 <body class="antialiased selection:bg-red-100 selection:text-red-900 role-viewer">
     <div class="min-h-screen flex">
@@ -623,6 +624,7 @@
                             <button onclick="switchReportSubTab('summary')" id="rep-sub-summary" class="rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Rangkuman Performa</button>
                             <button onclick="switchReportSubTab('annual')" id="rep-sub-annual" class="rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Rekapan Tahunan & Target</button>
                             <button onclick="switchReportSubTab('live')" id="rep-sub-live" class="rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Rekap Performa Live</button>
+                            <button onclick="switchReportSubTab('ai')" id="rep-sub-ai" class="admin-only rep-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Asisten AI</button>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
@@ -960,6 +962,48 @@
                         </div>
                     </div>
 
+                    <!-- SUB-TAB 5: ASISTEN AI -->
+                    <div id="rep-view-ai" class="admin-only hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+                            <div class="border-b border-slate-100 pb-4">
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Asisten AI — Analisis Laporan</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Pilih cakupan dan jenis analisis, salin hasilnya, lalu tempel ke Claude. Yang disalin hanya angka ringkasan, tanpa nama atau nomor HP customer.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cabang</label><select id="ai-branch" onchange="aiRefreshPrompt()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Platform</label><select id="ai-plat" onchange="aiRefreshPrompt()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Periode</label><select id="ai-period" onchange="aiRefreshPrompt()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Jenis Analisis</label>
+                                    <select id="ai-task" onchange="aiRefreshPrompt()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                                        <option value="ringkasan">Ringkasan untuk atasan</option>
+                                        <option value="masalah">Cari masalah &amp; penyebab</option>
+                                        <option value="konten">Rencana konten 4 minggu</option>
+                                        <option value="leads">Analisis leads &amp; konversi</option>
+                                        <option value="live">Analisis Live (Sales vs Aftersales)</option>
+                                        <option value="bebas">Pertanyaan bebas</option>
+                                    </select></div>
+                            </div>
+                            <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-700">
+                                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ai-inc-content" checked onchange="aiRefreshPrompt()"> Data konten</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ai-inc-leads" checked onchange="aiRefreshPrompt()"> Leads (angka agregat)</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ai-inc-live" checked onchange="aiRefreshPrompt()"> Live streaming</label>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pertanyaan / instruksi tambahan (opsional)</label>
+                                <textarea id="ai-extra" rows="2" oninput="aiRefreshPrompt()" placeholder="Contoh: kenapa konversi Service turun? atau buatkan caption dari konten terbaik" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1"><label class="text-[11px] font-semibold text-slate-500">Pratinjau yang akan disalin (boleh diedit)</label><span id="ai-count" class="text-[11px] text-slate-400"></span></div>
+                                <textarea id="ai-preview" rows="12" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-mono leading-relaxed"></textarea>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="aiCopyPrompt()" class="px-4 py-2 rounded-xl bg-honda-red hover:bg-honda-darkred text-white text-xs font-semibold cursor-pointer">Salin untuk AI</button>
+                                <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800">Buka Claude</a>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">Angka dihitung oleh aplikasi; AI hanya menafsirkan. AI bisa keliru berhitung atau menyimpulkan terlalu jauh, jadi periksa hasilnya sebelum dikirim ke atasan.</p>
+                        </div>
+                    </div>
+
                     <!-- SUB-TAB 4: REKAP PERFORMA LIVE STREAMING -->
                     <div id="rep-view-live" class="hidden space-y-4">
                         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
@@ -968,6 +1012,12 @@
                                     <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Rekap Performa Live Streaming (TikTok & Instagram)</h3>
                                     <p class="text-xs text-slate-400 mt-0.5">Catat host/moderator, penonton puncak/total viewers, interaksi, dan leads WA yang masuk saat live.</p>
                                 </div>
+                                <select id="filter-live-divisi" onchange="renderLiveSessions()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                                    <option value="All">Semua Divisi</option>
+                                    <option value="Sales">Live Sales</option>
+                                    <option value="Aftersales">Live Aftersales</option>
+                                    <option value="none">Belum diisi</option>
+                                </select>
                                 <button onclick="openModal('modal-live')" class="admin-only px-4 py-2 rounded-xl bg-honda-red hover:bg-honda-darkred text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
                                     <i data-lucide="radio" class="w-4 h-4"></i> Catat Sesi Live
                                 </button>
@@ -981,6 +1031,7 @@
                                         <tr class="bg-slate-900 text-white font-bold">
                                             <th class="py-2.5 px-3">Tanggal</th>
                                             <th class="py-2.5 px-3">Cabang / Plat</th>
+                                            <th class="py-2.5 px-3">Divisi</th>
                                             <th class="py-2.5 px-3">Topik / Promo Live</th>
                                             <th class="py-2.5 px-3">Host</th>
                                             <th class="py-2.5 px-3 text-right">Durasi (Mnt)</th>
@@ -1054,7 +1105,13 @@
 
                         <div id="leads-kpi-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Masuk</label>
+                                <select id="filter-leads-year" onchange="renderLeadsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                                    <option value="All">Semua Tahun</option>
+                                </select>
+                            </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bulan Masuk</label>
                                 <select id="filter-leads-month" onchange="renderLeadsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
@@ -1574,6 +1631,13 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Divisi Live</label>
+                    <select id="live-divisi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        <option value="Sales">Live Sales</option>
+                        <option value="Aftersales">Live Aftersales</option>
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Topik / Promo Live</label>
                     <input type="text" id="live-topic" required placeholder="Contoh: Promo Kredit Brio & HR-V Akhir Tahun" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                 </div>
@@ -1973,6 +2037,12 @@
                             <option value="All">Semua Dealer</option>
                             <option value="Honda Bintang Tabanan">Honda Bintang Tabanan</option>
                             <option value="Honda Bintang Singaraja">Honda Bintang Singaraja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Filter Tahun</label>
+                        <select id="dl-leads-year" onchange="updateLeadsDlPreview()" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white">
+                            <option value="All">Semua Tahun</option>
                         </select>
                     </div>
                     <div>
@@ -4353,9 +4423,100 @@
         // =====================================================================
         // 4. LAPORAN KONTEN (TABEL DATA + RANGKUMAN + REKAPAN TAHUNAN + LIVE)
         // =====================================================================
+        // =====================================================================
+        // ASISTEN AI: susun ringkasan data + pertanyaan siap pakai untuk disalin ke Claude
+        // =====================================================================
+        const AI_TASKS = {
+            ringkasan: 'Buat ringkasan eksekutif untuk atasan (maksimal 200 kata), lalu 3 sorotan positif dan 3 hal yang perlu diperhatikan. Bandingkan dengan periode sebelumnya bila datanya ada.',
+            masalah: 'Identifikasi 3–5 masalah utama dari data ini. Untuk tiap masalah beri kemungkinan penyebab (tandai sebagai dugaan, bukan fakta) dan langkah perbaikan konkret yang bisa dikerjakan tim konten dan CCO dalam 2 minggu.',
+            konten: 'Susun rencana konten 4 minggu ke depan berdasarkan format, pilar, platform, serta konten terbaik dan terendah: jumlah posting per format dan pilar, lalu 2–3 ide topik per divisi (Sales, Service/Part, Body & Paint) lengkap dengan alasan berbasis data.',
+            leads: 'Analisis leads: bandingkan konversi Sales (Test Drive/SPK) dengan konversi Booking Service, tunjukkan campaign terbaik dan terburuk, alasan batal terbanyak, dan leads luar negeri. Beri rekomendasi tindak lanjut untuk CCO.',
+            live: 'Analisis Live Streaming: bandingkan Live Sales dengan Live Aftersales (jumlah sesi, durasi, viewers, leads WA). Nilai apakah durasinya sudah efektif dan beri saran jadwal serta topik live berikutnya.',
+            bebas: 'Jawab pertanyaan saya di bagian "Pertanyaan tambahan" di bawah, hanya berdasarkan data yang diberikan.'
+        };
+        function aiInit() {
+            const g = (id) => document.getElementById(id);
+            const keep = (el, html, def) => { const p = el.value; el.innerHTML = html; el.value = [...el.options].some(o => o.value === p) ? p : def; };
+            keep(g('ai-branch'), '<option value="All">Semua Cabang</option>' + (state.branches || []).map(b => `<option value="${esc(b.code)}">${esc(b.label || b.code)}</option>`).join(''), 'All');
+            const plats = [...document.querySelectorAll('input[name="dl-plat"]')].map(i => i.value);
+            keep(g('ai-plat'), '<option value="All">Semua Platform</option>' + plats.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''), 'All');
+            const dates = [...state.reports, ...state.liveSessions, ...state.whatsappLeads].map(x => x.date).filter(d => /^\d{4}-\d{2}/.test(d || ''));
+            const years = [...new Set(dates.map(d => d.slice(0, 4)))].sort().reverse();
+            const months = [...new Set(dates.map(d => d.slice(0, 7)))].sort().reverse();
+            const curM = new Date().toISOString().slice(0, 7);
+            keep(g('ai-period'), '<option value="All">Semua Periode</option>' + years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('') + months.map(m => `<option value="${m}">${esc(dlPeriodLabel(m))}</option>`).join(''), months.includes(curM) ? curM : (months[0] || 'All'));
+            aiRefreshPrompt();
+        }
+        function aiCriteria() {
+            const g = (id) => document.getElementById(id);
+            const bv = g('ai-branch').value, pv = g('ai-plat').value;
+            const allPlats = [...document.querySelectorAll('input[name="dl-plat"]')].map(i => i.value);
+            return { branches: bv === 'All' ? (state.branches || []).map(b => b.code) : [bv], platforms: pv === 'All' ? allPlats : [pv], period: g('ai-period').value, withDetail: false };
+        }
+        function aiBuildPrompt() {
+            const g = (id) => document.getElementById(id);
+            const crit = aiCriteria();
+            const rows = getFilteredReportsForDownload(crit);
+            const pkg = buildSummaryPackage(rows, crit);
+            const n = (v) => Number(v || 0).toLocaleString('id-ID');
+            const L = [];
+            L.push('Kamu adalah analis media sosial dan penjualan untuk dealer Honda (Honda Bintang, Bali). Jawab dalam Bahasa Indonesia yang profesional namun santai.');
+            L.push('Aturan: gunakan hanya angka di bawah ini (sudah dihitung aplikasi; jangan hitung ulang atau mengarang angka). Bila data kurang untuk menyimpulkan sesuatu, katakan terus terang, dan tandai dugaan sebagai dugaan.');
+            L.push('', `CAKUPAN: ${pkg.branchLabel} | ${pkg.platLabel} | Periode: ${pkg.periodLabel}`);
+            L.push('', 'TUGAS:', AI_TASKS[g('ai-task').value]);
+            const extra = g('ai-extra').value.trim();
+            if (extra) L.push('', 'Pertanyaan tambahan: ' + extra);
+            L.push('', 'Format jawaban: poin ringkas; gunakan tabel bila membandingkan; akhiri dengan 3 langkah prioritas.');
+            L.push('', '===== DATA =====');
+            if (g('ai-inc-content').checked) {
+                const k = pkg.kpis;
+                L.push('', '[KONTEN MEDIA SOSIAL]');
+                L.push(`Total postingan: ${n(k.totalPost)}; Views: ${n(k.totalViews)}; Reach: ${n(k.totalReach)}; Interaksi: ${n(k.totalInteraksi)}; Rata-rata views/post: ${n(k.avgViewsPerPost)}; ER views: ${k.avgErViews}%; ER reach: ${k.avgErReach}%`);
+                if (pkg.compare) {
+                    if (pkg.compare.none) L.push(`Pembanding (${pkg.compare.label}): belum ada data.`);
+                    else { const nm = ['Postingan', 'Views', 'Reach', 'Interaksi', 'Rata-rata views/post', 'ER reach']; L.push(`Perubahan vs ${pkg.compare.label}: ` + pkg.compare.cells.map((c, i) => `${nm[i]} ${c.text}`).join('; ')); }
+                }
+                const tbl = (title, arr) => { const a = (arr || []).filter(x => x.post > 0); if (a.length) { L.push(title + ':'); a.forEach(x => L.push(`- ${x.label}: ${n(x.post)} post, ${n(x.views)} views, rata-rata ${n(x.avgViews)}/post, interaksi ${n(x.interaksi)}`)); } };
+                tbl('Per format', pkg.byFormat); tbl('Per pilar konten', pkg.byPillar); tbl('Per divisi', pkg.byDivisi);
+                if ((pkg.byPlatform || []).length) { L.push('Per platform:'); pkg.byPlatform.forEach(x => L.push(`- ${x.label}: ${n(x.post)} post, ${n(x.views)} views, reach ${n(x.reach)}, interaksi ${n(x.interaksi)}, ER reach ${x.erReach}%`)); }
+                const lst = (title, arr) => { if (arr && arr.length) { L.push(title + ':'); arr.forEach(r => L.push(`- ${r.date} | ${r.platform || ''} | ${r.format || ''} | ${r.pillar || ''} | ${r.divisi || ''} | ${n(r.views)} views`)); } };
+                lst('5 konten views tertinggi', pkg.top5); lst('5 konten views terendah', pkg.bottom5);
+            }
+            if (g('ai-inc-leads').checked) {
+                const ls = pkg.leadsStats;
+                L.push('', '[LEADS WHATSAPP — angka agregat, tanpa data pribadi]');
+                L.push(`Total leads: ${n(ls.total)} (Sales ${n(ls.sales)}, Aftersales ${n(ls.aftersales)}, luar negeri ${n(ls.intl)})`);
+                L.push(`Konversi Sales (Test Drive/SPK): ${ls.salesConv}/${ls.sales} (${ls.salesRate}%)`);
+                L.push(`Konversi Booking Service: ${ls.svcConv}/${ls.aftersales} (${ls.svcRate}%)`);
+                if (pkg.campaignRows.length) { L.push('Per campaign/sumber konten:'); pkg.campaignRows.forEach(c => L.push(`- ${c.label}: ${c.leads} leads, konversi Sales ${c.salesConv}, Booking Service ${c.svcConv}, batal ${c.batal}`)); }
+                if (pkg.lostRows.length) { L.push('Alasan batal:'); pkg.lostRows.forEach(c => L.push(`- ${c.label}: ${c.n}`)); }
+            }
+            if (g('ai-inc-live').checked) {
+                const lv = pkg.liveStats;
+                L.push('', '[LIVE STREAMING]');
+                L.push(`Total: ${n(lv.sessions)} sesi, durasi ${liveDurText(lv.duration)}, viewers ${n(lv.viewers)}, leads WA ${n(lv.leads)}`);
+                liveDivisiRowsOf(lv).forEach(r => L.push(`- ${r[0]}: ${r[1]} sesi, durasi ${r[2]}, viewers ${r[3]}, leads WA ${r[4]}`));
+            }
+            return L.join('\n');
+        }
+        function aiRefreshPrompt() {
+            const pv = document.getElementById('ai-preview'), cn = document.getElementById('ai-count');
+            if (!pv || !state.isAdmin) return;
+            try { pv.value = aiBuildPrompt(); } catch (err) { pv.value = 'Gagal menyusun data: ' + err.message; }
+            if (cn) cn.textContent = `${pv.value.length.toLocaleString('id-ID')} karakter`;
+        }
+        function aiCopyPrompt() {
+            if (!requireAdminAction()) return;
+            const pv = document.getElementById('ai-preview'); if (!pv || !pv.value.trim()) return;
+            const done = () => showToast('Berhasil disalin. Tempel di Claude (tombol "Buka Claude").');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pv.value).then(done).catch(() => { pv.select(); document.execCommand('copy'); done(); });
+            else { pv.select(); document.execCommand('copy'); done(); }
+        }
+
         function switchReportSubTab(tab) {
+            if (tab === 'ai' && !state.isAdmin) tab = 'all';
             state.reportSubTab = tab;
-            ['all', 'summary', 'annual', 'live'].forEach(t => {
+            ['all', 'summary', 'annual', 'live', 'ai'].forEach(t => {
                 document.getElementById(`rep-view-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`rep-sub-${t}`);
                 if (btn) {
@@ -4369,6 +4530,7 @@
             if (tab === 'summary') renderPerformanceSummary();
             if (tab === 'annual') renderAnnualRecap();
             if (tab === 'live') renderLiveSessions();
+            if (tab === 'ai') aiInit();
         }
 
         function toggleReportSort(key) {
@@ -5195,6 +5357,45 @@
         // =====================================================================
         // REKAP PERFORMA LIVE STREAMING
         // =====================================================================
+        function populateYearSelects(initial) {
+            const cur = new Date().getFullYear();
+            const yrs = [...state.reports, ...state.liveSessions, ...state.whatsappLeads, ...(state.calendarItems || [])]
+                .map(x => parseInt(String((x && x.date) || '').slice(0, 4), 10)).filter(n => n >= 2000 && n <= 2100);
+            const minY = Math.min(2025, ...yrs), maxY = Math.max(cur + 1, ...yrs);
+            ['dash-month-year-val', 'dash-year-val', 'filter-rep-year', 'summary-month-year-select', 'summary-year-only-select', 'annual-year-select', 'filter-leads-year', 'dl-leads-year'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                const prev = el.value;
+                const withLabel = [...el.options].some(o => /^\d{4}$/.test(o.value) && /^Tahun/.test(o.textContent));
+                const keep = [...el.options].filter(o => !/^\d{4}$/.test(o.value)).map(o => o.outerHTML).join('');
+                let h = ''; for (let y = minY; y <= maxY; y++) h += `<option value="${y}">${withLabel ? 'Tahun ' + y : y}</option>`;
+                el.innerHTML = keep + h;
+                const force = initial && id !== 'annual-year-select';
+                el.value = (!force && [...el.options].some(o => o.value === prev)) ? prev : String(cur);
+            });
+        }
+
+        // ---- Rekap Live per divisi (Sales / Aftersales) ----
+        function liveDurText(m) { m = Math.max(0, Number(m || 0)); return `${m.toLocaleString('id-ID')} mnt (${Math.floor(m / 60)}j ${m % 60}m)`; }
+        function liveDivisiRowsOf(ls) {
+            const rows = [['Live Sales', ls.bySales], ['Live Aftersales', ls.byAfter], ['Belum dikategorikan', ls.byNone]];
+            return rows.filter(([l, g]) => g && (l !== 'Belum dikategorikan' || g.sessions > 0))
+                .map(([l, g]) => [l, String(g.sessions), liveDurText(g.duration), String(g.viewers), String(g.leads)]);
+        }
+        function liveDivisiBlock(list, dv) {
+            if (dv && dv !== 'All') return '';
+            const sum = (a, k) => a.reduce((x, s) => x + Number(s[k] || 0), 0);
+            const part = (label, key, tc) => { const a = list.filter(s => s.divisi === key); return `<span><b class="${tc}">${label}</b>: ${a.length} sesi • ${formatTotalLiveDuration(sum(a, 'duration'))}</span>`; };
+            let h = `<div style="grid-column:1/-1" class="flex flex-wrap gap-x-6 gap-y-1 px-1 text-xs text-slate-600">${part('Sales', 'Sales', 'text-blue-800')}${part('Aftersales', 'Aftersales', 'text-amber-800')}</div>`;
+            const other = list.filter(s => s.divisi !== 'Sales' && s.divisi !== 'Aftersales');
+            if (other.length) h += `<p style="grid-column:1/-1" class="px-1 text-[11px] text-amber-700 font-semibold">⚠ ${other.length} sesi (${formatTotalLiveDuration(sum(other, 'duration'))}) belum diberi divisi. Pilih Sales/Aftersales di kolom Divisi pada tabel.</p>`;
+            return h;
+        }
+        function setLiveDivisi(id, v) {
+            if (!requireAdminAction()) return;
+            const x = state.liveSessions.find(i => i.id === id); if (!x) return;
+            x.divisi = v; refreshAllViews(true);
+        }
+
         function formatTotalLiveDuration(totalMinutes) {
             const mins = Math.max(0, Number(totalMinutes || 0));
             const hrs = Math.floor(mins / 60);
@@ -5206,16 +5407,19 @@
         }
 
         function renderLiveSessions() {
-            const filtered = state.liveSessions.filter(s => matchBranchAndPlatform(s));
+            const _base = state.liveSessions.filter(s => matchBranchAndPlatform(s));
+            const _dv = document.getElementById('filter-live-divisi')?.value || 'All';
+            const filtered = _dv === 'All' ? _base : _base.filter(s => _dv === 'none' ? (s.divisi !== 'Sales' && s.divisi !== 'Aftersales') : s.divisi === _dv);
             const totalSessions = filtered.length;
             const totalDuration = filtered.reduce((acc, s) => acc + Number(s.duration || 0), 0);
             const totalViewers = filtered.reduce((acc, s) => acc + Number(s.viewers || 0), 0);
             const totalComments = filtered.reduce((acc, s) => acc + Number(s.comments || 0), 0);
             const totalLiveLeads = filtered.reduce((acc, s) => acc + Number(s.leadsCount || 0), 0);
 
-            document.getElementById('live-kpi-cards').innerHTML = [
-                { label: 'Total Sesi Live', val: totalSessions.toLocaleString('id-ID'), cls: 'text-slate-900' },
-                { label: 'Total Durasi Live', val: formatTotalLiveDuration(totalDuration), cls: 'text-indigo-700' },
+            const _sfx = ({ Sales: ' (Sales)', Aftersales: ' (Aftersales)', none: ' (Belum diisi)' })[_dv] || '';
+            const _kpiHtml = [
+                { label: 'Total Sesi Live' + _sfx, val: totalSessions.toLocaleString('id-ID'), cls: 'text-slate-900' },
+                { label: 'Total Durasi Live' + _sfx, val: formatTotalLiveDuration(totalDuration), cls: 'text-indigo-700' },
                 { label: 'Total Penonton (Viewers)', val: totalViewers.toLocaleString('id-ID'), cls: 'text-blue-700' },
                 { label: 'Total Komentar', val: totalComments.toLocaleString('id-ID'), cls: 'text-amber-700' },
                 { label: 'Leads WA dari Live', val: totalLiveLeads.toLocaleString('id-ID'), cls: 'text-emerald-700' }
@@ -5225,11 +5429,12 @@
                     <p class="font-display font-extrabold text-xl mt-1 ${c.cls}">${c.val}</p>
                 </div>
             `).join('');
+            document.getElementById('live-kpi-cards').innerHTML = _kpiHtml + liveDivisiBlock(_base, _dv);
 
             const tbody = document.getElementById('live-table-body');
             if (!tbody) return;
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Belum ada rekap sesi Live Streaming untuk filter ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Belum ada rekap sesi Live Streaming untuk filter ini.</td></tr>`;
                 return;
             }
 
@@ -5237,6 +5442,14 @@
                 <tr class="hover:bg-slate-50/90">
                     <td class="py-2.5 px-3 text-slate-700">${formatIndoDate(s.date)}</td>
                     <td class="py-2.5 px-3 font-semibold text-slate-800">${esc(s.branch)} <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-900 text-white">${esc(s.platform)}</span></td>
+                    <td class="py-2.5 px-3">
+                        <select class="admin-only px-1.5 py-1 text-[11px] rounded-lg border border-slate-300 bg-white" onchange="setLiveDivisi(${s.id}, this.value)">
+                            <option value="" ${!s.divisi ? 'selected' : ''}>— pilih —</option>
+                            <option value="Sales" ${s.divisi === 'Sales' ? 'selected' : ''}>Sales</option>
+                            <option value="Aftersales" ${s.divisi === 'Aftersales' ? 'selected' : ''}>Aftersales</option>
+                        </select>
+                        <span class="live-div-badge px-1.5 py-0.5 rounded text-[10px] font-bold ${s.divisi === 'Sales' ? 'bg-blue-100 text-blue-800' : s.divisi === 'Aftersales' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">${esc(s.divisi || 'Belum diisi')}</span>
+                    </td>
                     <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(s.topic)}</td>
                     <td class="py-2.5 px-3 text-slate-700">${esc(s.host)}</td>
                     <td class="py-2.5 px-3 text-right">${Number(s.duration || 0)} mnt</td>
@@ -5260,6 +5473,7 @@
                 id: uid(),
                 date: document.getElementById('live-date').value,
                 platform: document.getElementById('live-platform').value,
+                divisi: document.getElementById('live-divisi').value,
                 branch: document.getElementById('live-branch').value,
                 host: document.getElementById('live-host').value.trim(),
                 topic: document.getElementById('live-topic').value.trim(),
@@ -5620,6 +5834,7 @@
 
         function renderLeadsTable() {
             const mFilter = document.getElementById('filter-leads-month')?.value || 'All';
+            const yFilter = document.getElementById('filter-leads-year')?.value || 'All';
             const dFilter = document.getElementById('filter-leads-divisi')?.value || 'All';
             const stFilter = document.getElementById('filter-leads-status')?.value || 'All';
             const sFilter = (document.getElementById('filter-leads-search')?.value || '').toLowerCase();
@@ -5627,6 +5842,7 @@
             const filtered = state.whatsappLeads.filter(l => {
                 if (!leadInBranch(l)) return false;
                 if (state.platform !== 'All' && l.platform !== state.platform && l.platform !== 'Website' && l.platform !== 'WhatsApp') return false;
+                if (yFilter !== 'All' && String(l.date || '').slice(0, 4) !== yFilter) return false;
                 if (mFilter !== 'All' && getMonthNameFromDate(l.date) !== mFilter) return false;
                 if (dFilter !== 'All' && l.divisi !== dFilter) return false;
                 if (stFilter !== 'All' && normLeadStatus(l) !== stFilter) return false;
@@ -6221,6 +6437,8 @@
             const mSel = document.getElementById('filter-leads-month');
             const dlMonth = document.getElementById('dl-leads-month');
             if (mSel && dlMonth) dlMonth.value = mSel.value;
+            const yS = document.getElementById('filter-leads-year'), dY = document.getElementById('dl-leads-year');
+            if (yS && dY) dY.value = yS.value;
 
             updateLeadsDlPreview();
             openModal('modal-download-leads');
@@ -6229,8 +6447,10 @@
         function getFilteredLeadsForExport() {
             const dealer = document.getElementById('dl-leads-dealer')?.value || 'All';
             const month = document.getElementById('dl-leads-month')?.value || 'All';
+            const yearF = document.getElementById('dl-leads-year')?.value || 'All';
             return state.whatsappLeads.filter(l => {
                 if (dealer !== 'All' && l.dealer !== dealer) return false;
+                if (yearF !== 'All' && String(l.date || '').slice(0, 4) !== yearF) return false;
                 if (month !== 'All' && getMonthNameFromDate(l.date) !== month) return false;
                 return true;
             });
@@ -6605,6 +6825,10 @@
                 comments: filteredLives.reduce((acc, s) => acc + Number(s.comments || 0), 0),
                 leads: filteredLives.reduce((acc, s) => acc + Number(s.leadsCount || 0), 0)
             };
+            const _lvg = (fn) => { const a = filteredLives.filter(fn); const t = (k) => a.reduce((x, s) => x + Number(s[k] || 0), 0); return { sessions: a.length, duration: t('duration'), viewers: t('viewers'), leads: t('leadsCount') }; };
+            liveStats.bySales = _lvg(s => s.divisi === 'Sales');
+            liveStats.byAfter = _lvg(s => s.divisi === 'Aftersales');
+            liveStats.byNone = _lvg(s => s.divisi !== 'Sales' && s.divisi !== 'Aftersales');
 
             // Rekap Leads WhatsApp sesuai cabang & periode
             const filteredLeads = state.whatsappLeads.filter(l => {
@@ -6829,6 +7053,13 @@
             doc.text(`Catatan: data followers adalah gabungan seluruh akun tahun ${followers.year} (tidak terfilter cabang/platform).`, M, doc.lastAutoTable.finalY + 4);
             y = doc.lastAutoTable.finalY + 10;
 
+            section(sn('Rekap Live per Divisi (Sales vs Aftersales)'), 40);
+            doc.autoTable({
+                startY: y, margin: MARGIN, head: [['Divisi', 'Sesi', 'Total Durasi', 'Total Viewers', 'Leads WA']], body: liveDivisiRowsOf(liveStats),
+                theme: 'grid', styles: { fontSize: 8.5, cellPadding: 2, halign: 'center' },
+                headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold' }, columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } }
+            });
+            next();
             if (pkg.campaignRows.length) {
                 section(sn('Leads per Campaign / Sumber Konten'), 14 + pkg.campaignRows.length * 7);
                 doc.autoTable({
@@ -7093,6 +7324,9 @@
                 });
             }
 
+            r++; title('Rekap Live per Divisi (Sales vs Aftersales)');
+            xlHeadRow(ws, r, ['Divisi', 'Sesi', 'Total Durasi', 'Total Viewers', 'Leads WA'], 'FF334155'); r++;
+            liveDivisiRowsOf(liveStats).forEach(c => { xlBodyRow(ws, r, c, ['@', '@', '@', '@', '@'], ['left', 'center', 'center', 'center', 'center']); r++; });
             if (pkg.campaignRows.length) {
                 r++; title('Leads per Campaign / Sumber Konten');
                 xlHeadRow(ws, r, ['Campaign / Sumber', 'Leads', 'Konversi Sales', 'Booking Service', 'Batal'], 'FF334155'); r++;
@@ -7229,6 +7463,8 @@
                 row('Total Sesi Live', liveStats.sessions),
                 row('Total Viewers Live', liveStats.viewers),
                 row('Leads WA dari Live', liveStats.leads),
+                row('Live Sales - Sesi', liveStats.bySales.sessions), row('Live Sales - Durasi (mnt)', liveStats.bySales.duration),
+                row('Live Aftersales - Sesi', liveStats.byAfter.sessions), row('Live Aftersales - Durasi (mnt)', liveStats.byAfter.duration),
                 row('Total Leads WhatsApp', leadsStats.total),
                 row('Leads Divisi Sales', leadsStats.sales),
                 row('Leads Divisi Service/Part & Body Paint', leadsStats.aftersales),
@@ -7348,15 +7584,16 @@
             const currentMonthName = MONTHS[now.getMonth()] || 'December';
             const currentYearStr = String(now.getFullYear());
 
+            populateYearSelects(true);
             const repYearEl = document.getElementById('filter-rep-year');
-            if (repYearEl && ['2025', '2026', '2027'].includes(currentYearStr)) repYearEl.value = currentYearStr;
+            if (repYearEl) repYearEl.value = currentYearStr;
             const repMonthEl = document.getElementById('filter-rep-month');
             if (repMonthEl) repMonthEl.value = currentMonthName;
 
             const sumMonthEl = document.getElementById('summary-month-select');
             if (sumMonthEl) sumMonthEl.value = currentMonthName;
             const sumYearEl = document.getElementById('summary-month-year-select');
-            if (sumYearEl && ['2025', '2026', '2027'].includes(currentYearStr)) sumYearEl.value = currentYearStr;
+            if (sumYearEl) sumYearEl.value = currentYearStr;
 
             const leadsMonthEl = document.getElementById('filter-leads-month');
             if (leadsMonthEl) leadsMonthEl.value = currentMonthName;
@@ -7798,6 +8035,7 @@
     window.showOverdueLeads = function () {
         const sel = $('filter-leads-status');
         const m = $('filter-leads-month'); if (m) m.value = 'All';
+        const yy = $('filter-leads-year'); if (yy) yy.value = 'All';
         if (sel) sel.value = 'All';
         window.renderLeadsTable();
     };
@@ -7808,8 +8046,10 @@
         if (!box) { box = document.createElement('div'); box.id = 'leads-extra'; box.className = 'space-y-3'; kpi.insertAdjacentElement('afterend', box); }
         const overdue = overdueLeads();
         const mFilter = $('filter-leads-month')?.value || 'All';
+        const yFilterX = $('filter-leads-year')?.value || 'All';
         const list = state.whatsappLeads.filter(l =>
             leadInBranch(l) &&
+            (yFilterX === 'All' || String(l.date || '').slice(0, 4) === yFilterX) &&
             (mFilter === 'All' || getMonthNameFromDate(l.date) === mFilter));
         const bySales = {};
         list.forEach(l => {
@@ -8230,6 +8470,7 @@
         const o = $('sidebar-other-badge'); if (o) o.textContent = (state.otherJobs || []).filter(x => (x.status || 'Progress') !== 'Selesai').length;
     }
     window.refreshAllViews = function (syncCloud) {
+        try { populateYearSelects(false); } catch (_) { }
         normalizeData();
         if (syncCloud) logDiff(); else prev = snapColl();
         const mod = MODULE_RENDERERS[state.module] ? state.module : 'dashboard';
