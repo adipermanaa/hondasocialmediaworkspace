@@ -99,6 +99,23 @@
         }
     </style>
 <style>body:not(.role-viewer) .live-div-badge{display:none}</style>
+
+    <style id="inv-v2-style">
+        .inv2-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid transparent;white-space:nowrap;line-height:1.5}
+        button.inv2-chip{cursor:pointer}button.inv2-chip:hover{filter:brightness(.95)}
+        .inv2-ok{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+        .inv2-warn{background:#fef3c7;color:#92400e;border-color:#fde68a}
+        .inv2-bad{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+        .inv2-mute{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+        .inv2-panel{border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+        .inv2-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+        .inv2-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#334155}
+        .inv2-bar{height:4px;border-radius:2px;background:#e2e8f0;overflow:hidden;margin-top:3px}
+        .inv2-bar>i{display:block;height:100%;background:#CC0000}
+        .inv2-sub{padding:4px 0;border-bottom:1px dashed #e2e8f0}
+        .inv2-sub:last-child{border-bottom:0}
+        #modal-confirm-delete{z-index:60}
+    </style>
 </head>
 <body class="antialiased selection:bg-red-100 selection:text-red-900 role-viewer">
     <div class="min-h-screen flex">
@@ -185,6 +202,13 @@
                         </div>
                         <span id="sidebar-other-badge" class="sidebar-hide-when-collapsed px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">0</span>
                     </button>
+                    <button onclick="switchModule('inventory')" id="nav-inventory" title="Inventaris Dealer" class="admin-only sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="package" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                            <span class="sidebar-hide-when-collapsed truncate">Inventaris</span>
+                        </div>
+                        <span id="sidebar-inventory-badge" class="sidebar-hide-when-collapsed px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">0</span>
+                    </button>
                 </div>
             </div>
 
@@ -196,6 +220,7 @@
                         <span id="sidebar-cloud-label" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
                     </div>
                     <p class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi otomatis antar perangkat.</p>
+                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v10.0</p>
                 </div>
             </div>
         </aside>
@@ -1258,6 +1283,45 @@
                     </div>
                 </section>
 
+                <section id="view-inventory" class="module-view hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Inventaris Dealer</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Catat aset per kategori, pengguna, divisi, IP, kondisi, garansi, harga beli, dan riwayat servis. Data dari Google Sheet bisa diimpor atau diperbarui.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="downloadInventoryExcel()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Download Excel</button>
+                                <button onclick="openInventoryImport()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Impor dari Google Sheet</button>
+                                <button onclick="openInvIpMap()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Peta IP</button>
+                                <button onclick="openInvLoan()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Peminjaman</button>
+                                <button onclick="openInvAudit()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Stock Opname</button>
+                                <button onclick="openInventoryModal()" class="admin-only px-4 py-2 rounded-xl bg-honda-red hover:bg-honda-darkred text-white text-xs font-semibold cursor-pointer">+ Tambah Aset</button>
+                            </div>
+                        </div>
+                        <div id="inv-kpi-cards" class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+                        <div id="inv-cat-chips" class="flex flex-wrap gap-1.5"></div>
+                        <div class="grid grid-cols-1 gap-3" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Barang</label><select id="filter-inv-cat" onchange="setInvCat(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Divisi Pengguna</label><select id="filter-inv-div" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Kondisi</label><select id="filter-inv-cond" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Usia &amp; Garansi</label><select id="filter-inv-age" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"><option value="All">Semua</option><option value="old">Perlu peremajaan (usia tua)</option><option value="near">Mendekati batas usia</option><option value="wsoon">Garansi hampir habis</option><option value="wexp">Garansi sudah habis</option></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari</label><input type="text" id="filter-inv-search" oninput="renderInventory()" placeholder="Nama barang, pengguna, IP, serial..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></div>
+                        </div>
+                        <p id="inv-dup-warn" class="hidden text-[11px] text-red-600 font-semibold"></p>
+                        <details id="inv-sum-wrap" class="inv2-panel" open>
+                            <summary style="cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#0f172a">Ringkasan Nilai Aset &amp; Biaya Servis <span style="font-weight:500;color:#94a3b8">(untuk laporan)</span></summary>
+                            <div id="inv-summary" style="padding:0 14px 14px"></div>
+                        </details>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse whitespace-nowrap text-xs">
+                                <thead><tr id="inv-head-row" class="bg-slate-100 text-slate-900 font-bold border-b border-slate-300"></tr></thead>
+                                <tbody id="inv-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -1945,6 +2009,86 @@
     </div>
 
     <!-- Modal: Add / Edit Pekerjaan Lain -->
+    <div id="modal-inventory" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="modal-inventory-title" class="font-display font-bold text-base text-slate-900">Tambah Aset</h3>
+                <button onclick="closeModal('modal-inventory')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveInventory(event)" class="space-y-3">
+                <input type="hidden" id="inv-edit-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Barang</label><input type="text" id="inv-name" required placeholder="Contoh: PC Service Advisor Counter 1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Kategori Barang</label><select id="inv-category" onchange="invToggleSpecs()" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Pengguna</label><input type="text" id="inv-user"  placeholder="Contoh: I Made Aditya" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Divisi Pengguna</label><input type="text" id="inv-division" list="inv-division-list" placeholder="Pilih / ketik divisi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"><datalist id="inv-division-list"></datalist></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang</label><select id="inv-branch" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi</label><select id="inv-condition" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
+                </div>
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Spesifikasi / Model</label><input type="text" id="inv-model" placeholder="" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                <div id="inv-spec-group" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">CPU</label><input type="text" id="inv-cpu"  placeholder="Intel Core" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">RAM</label><input type="text" id="inv-ram"  placeholder="4GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">SSD</label><input type="text" id="inv-ssd"  placeholder="256GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">HDD</label><input type="text" id="inv-hdd"  placeholder="500GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                </div>
+                <div id="inv-mb-wrap" class="hidden"><div><label class="block text-[11px] font-bold text-slate-700 mb-1">Motherboard</label><input type="text" id="inv-mb"  placeholder="Contoh: Asrock B450M" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">IP Address</label><input type="text" id="inv-ip"  placeholder="192.168.2.10" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">Serial Number</label><input type="text" id="inv-serial"  placeholder="" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Pembelian</label><input type="date" id="inv-buydate" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Harga Beli (Rp)</label><input type="text" inputmode="numeric" id="inv-price" placeholder="Contoh: 5500000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Garansi Sampai</label>
+                        <div style="display:flex;gap:6px;align-items:center"><input type="date" id="inv-warranty" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                        <button type="button" onclick="invQuickWarranty(1)" class="inv2-chip inv2-mute" title="Tanggal beli + 1 tahun">+1 th</button><button type="button" onclick="invQuickWarranty(2)" class="inv2-chip inv2-mute" title="Tanggal beli + 2 tahun">+2 th</button><button type="button" onclick="invQuickWarranty(3)" class="inv2-chip inv2-mute" title="Tanggal beli + 3 tahun">+3 th</button></div></div>
+                </div>
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan</label><textarea id="inv-notes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-inventory')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-inventory-import" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900">Impor dari Google Sheet</h3>
+                <button onclick="closeModal('modal-inventory-import')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Di Google Sheet, blok semua sel termasuk baris judul, salin (Ctrl+C), lalu tempel di bawah. Atau pilih file CSV. Judul kolom dikenali dari namanya (Nama Barang, Kategori Barang, Nama Pengguna, Divisi Pengguna, CPU, RAM, SSD, HDD, Motherboard, IP Address, Serial Number, Tanggal Pembelian, Harga Beli, Tanggal Garansi, Kondisi, Catatan). Baris yang sudah ada (dicocokkan lewat Serial Number, atau Nama Barang + Pengguna) akan <b>diperbarui</b>, bukan dilewati; sel kosong tidak menimpa data lama, dan riwayat servis tetap aman. Jadi Anda bisa tempel ulang seluruh sheet tanpa menghapus apa pun.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang untuk data impor</label><select id="inv-import-branch" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Atau pilih file CSV</label><input type="file" accept=".csv,.tsv,.txt" onchange="invLoadImportFile(this)" class="w-full text-xs"></div>
+            </div>
+            <textarea id="inv-import-text" rows="8" placeholder="Tempel data dari Google Sheet di sini..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] font-mono"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-inventory-import')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="button" onclick="handleInventoryImport()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">Impor</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal-inventory-service" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="inv-svc-title" class="font-display font-bold text-base text-slate-900">Riwayat Servis</h3>
+                <button onclick="closeModal('modal-inventory-service')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p id="inv-svc-sub" class="text-[11px] text-slate-500"></p>
+            <form onsubmit="handleAddInvService(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Servis</label><input type="date" id="inv-svc-date" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Biaya (Rp)</label><input type="text" inputmode="numeric" id="inv-svc-cost" placeholder="Contoh: 250000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                </div>
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Kerusakan / Keluhan</label><input type="text" id="inv-svc-issue" required placeholder="Contoh: Tidak bisa booting, ganti SSD" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tindakan / Keterangan <span style="font-weight:500;color:#94a3b8">(opsional)</span></label><input type="text" id="inv-svc-action" placeholder="Contoh: Servis di toko komputer X" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred">+ Catat Servis</button></div>
+            </form>
+            <div id="inv-svc-list"></div>
+        </div>
+    </div>
+
     <div id="modal-other" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -2232,6 +2376,10 @@
                 </div>
             </div>
             <div class="space-y-2 pt-3 border-t border-slate-100 admin-only">
+                <p class="text-xs font-bold text-slate-800">Keamanan &amp; Ukuran Data</p>
+                <div id="sec-panel"></div>
+            </div>
+            <div class="space-y-2 pt-3 border-t border-slate-100 admin-only">
                 <p class="text-xs font-bold text-slate-800">Backup Terjadwal (otomatis)</p>
                 <div class="flex items-center gap-2">
                     <select id="backup-schedule-select" onchange="setBackupSchedule(this.value)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
@@ -2269,12 +2417,19 @@
             <!-- Form Login Admin (saat Mode Viewer) -->
             <form id="role-login-form" onsubmit="handleAdminLogin(event)" class="space-y-3">
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
-                    Saat ini aplikasi berada dalam <b>Mode Lihat (Read-Only)</b>. Masukkan <b>PIN Admin</b> untuk membuka tombol tambah, edit, hapus, import CSV, dan kelola cabang/pilar.
+                    Saat ini aplikasi berada dalam <b>Mode Lihat (Read-Only)</b>. Masuk dengan <b>username dan password Admin</b> untuk membuka tombol tambah, edit, hapus, import CSV, dan kelola cabang/pilar.
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Admin</label>
-                    <input type="password" id="admin-pin-input" required placeholder="Masukkan PIN admin" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-honda-red">
+                <div id="login-fb-fields" class="space-y-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                        <input type="text" id="admin-user-input" autocomplete="username" autocapitalize="none" placeholder="Contoh: adi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-honda-red"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                        <input type="password" id="admin-pass-input" autocomplete="current-password" placeholder="Password Admin" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-honda-red"></div>
                 </div>
+                <div id="login-pin-fields" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">PIN lama (sementara)</label>
+                    <input type="password" id="admin-pin-input" placeholder="Masukkan PIN admin" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-honda-red">
+                </div>
+                <button type="button" id="login-toggle-pin" onclick="toggleLoginMode()" class="text-[11px] text-slate-500 underline cursor-pointer">Masuk dengan PIN lama (sementara)</button>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-role-access')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red hover:bg-honda-darkred text-white cursor-pointer">Masuk Mode Admin</button>
@@ -2402,7 +2557,7 @@
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, updatePassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_CLOUD_CONFIG = {
@@ -2423,6 +2578,10 @@
         let isApplyingRemote = false;
         let saveDebounceTimer = null;
         const LOCAL_STORAGE_KEY = 'honda_bintang_social_hub_local_v1';
+        const ADMIN_EMAIL_DOMAIN = 'hbt-hub.app'; // username 'adi' -> adi@hbt-hub.app (domain ini tidak perlu aktif)
+        let publicRef = null, privateUnsubs = [], fbAdmin = false;
+        let splitMode = false; try { splitMode = localStorage.getItem('hb_split') === '1'; } catch (_) {}
+        const lastSent = {}, privLoaded = {};
 
         const appId = (typeof __app_id !== 'undefined' && __app_id)
             ? String(__app_id).replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -2492,28 +2651,55 @@
             }
         }
 
+        const privGroups = () => window.HB_PRIVATE_GROUPS || {};
+        const privKeys = () => Object.values(privGroups()).flat();
+        const privateRef = (name) => doc(db, 'artifacts', appId, 'private', 'data', 'admin_state', name);
+        const isPasswordUser = (u) => !!(u && !u.isAnonymous && (u.providerData || []).some(p => p.providerId === 'password'));
+        const userLabel = (u) => (u && u.email) ? u.email.split('@')[0] : '';
+        function applyAuthToApp() {
+            window.hbSplit = splitMode; window.hbFbAdmin = fbAdmin; window.hbFbUser = fbAdmin ? userLabel(currentUser) : '';
+            if (window.hbAuthChanged) window.hbAuthChanged();
+        }
+        function hideSyncBanner() { const b = document.getElementById('sync-banner'); if (b) b.style.display = 'none'; }
+        function showSyncBanner(msg) {
+            let b = document.getElementById('sync-banner');
+            if (!b) { b = document.createElement('div'); b.id = 'sync-banner'; b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:70;background:#b91c1c;color:#fff;font-size:12px;font-weight:600;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center'; document.body.appendChild(b); }
+            b.innerHTML = '<span>⚠ ' + msg + '</span><button onclick="window.retryCloudSave()" style="background:#fff;color:#b91c1c;border-radius:8px;padding:2px 10px;font-weight:700;cursor:pointer">Coba lagi</button><button onclick="this.parentNode.style.display=\'none\'" style="border:1px solid #fff;border-radius:8px;padding:2px 10px;cursor:pointer">Tutup</button>';
+            b.style.display = 'flex';
+        }
+        function reportSyncError(err) {
+            const code = (err && err.code) || '', msg = String((err && err.message) || '');
+            if (code === 'permission-denied') { setCloudStatus('offline', 'Mode Lokal (Cek Rules)'); showSyncBanner('Penyimpanan ke cloud ditolak oleh aturan Firebase. Perubahan terakhir hanya tersimpan di perangkat ini.'); }
+            else if (code === 'invalid-argument' || code === 'resource-exhausted' || /exceed|too large|size/i.test(msg)) { setCloudStatus('offline', 'Mode Lokal'); showSyncBanner('Data terlalu besar untuk satu dokumen Firebase (batas 1 MiB). Unduh backup JSON, lalu jalankan migrasi data di menu Cloud &amp; Backup.'); }
+            else { setCloudStatus('offline', 'Mode Lokal'); showSyncBanner('Gagal menyimpan ke cloud (cek koneksi internet). Perubahan tersimpan di perangkat ini.'); }
+        }
+
         async function pushStateToCloudNow() {
-            saveDebounceTimer = null; // timer sudah jalan / dikirim langsung: tandai tidak ada tulisan tertunda
+            saveDebounceTimer = null;
             saveToLocalStorage();
             if (!cloudDocRef || !currentUser || isApplyingRemote) return;
+            if (splitMode && !fbAdmin) return; // pengguna Mode Lihat tidak pernah menulis
             try {
                 setCloudStatus('saving', 'Menyimpan...');
                 const payload = window.getSerializableWorkspaceState();
-                await setDoc(cloudDocRef, {
-                    ...payload,
-                    adminPin: deleteField(), // hapus PIN plaintext lama dari dokumen publik
-                    updatedAt: new Date().toISOString(),
-                    updatedBy: currentUser.uid
-                }, { merge: true });
-                setCloudStatus('synced', 'Cloud Tersinkron');
-            } catch (err) {
-                if (err && err.code === 'permission-denied') {
-                    cloudDocRef = null;
-                    setCloudStatus('offline', 'Mode Lokal (Cek Rules)');
-                    return;
+                const meta = { updatedAt: new Date().toISOString(), updatedBy: fbAdmin ? userLabel(currentUser) : currentUser.uid };
+                if (splitMode) {
+                    const pub = { ...payload }; privKeys().forEach(k => delete pub[k]); delete pub.adminPinHash;
+                    await setDoc(cloudDocRef, { ...pub, privateSplit: true, adminPin: deleteField(), adminPinHash: deleteField(), ...meta }, { merge: true });
+                    for (const [name, keys] of Object.entries(privGroups())) {
+                        if (!privLoaded[name]) continue; // jangan menimpa data privat sebelum sempat dimuat di perangkat ini
+                        const part = {}; keys.forEach(k => { part[k] = payload[k] ?? []; });
+                        const body = JSON.stringify(part);
+                        if (lastSent[name] === body) continue;
+                        await setDoc(privateRef(name), { ...part, ...meta });
+                        lastSent[name] = body;
+                    }
+                } else {
+                    await setDoc(cloudDocRef, { ...payload, adminPin: deleteField(), ...meta }, { merge: true });
                 }
-                setCloudStatus('offline', 'Mode Lokal');
-            }
+                hideSyncBanner();
+                setCloudStatus('synced', 'Cloud Tersinkron');
+            } catch (err) { reportSyncError(err); }
         }
 
         window.scheduleCloudSave = function(immediate = false) {
@@ -2532,45 +2718,90 @@
             }
         };
 
+        function detachPrivate(resetLoaded) {
+            privateUnsubs.forEach(u => { try { u(); } catch (_) {} }); privateUnsubs = [];
+            if (resetLoaded) Object.keys(privLoaded).forEach(k => delete privLoaded[k]);
+        }
+        function attachPrivateListeners() {
+            detachPrivate(false);
+            if (!db || !currentUser || !fbAdmin || !splitMode) return;
+            Object.keys(privGroups()).forEach(name => {
+                if (!(name in privLoaded)) privLoaded[name] = false;
+                privateUnsubs.push(onSnapshot(privateRef(name), (snap) => {
+                    if (!currentUser || !fbAdmin) return;
+                    if (snap.metadata && snap.metadata.hasPendingWrites) return;
+                    if (saveDebounceTimer) return;
+                    const data = snap.exists() ? snap.data() : null;
+                    if (data) {
+                        isApplyingRemote = true;
+                        try { window.applyRemoteWorkspaceState(data); saveToLocalStorage(); window.refreshAllViews(false); setCloudStatus('synced', 'Cloud Tersinkron'); }
+                        finally { isApplyingRemote = false; }
+                    }
+                    privLoaded[name] = true;
+                }, (err) => { reportSyncError(err); }));
+            });
+        }
+
         function attachRealtimeListener() {
             if (!cloudDocRef || !currentUser) return;
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-                unsubscribeSnapshot = null;
-            }
-
+            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
             unsubscribeSnapshot = onSnapshot(cloudDocRef, async (snap) => {
                 if (!currentUser) return;
-                // Abaikan echo dari tulisan lokal & jangan timpa editan lokal yang belum terkirim
                 if (snap.metadata && snap.metadata.hasPendingWrites) return;
                 if (saveDebounceTimer) return;
-                if (!snap.exists()) {
-                    await pushStateToCloudNow();
-                    return;
-                }
+                if (!snap.exists()) { if (!splitMode || fbAdmin) await pushStateToCloudNow(); return; }
                 const data = snap.data();
                 if (!data) return;
-
                 isApplyingRemote = true;
                 try {
                     window.applyRemoteWorkspaceState(data);
+                    if (data.privateSplit && !splitMode) {
+                        splitMode = true; try { localStorage.setItem('hb_split', '1'); } catch (_) {}
+                        applyAuthToApp(); if (fbAdmin) attachPrivateListeners();
+                    }
+                    if (splitMode && !fbAdmin && window.hbPurgePrivate) window.hbPurgePrivate();
                     saveToLocalStorage();
                     window.refreshAllViews(false);
                     setCloudStatus('synced', 'Cloud Tersinkron');
-                } finally {
-                    isApplyingRemote = false;
-                }
+                } finally { isApplyingRemote = false; }
             }, (err) => {
-                if (unsubscribeSnapshot) {
-                    unsubscribeSnapshot();
-                    unsubscribeSnapshot = null;
-                }
-                if (err && err.code === 'permission-denied') {
-                    cloudDocRef = null;
-                }
-                setCloudStatus('offline', 'Mode Lokal (Cek Rules)');
+                if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+                reportSyncError(err);
             });
         }
+
+        window.hbFirebaseLogin = async (u, p) => {
+            if (!auth) throw Object.assign(new Error('Firebase belum siap'), { code: 'hb/not-ready' });
+            const name = String(u).trim();
+            const email = name.includes('@') ? name : `${name.toLowerCase().replace(/\s+/g, '')}@${ADMIN_EMAIL_DOMAIN}`;
+            await signInWithEmailAndPassword(auth, email, p);
+        };
+        window.hbFirebaseLogout = async () => { if (!auth) return; await signOut(auth); await signInAnonymously(auth); };
+        window.hbChangePassword = async (p) => { if (!auth || !auth.currentUser) throw new Error('Belum login'); await updatePassword(auth.currentUser, p); };
+        window.retryCloudSave = async () => {
+            if (!cloudDocRef) cloudDocRef = publicRef;
+            hideSyncBanner(); await pushStateToCloudNow(); attachRealtimeListener(); attachPrivateListeners();
+        };
+        window.hbMigratePrivate = async () => {
+            if (!fbAdmin || !db) throw new Error('Login Admin dengan username dan password dulu.');
+            if (splitMode) throw new Error('Migrasi sudah pernah dilakukan.');
+            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis sebelum data dipindahkan
+            await pushStateToCloudNow();
+            const payload = window.getSerializableWorkspaceState();
+            const meta = { updatedAt: new Date().toISOString(), updatedBy: userLabel(currentUser) };
+            for (const [name, keys] of Object.entries(privGroups())) {
+                const part = {}; keys.forEach(k => { part[k] = payload[k] ?? []; });
+                try { await setDoc(privateRef(name), { ...part, ...meta, migratedAt: meta.updatedAt }); }
+                catch (err) { if (err && err.code === 'permission-denied') throw new Error('Aturan Firebase belum mengizinkan jalur privat. Pasang aturan tahap 1 dulu (lihat panduan).'); throw err; }
+                const back = (await getDoc(privateRef(name))).data() || {};
+                for (const k of keys) if (!Array.isArray(back[k]) || back[k].length !== (payload[k] || []).length) throw new Error(`Verifikasi gagal untuk "${k}". Tidak ada data yang dihapus.`);
+                lastSent[name] = JSON.stringify(part); privLoaded[name] = true;
+            }
+            const del = {}; privKeys().forEach(k => { del[k] = deleteField(); });
+            await setDoc(cloudDocRef, { ...del, adminPin: deleteField(), adminPinHash: deleteField(), privateSplit: true, splitAt: meta.updatedAt, ...meta }, { merge: true });
+            splitMode = true; try { localStorage.setItem('hb_split', '1'); } catch (_) {}
+            applyAuthToApp(); attachPrivateListeners(); setCloudStatus('synced', 'Cloud Tersinkron');
+        };
 
         async function initCloudSync() {
             if (loadFromLocalStorage()) {
@@ -2581,42 +2812,38 @@
                 setCloudStatus('offline', 'Mode Lokal');
                 return;
             }
-
             try {
                 setCloudStatus('saving', 'Menghubungkan...');
                 const app = initializeApp(cfg, 'honda_bintang_cloud_app');
                 auth = getAuth(app);
                 db = getFirestore(app);
                 cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'workspace_state', 'shared_hub');
+                publicRef = cloudDocRef;
 
                 onAuthStateChanged(auth, async (user) => {
                     if (!user) {
-                        currentUser = null;
-                        if (unsubscribeSnapshot) {
-                            unsubscribeSnapshot();
-                            unsubscribeSnapshot = null;
-                        }
+                        currentUser = null; fbAdmin = false;
+                        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+                        detachPrivate(true); applyAuthToApp();
                         return;
                     }
-                    currentUser = user;
+                    currentUser = user; fbAdmin = isPasswordUser(user);
+                    if (!fbAdmin) detachPrivate(true);
+                    applyAuthToApp();
                     try {
+                        if (!cloudDocRef) cloudDocRef = publicRef;
                         const existing = await getDoc(cloudDocRef);
-                        if (!existing.exists()) {
-                            await pushStateToCloudNow();
-                        }
+                        if (!existing.exists() && (!splitMode || fbAdmin)) await pushStateToCloudNow();
                         attachRealtimeListener();
-                    } catch (err) {
-                        if (err && err.code === 'permission-denied') {
-                            cloudDocRef = null;
-                        }
-                        setCloudStatus('offline', 'Mode Lokal (Cek Rules)');
-                    }
+                        attachPrivateListeners();
+                    } catch (err) { reportSyncError(err); }
                 });
 
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
-                    await signInAnonymously(auth);
+                    await auth.authStateReady(); // tunggu sesi tersimpan (login Admin) dipulihkan
+                    if (!auth.currentUser) await signInAnonymously(auth);
                 }
             } catch (err) {
                 setCloudStatus('offline', 'Mode Lokal (Aktifkan Auth)');
@@ -2650,9 +2877,14 @@
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
+        const APP_VERSION = 'v10.0';
+        window.HB_PRIVATE_GROUPS = { leads: ['whatsappLeads'], inventory: ['inventory', 'invLoans', 'invAudits'], ops: ['otherJobs', 'activityLog'] };
+        window.hbSplit = (() => { try { return localStorage.getItem('hb_split') === '1'; } catch (_) { return false; } })();
+        window.hbFbAdmin = false; window.__loginMode = 'fb';
         const state = {
             module: 'dashboard',
-            isAdmin: sessionStorage.getItem('hb_admin_unlocked') === '1',
+            isAdmin: sessionStorage.getItem('hb_admin_unlocked') === '1' && !window.hbSplit,
+            adminUser: '',
             adminPin: '2026',
             adminPinHash: null,
             branches: [
@@ -2817,7 +3049,10 @@
                 { id: 7, name: 'Ketut Adi Wijaya', platform: 'Instagram', phone: '081236554120', need: 'Simulasi kredit Honda WR-V Singaraja', divisi: 'Sales', date: '2026-12-02', dealer: 'Honda Bintang Singaraja', sales: 'Komang Adi', status: 'Test Drive / Booking', notes: 'Jadwal test drive Sabtu' },
                 { id: 8, name: 'Ni Luh Sari', platform: 'TikTok', phone: '085739112044', need: 'Promo servis berkala & ganti kampas rem', divisi: 'Service/Body Paint', date: '2026-12-03', dealer: 'Honda Bintang Tabanan', sales: 'CCO', status: 'Baru Masuk', notes: 'Dari live TikTok' }
             ],
-            otherJobs: []
+            otherJobs: [],
+            inventory: [],
+            invLoans: [],
+            invAudits: []
         };
 
         let annualCharts = {};
@@ -2838,7 +3073,10 @@
                 liveSessions: JSON.parse(JSON.stringify(state.liveSessions)),
                 bankItems: JSON.parse(JSON.stringify(state.bankItems)),
                 whatsappLeads: JSON.parse(JSON.stringify(state.whatsappLeads)),
-                otherJobs: JSON.parse(JSON.stringify(state.otherJobs || []))
+                otherJobs: JSON.parse(JSON.stringify(state.otherJobs || [])),
+                inventory: JSON.parse(JSON.stringify(state.inventory || [])),
+                invLoans: JSON.parse(JSON.stringify(state.invLoans || [])),
+                invAudits: JSON.parse(JSON.stringify(state.invAudits || []))
             };
         };
 
@@ -2866,6 +3104,9 @@
             if (Array.isArray(remoteData.bankItems)) state.bankItems = remoteData.bankItems;
             if (Array.isArray(remoteData.whatsappLeads)) state.whatsappLeads = remoteData.whatsappLeads;
             if (Array.isArray(remoteData.otherJobs)) state.otherJobs = remoteData.otherJobs;
+            if (Array.isArray(remoteData.inventory)) state.inventory = remoteData.inventory;
+            if (Array.isArray(remoteData.invLoans)) state.invLoans = remoteData.invLoans;
+            if (Array.isArray(remoteData.invAudits)) state.invAudits = remoteData.invAudits;
             syncBranchOptionsAcrossUI();
             syncPillarOptionsAcrossUI();
         };
@@ -2873,6 +3114,75 @@
         // =====================================================================
         // ROLE ACCESS (VIEWER VS ADMIN) & DYNAMIC BRANCH MANAGEMENT
         // =====================================================================
+        // ---- Login Admin (Firebase Authentication) & Keamanan Data ----
+        window.hbAuthChanged = function () {
+            const was = state.isAdmin;
+            if (window.hbSplit) { state.isAdmin = !!window.hbFbAdmin; if (state.isAdmin) state.adminPinHash = null; else sessionStorage.removeItem('hb_admin_unlocked'); }
+            else if (window.hbFbAdmin) state.isAdmin = true;
+            state.adminUser = window.hbFbAdmin ? (window.hbFbUser || '') : (state.isAdmin ? state.adminUser : '');
+            syncRoleUI();
+            if (!state.isAdmin && ['leads', 'other', 'activity', 'inventory'].includes(state.module)) switchModule('dashboard');
+            else if (state.isAdmin !== was) refreshAllViews(false);
+            if (state.isAdmin && !was) setTimeout(() => runScheduledBackup(false), 2500);
+        };
+        window.hbPurgePrivate = function () {
+            let changed = false;
+            Object.values(window.HB_PRIVATE_GROUPS).flat().forEach(k => { if (Array.isArray(state[k]) && state[k].length) { state[k] = []; changed = true; } });
+            state.adminPinHash = null;
+            if (changed) refreshAllViews(false);
+        };
+        function hbAuthErrorText(err) {
+            const c = (err && err.code) || '';
+            if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(c)) return 'Username atau password salah.';
+            if (c === 'auth/operation-not-allowed') return 'Login email/password belum diaktifkan di Firebase Console (Authentication → Sign-in method).';
+            if (c === 'auth/too-many-requests') return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
+            if (c === 'auth/network-request-failed') return 'Tidak ada koneksi internet.';
+            if (c === 'auth/requires-recent-login') return 'Sesi login sudah lama. Keluar lalu masuk lagi sebelum mengganti password.';
+            if (c === 'auth/weak-password') return 'Password terlalu lemah (minimal 8 karakter).';
+            return 'Login gagal' + (c ? ' (' + c + ')' : '') + '.';
+        }
+        function applyLoginMode() {
+            const pin = window.__loginMode === 'pin' && !window.hbSplit;
+            document.getElementById('login-fb-fields')?.classList.toggle('hidden', pin);
+            document.getElementById('login-pin-fields')?.classList.toggle('hidden', !pin);
+            const t = document.getElementById('login-toggle-pin');
+            if (t) { t.classList.toggle('hidden', !!window.hbSplit); t.textContent = pin ? '← Kembali ke username & password' : 'Masuk dengan PIN lama (sementara)'; }
+        }
+        function toggleLoginMode() { window.__loginMode = window.__loginMode === 'pin' ? 'fb' : 'pin'; applyLoginMode(); }
+        function hbDataSizes() {
+            const p = window.getSerializableWorkspaceState(), G = window.HB_PRIVATE_GROUPS, sz = (o) => new Blob([JSON.stringify(o)]).size;
+            if (!window.hbSplit) return [{ label: 'Dokumen utama (semua data)', bytes: sz(p) }];
+            const pub = { ...p }; Object.values(G).flat().forEach(k => delete pub[k]); delete pub.adminPinHash;
+            const names = { leads: 'Leads WhatsApp', inventory: 'Inventaris, peminjaman & opname', ops: 'Pekerjaan Lain & Riwayat Kerja' };
+            return [{ label: 'Data umum (konten, kalender, laporan)', bytes: sz(pub) }, ...Object.entries(G).map(([k, keys]) => ({ label: names[k] || k, bytes: sz(Object.fromEntries(keys.map(x => [x, p[x] ?? []]))) }))];
+        }
+        function renderSecurityPanel() {
+            const box = document.getElementById('sec-panel'); if (!box) return;
+            const LIM = 1048576, sizes = hbDataSizes(), split = !!window.hbSplit, fb = !!window.hbFbAdmin;
+            const bars = sizes.map(s => { const pct = s.bytes / LIM * 100, col = pct >= 85 ? '#dc2626' : pct >= 60 ? '#f59e0b' : '#10b981'; return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:11px;color:#334155"><span>${esc(s.label)}</span><b>${(s.bytes / 1024).toFixed(0)} KB · ${pct.toFixed(0)}%</b></div><div style="height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden"><div style="height:100%;width:${Math.min(100, pct).toFixed(1)}%;background:${col}"></div></div></div>`; }).join('');
+            const status = split ? '<b style="color:#065f46">Mode aman aktif</b> — Leads, Inventaris, Pekerjaan Lain, dan Riwayat Kerja disimpan terpisah dan hanya bisa dibaca akun Admin.' : '<b style="color:#b45309">Mode lama</b> — semua data masih di satu dokumen yang bisa dibaca siapa saja yang membuka aplikasi.';
+            const mig = split ? '' : (fb ? `<label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" onchange="document.getElementById('sec-migrate-btn').style.display=this.checked?'inline-block':'none'"><span>Saya sudah memasang aturan Firebase tahap 1. File backup akan terunduh otomatis sebelum data dipindahkan.</span></label><button type="button" id="sec-migrate-btn" onclick="runPrivateMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasi ke mode aman</button>` : '<p style="font-size:11px;color:#94a3b8;margin-top:6px">Untuk migrasi, masuk dulu dengan username dan password (bukan PIN).</p>');
+            box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}
+                <details style="margin-top:8px;font-size:11px;color:#475569"><summary style="cursor:pointer;font-weight:700">Catatan versi (${APP_VERSION})</summary><ul style="margin:6px 0 0 16px;list-style:disc;line-height:1.6">
+                <li>v10.0: login username/password (Firebase), data privat terpisah, pemantau ukuran data, banner gagal simpan, nomor versi</li>
+                <li>v9.7: peta IP, serah terima, peminjaman, stock opname, kategori konten</li>
+                <li>v9.6: garansi &amp; usia aset, harga beli, riwayat servis</li>
+                <li>v9.4–9.5: menu Inventaris, spesifikasi per kategori</li>
+                <li>v9.3: Asisten AI di Laporan; v9.1–9.2: filter tahun otomatis, Live Sales/Aftersales</li>
+                <li>v9.0: menu khusus Admin, backup terjadwal; v8: campaign, alasan batal, laporan baru</li></ul></details>`;
+        }
+        async function runPrivateMigration() {
+            if (!window.hbMigratePrivate) { showToast('Koneksi Firebase belum siap.'); return; }
+            const b = document.getElementById('sec-migrate-btn'); if (b) { b.disabled = true; b.textContent = 'Memigrasi...'; }
+            try { await window.hbMigratePrivate(); showToast('Migrasi selesai. Data privat kini terpisah dan hanya bisa dibaca akun Admin.'); }
+            catch (err) { showToast('Migrasi dibatalkan: ' + ((err && err.message) || err)); }
+            renderSecurityPanel();
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const v = document.getElementById('app-version'); if (v) v.textContent = 'Versi ' + APP_VERSION;
+            setTimeout(() => { if (state.isAdmin) { const big = hbDataSizes().find(x => x.bytes / 1048576 >= 0.85); if (big) showToast(`Ukuran data "${big.label}" sudah di atas 85% batas. Buka Cloud & Backup untuk detailnya.`); } }, 9000);
+        });
+
         function syncRoleUI() {
             document.body.classList.toggle('role-viewer', !state.isAdmin);
             if (window.renderAlerts) setTimeout(window.renderAlerts, 0);
@@ -2887,8 +3197,8 @@
                     icon.setAttribute('data-lucide', 'shield-check');
                     icon.className = 'w-3.5 h-3.5 text-emerald-600';
                 }
-                if (txt) txt.textContent = 'Mode Admin';
-                if (moreLbl) moreLbl.textContent = 'Pengaturan PIN & Kunci Akses';
+                if (txt) txt.textContent = 'Mode Admin' + (state.adminUser ? ' · ' + state.adminUser : '');
+                if (moreLbl) moreLbl.textContent = 'Akun Admin & Kunci Akses';
             } else {
                 if (btn) btn.className = 'px-3 py-2 rounded-xl border border-slate-200/90 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer';
                 if (icon) {
@@ -2910,33 +3220,47 @@
             if (pinInp) pinInp.value = '';
             const newPinInp = document.getElementById('new-admin-pin-input');
             if (newPinInp) newPinInp.value = '';
+            window.__loginMode = 'fb'; applyLoginMode();
+            ['admin-user-input', 'admin-pass-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const lb = document.querySelector('#role-admin-panel form label'), ni = document.getElementById('new-admin-pin-input');
+            if (lb) lb.textContent = window.hbFbAdmin ? 'Ganti password (minimal 8 karakter)' : 'Ubah PIN Admin Baru';
+            if (ni) { ni.type = window.hbFbAdmin ? 'password' : 'text'; ni.placeholder = window.hbFbAdmin ? 'Password baru...' : 'Minimal 4 karakter...'; }
             openModal('modal-role-access');
         }
 
         async function handleAdminLogin(e) {
             e.preventDefault();
-            const entered = (document.getElementById('admin-pin-input')?.value || '').trim();
-            let ok = false;
-            if (state.adminPinHash) {
-                ok = (await hashPin(entered)) === state.adminPinHash;
-            } else {
-                ok = entered === (state.adminPin || '2026');
+            if (window.__loginMode === 'pin' && !window.hbSplit) {
+                const entered = (document.getElementById('admin-pin-input')?.value || '').trim();
+                let ok = false;
+                if (state.adminPinHash) ok = (await hashPin(entered)) === state.adminPinHash;
+                else ok = entered === (state.adminPin || '2026');
+                if (ok) {
+                    state.isAdmin = true;
+                    sessionStorage.setItem('hb_admin_unlocked', '1');
+                    setTimeout(() => runScheduledBackup(false), 2500);
+                    closeModal('modal-role-access');
+                    syncRoleUI();
+                    showToast('Masuk dengan PIN lama. Sebaiknya segera beralih ke username & password.');
+                } else showToast('PIN Admin salah! Coba lagi.');
+                return;
             }
-            if (ok) {
-                state.isAdmin = true;
-                sessionStorage.setItem('hb_admin_unlocked', '1');
-                setTimeout(() => runScheduledBackup(false), 2500);
-                closeModal('modal-role-access');
-                syncRoleUI();
-                showToast(!state.adminPinHash ? 'Masuk Mode Admin. Segera ganti PIN bawaan di Pengaturan!' : 'Berhasil masuk Mode Admin! Seluruh menu edit terbuka.');
-            } else {
-                showToast('PIN Admin salah! Coba lagi.');
-            }
+            const u = (document.getElementById('admin-user-input')?.value || '').trim(), p = document.getElementById('admin-pass-input')?.value || '';
+            if (!u || !p) { showToast('Isi username dan password.'); return; }
+            if (!window.hbFirebaseLogin) { showToast('Koneksi Firebase belum siap. Coba beberapa detik lagi.'); return; }
+            try { await window.hbFirebaseLogin(u, p); closeModal('modal-role-access'); showToast('Berhasil masuk sebagai ' + u.split('@')[0] + '.'); }
+            catch (err) { showToast(hbAuthErrorText(err)); }
         }
 
         async function handleChangeAdminPin(e) {
             e.preventDefault();
             if (!requireAdminAction()) return;
+            if (window.hbFbAdmin) {
+                const np = (document.getElementById('new-admin-pin-input')?.value || '').trim();
+                if (np.length < 8) { showToast('Password minimal 8 karakter.'); return; }
+                try { await window.hbChangePassword(np); closeModal('modal-role-access'); showToast('Password berhasil diganti.'); } catch (err) { showToast(hbAuthErrorText(err)); }
+                return;
+            }
             const nextPin = (document.getElementById('new-admin-pin-input')?.value || '').trim();
             if (nextPin.length < 4) {
                 showToast('PIN minimal 4 karakter.');
@@ -2955,10 +3279,11 @@
 
         function logoutAdminMode() {
             state.isAdmin = false;
+            if (window.hbFbAdmin && window.hbFirebaseLogout) window.hbFirebaseLogout();
             sessionStorage.removeItem('hb_admin_unlocked');
             closeModal('modal-role-access');
             syncRoleUI();
-            if (['leads', 'other', 'activity'].includes(state.module)) switchModule('dashboard');
+            if (['leads', 'other', 'activity', 'inventory'].includes(state.module)) switchModule('dashboard');
             showToast('Dikunci ke Mode Lihat (Read-Only).');
         }
 
@@ -3375,7 +3700,7 @@
                     showToast('File JSON tidak valid.');
                     return;
                 }
-                const keys = ['calendarItems', 'weeklySopTasks', 'todos', 'reports', 'liveSessions', 'bankItems', 'whatsappLeads', 'otherJobs'];
+                const keys = ['calendarItems', 'weeklySopTasks', 'todos', 'reports', 'liveSessions', 'bankItems', 'whatsappLeads', 'otherJobs', 'inventory', 'invLoans', 'invAudits'];
                 if (!payload || typeof payload !== 'object' || !keys.some(k => Array.isArray(payload[k]))) {
                     showToast('Format backup tidak dikenali.');
                     return;
@@ -3406,7 +3731,8 @@
             report:    { title: 'Laporan Konten', subtitle: 'Performa postingan, rangkuman bulanan, target KPI, dan live.' },
             bank:      { title: 'Bank Referensi', subtitle: 'Ide konten, hook, script, dan hashtag resmi.' },
             leads:     { title: 'Leads WhatsApp', subtitle: 'Prospek masuk, status follow-up, dan rekap leads dealer.' },
-            other:     { title: 'Pekerjaan Lain', subtitle: 'Permintaan di luar sosial media, seperti banner dan stiker.' }
+            other:     { title: 'Pekerjaan Lain', subtitle: 'Permintaan di luar sosial media, seperti banner dan stiker.' },
+            inventory: { title: 'Inventaris Dealer', subtitle: 'Data aset: PC/Laptop, HP/Tablet, printer, CCTV, jaringan, dan lainnya.' }
         };
 
         function toggleSidebar() {
@@ -3428,7 +3754,7 @@
         }
 
         function switchModule(mod) {
-            if (['leads', 'other', 'activity'].includes(mod) && !state.isAdmin) {
+            if (['leads', 'other', 'activity', 'inventory'].includes(mod) && !state.isAdmin) {
                 showToast('Menu ini khusus Admin. Masuk dengan PIN Admin untuk membukanya.');
                 mod = 'dashboard';
             }
@@ -6427,7 +6753,669 @@
             );
         }
 
-        function openDownloadLeadsModal() {
+        // =====================================================================
+        // INVENTARIS DEALER
+        // =====================================================================
+        const INV_CATS = ['PC/Laptop', 'HP/Tablet', 'Printer', 'Monitor', 'TV', 'Mouse', 'Keyboard', 'CCTV', 'Jaringan', 'Kamera', 'Audio/Mic', 'Lighting', 'Tripod/Gimbal', 'Aksesori Konten', 'Lainnya'];
+        const INV_COND = ['Baik', 'Perlu Servis', 'Rusak', 'Tidak Dipakai'];
+        const INV_DIVS = ['Admin', 'Service', 'Sales', 'Body & Paint', 'IT/Marcomm', 'Security', 'Lainnya'];
+        const INV_MODEL_HINT = { 'PC/Laptop': 'Contoh: Dell Optiplex 3080 / ASUS A516JPO', 'HP/Tablet': 'Contoh: Redmi 13C 6/128GB', 'Printer': 'Contoh: Epson L3110, tinta', 'Monitor': 'Contoh: LG 22 inci', 'TV': 'Contoh: Samsung 43 inci', 'Mouse': 'Contoh: Logitech B175 wireless', 'Keyboard': 'Contoh: Logitech K120', 'CCTV': 'Contoh: Hikvision 8 channel', 'Jaringan': 'Contoh: Router TP-Link / switch 24 port', 'Lainnya': 'Spesifikasi atau model barang' };
+        Object.assign(INV_MODEL_HINT, { 'Kamera': 'Contoh: Sony ZV-E10 + lensa kit', 'Audio/Mic': 'Contoh: Boya wireless / DJI Mic', 'Lighting': 'Contoh: lampu LED 80W + softbox', 'Tripod/Gimbal': 'Contoh: DJI OM 6 / tripod 2 m', 'Aksesori Konten': 'Contoh: memory card 128GB, baterai, backdrop' });
+        let _invCat = 'All';
+
+        // ---- Garansi, usia aset, harga beli, riwayat servis ----
+        // Umur pakai wajar (tahun). Kuning = 1 tahun sebelum batas, merah = sudah lewat batas. Ubah angka di sini bila perlu.
+        const INV_LIFE = { 'PC/Laptop': 5, 'HP/Tablet': 3, 'Printer': 5, 'Monitor': 7, 'TV': 7, 'Mouse': 3, 'Keyboard': 3, 'CCTV': 7, 'Jaringan': 7, 'Lainnya': 5 };
+        Object.assign(INV_LIFE, { 'Kamera': 5, 'Audio/Mic': 5, 'Lighting': 5, 'Tripod/Gimbal': 7, 'Aksesori Konten': 3 });
+        const INV_WARN_DAYS = 60; // garansi ditandai kuning bila sisa <= 60 hari
+        const INV_ISO = /^\d{4}-\d{2}-\d{2}$/;
+        function invRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+        function invParseMoney(v) {
+            let s = String(v == null ? '' : v).replace(/rp|\s/gi, '').trim(); if (!s || s === '-') return 0;
+            if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/[.,]/g, '');
+            const n = parseFloat(s.replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0;
+        }
+        function invBranchLabel(code) { const b = (state.branches || []).find(x => x.code === code); return b ? (b.label || b.code) : (code || 'Tanpa cabang'); }
+        function invAge(i) {
+            if (!INV_ISO.test(i.buyDate || '')) return null;
+            const d = new Date(i.buyDate + 'T00:00:00'), now = new Date();
+            let m = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth(); if (now.getDate() < d.getDate()) m--; if (m < 0) m = 0;
+            const lifeY = INV_LIFE[i.category] || 5, life = lifeY * 12, y = Math.floor(m / 12), mo = m % 12;
+            const label = y ? (y + ' th' + (mo ? ' ' + mo + ' bln' : '')) : (mo ? mo + ' bln' : '< 1 bln');
+            return { months: m, label, lifeY, level: m >= life ? 'bad' : (m >= life - 12 ? 'warn' : 'ok') };
+        }
+        function invWarranty(i) {
+            if (!INV_ISO.test(i.warrantyEnd || '')) return null;
+            const t = new Date(); t.setHours(0, 0, 0, 0);
+            const days = Math.round((new Date(i.warrantyEnd + 'T00:00:00') - t) / 864e5);
+            if (days < 0) return { days, level: 'bad', label: 'Habis ' + Math.abs(days) + ' hari lalu' };
+            if (days <= INV_WARN_DAYS) return { days, level: 'warn', label: days === 0 ? 'Habis hari ini' : 'Habis ' + days + ' hari lagi' };
+            return { days, level: 'ok', label: 'Aktif · ' + (days >= 365 ? (Math.round(days / 30.4 / 12 * 10) / 10 + ' th') : Math.round(days / 30.4) + ' bln') + ' lagi' };
+        }
+        function invSvcTotal(i) { return (i.services || []).reduce((s, x) => s + (Number(x.cost) || 0), 0); }
+        function invQuickWarranty(years) {
+            const bd = document.getElementById('inv-buydate').value;
+            if (!INV_ISO.test(bd)) { showToast('Isi Tanggal Pembelian dulu.'); return; }
+            const d = new Date(bd + 'T00:00:00'); d.setFullYear(d.getFullYear() + years);
+            document.getElementById('inv-warranty').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function invCondBadge(c) { return c === 'Baik' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : c === 'Perlu Servis' ? 'bg-amber-100 text-amber-800 border-amber-200' : c === 'Rusak' ? 'bg-red-100 text-red-700 border-red-200' : 'bg-slate-100 text-slate-600 border-slate-200'; }
+        function invClean(v) { v = String(v == null ? '' : v).trim(); return v === '-' ? '' : v; }
+        function invDateText(d) { d = String(d || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); return d; }
+        function invSpecs(i) { return [i.cpu, i.ram, i.ssd, i.hdd].filter(Boolean).join(' • '); }
+        function invIpDupes() { const m = {}; (state.inventory || []).forEach(i => { const ip = invClean(i.ip); if (ip) (m[ip] = m[ip] || []).push(i); }); return Object.entries(m).filter(([, a]) => a.length > 1); }
+        function invScoped() { return (state.inventory || []).filter(i => state.branch === 'All' || !i.branch || i.branch === state.branch); }
+        function getFilteredInventory() {
+            const g = (id, d) => document.getElementById(id)?.value || d;
+            const dv = g('filter-inv-div', 'All'), cd = g('filter-inv-cond', 'All'), q = g('filter-inv-search', '').toLowerCase().trim();
+            return invScoped().filter(i => (_invCat === 'All' || i.category === _invCat) && (dv === 'All' || i.division === dv) && (cd === 'All' || (i.condition || 'Baik') === cd) && invAgeMatch(i, g('filter-inv-age', 'All'))
+                && (!q || [i.name, i.user, i.division, i.model, i.cpu, i.ip, i.serial, i.notes].join(' ').toLowerCase().includes(q)));
+        }
+        function invAgeMatch(i, f) {
+            if (f === 'All') return true;
+            const a = invAge(i), w = invWarranty(i);
+            if (f === 'old') return !!a && a.level === 'bad';
+            if (f === 'near') return !!a && a.level === 'warn';
+            if (f === 'wsoon') return !!w && w.level === 'warn';
+            if (f === 'wexp') return !!w && w.level === 'bad';
+            return true;
+        }
+        function setInvCat(c) { _invCat = c; renderInventory(); }
+        function invColumns(cat, dupSet) {
+            const T = 'py-2 px-3 border-r border-slate-200';
+            const td = (cls, f) => (i) => `<td class="${T} ${cls}">${f(i)}</td>`;
+            const txt = (k) => td('text-slate-700', i => esc(i[k] || ''));
+            const cols = [{ h: 'Nama Barang', r: td('font-semibold text-slate-900', i => esc(i.name) + invLoanChip(i)) }];
+            if (cat === 'All') cols.push({ h: 'Kategori', r: txt('category') });
+            cols.push({ h: 'Pengguna', r: (i) => `<td class="${T} text-slate-700">${esc(i.user || '')}${i.userSince ? `<div class="text-[10px] text-slate-400">sejak ${esc(invDateText(i.userSince))}</div>` : ''}</td>` }, { h: 'Divisi', r: txt('division') }, { h: 'Cabang', r: txt('branch') });
+            if (cat === 'PC/Laptop') cols.push({ h: 'CPU', r: txt('cpu') }, { h: 'RAM', r: txt('ram') }, { h: 'SSD', r: txt('ssd') }, { h: 'HDD', r: txt('hdd') }, { h: 'Motherboard', r: txt('motherboard') }, { h: 'Model / Ket', r: txt('model') });
+            else if (cat === 'HP/Tablet') cols.push({ h: 'CPU', r: txt('cpu') }, { h: 'RAM', r: txt('ram') }, { h: 'SSD', r: txt('ssd') }, { h: 'HDD', r: txt('hdd') }, { h: 'Model / Ket', r: txt('model') });
+            else if (cat === 'All') cols.push({ h: 'Spesifikasi / Model', r: td('text-slate-600', i => esc([i.model, invSpecs(i)].filter(Boolean).join(' — '))) });
+            else cols.push({ h: 'Spesifikasi / Model', r: txt('model') });
+            if (!['Mouse', 'Keyboard', 'Monitor'].includes(cat)) cols.push({ h: 'IP Address', r: (i) => { const ip = invClean(i.ip); return `<td class="${T} ${dupSet.has(ip) ? 'text-red-600 font-bold' : 'text-slate-700'}">${esc(ip)}</td>`; } });
+            cols.push({ h: 'Serial Number', r: txt('serial') }, { h: 'Tgl Beli', r: td('text-slate-700', i => esc(invDateText(i.buyDate))) });
+            cols.push({ h: 'Harga Beli', r: td('text-slate-700 text-right', i => Number(i.price) ? esc(invRp(i.price)) : '') });
+            cols.push({ h: 'Usia', r: (i) => { const a = invAge(i); return `<td class="${T}">${a ? `<span class="inv2-chip inv2-${a.level}" title="Umur pakai wajar ${a.lifeY} tahun (${esc(i.category || '')})">${a.label}${a.level === 'bad' ? ' · Tua' : ''}</span>` : '<span class="inv2-chip inv2-mute" title="Isi Tanggal Pembelian">—</span>'}</td>`; } });
+            cols.push({ h: 'Garansi', r: (i) => { const w = invWarranty(i); return `<td class="${T}">${w ? `<span class="inv2-chip inv2-${w.level}" title="Garansi sampai ${esc(invDateText(i.warrantyEnd))}">${w.label}</span>` : '<span class="inv2-chip inv2-mute" title="Isi Garansi Sampai">—</span>'}</td>`; } });
+            cols.push({ h: 'Servis', r: (i) => { const n = (i.services || []).length; return `<td class="${T}"><button type="button" onclick="openInvService(${i.id})" class="inv2-chip ${n ? 'inv2-warn' : 'inv2-mute'}" title="Buka riwayat servis">${n ? n + '× · ' + invRp(invSvcTotal(i)) : '+ Catat'}</button></td>`; } });
+            cols.push({ h: 'Kondisi', r: (i) => { const c = i.condition || 'Baik'; return `<td class="${T}"><select onchange="quickUpdateInvCondition(${i.id}, this.value)" ${state.isAdmin ? '' : 'disabled'} class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer focus:outline-none ${invCondBadge(c)}">${INV_COND.map(o => `<option value="${o}" ${c === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`; } });
+            cols.push({ h: 'Catatan', r: td('text-slate-600', i => esc(i.notes || '')) });
+            return cols;
+        }
+        function renderInventory() {
+            if (!Array.isArray(state.inventory)) state.inventory = [];
+            const scoped = invScoped();
+            const dvSel = document.getElementById('filter-inv-div'), cdSel = document.getElementById('filter-inv-cond'), catSel = document.getElementById('filter-inv-cat');
+            if (dvSel) { const p = dvSel.value, o = [...new Set([...INV_DIVS, ...scoped.map(i => i.division).filter(Boolean)])]; dvSel.innerHTML = '<option value="All">Semua Divisi</option>' + o.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); dvSel.value = o.includes(p) ? p : 'All'; }
+            if (cdSel) { const p = cdSel.value; cdSel.innerHTML = '<option value="All">Semua Kondisi</option>' + INV_COND.map(d => `<option value="${d}">${d}</option>`).join(''); cdSel.value = INV_COND.includes(p) ? p : 'All'; }
+            if (catSel) { catSel.innerHTML = `<option value="All">Semua Kategori (${scoped.length})</option>` + INV_CATS.map(c => `<option value="${c}">${c} (${scoped.filter(i => i.category === c).length})</option>`).join(''); catSel.value = _invCat; }
+            const filtered = getFilteredInventory();
+            const cnt = (c) => filtered.filter(i => (i.condition || 'Baik') === c).length;
+            const dups = invIpDupes(), dupSet = new Set(dups.map(d => d[0]));
+            const kpi = document.getElementById('inv-kpi-cards');
+            const ageBad = filtered.filter(i => (invAge(i) || {}).level === 'bad').length, wSoon = filtered.filter(i => (invWarranty(i) || {}).level === 'warn').length;
+            const totVal = filtered.reduce((s, i) => s + (Number(i.price) || 0), 0), totSvc = filtered.reduce((s, i) => s + invSvcTotal(i), 0);
+            if (kpi) kpi.innerHTML = [['Total Aset', filtered.length, 'text-slate-900'], ['Kondisi Baik', cnt('Baik'), 'text-emerald-700'], ['Perlu Servis', cnt('Perlu Servis'), 'text-amber-700'], ['Rusak', cnt('Rusak'), cnt('Rusak') ? 'text-red-600' : 'text-slate-400'], ['Sedang Dipinjam', invActiveLoans().length, invOverdueLoans().length ? 'text-red-600' : 'text-slate-900'], ['IP Ganda', dups.length, dups.length ? 'text-red-600' : 'text-slate-400'],
+                ['Perlu Peremajaan', ageBad, ageBad ? 'text-red-600' : 'text-slate-400'], ['Garansi ≤ ' + INV_WARN_DAYS + ' Hari', wSoon, wSoon ? 'text-amber-700' : 'text-slate-400'], ['Total Nilai Aset', invRp(totVal), 'text-slate-900', 1], ['Total Biaya Servis', invRp(totSvc), totSvc ? 'text-amber-700' : 'text-slate-400', 1]]
+                .map(k => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60"><p class="text-[11px] font-medium text-slate-500">${k[0]}</p><p class="font-display font-extrabold ${k[3] ? 'text-base' : 'text-xl'} mt-1 ${k[2]}" ${k[3] ? 'style="line-height:1.75rem"' : ''}>${typeof k[1] === 'number' ? Number(k[1]).toLocaleString('id-ID') : k[1]}</p></div>`).join('');
+            const chips = document.getElementById('inv-cat-chips');
+            if (chips) chips.innerHTML = ['All', ...INV_CATS].map(c => { const n = c === 'All' ? scoped.length : scoped.filter(i => i.category === c).length; if (c !== 'All' && n === 0 && _invCat !== c) return ''; const on = _invCat === c;
+                return `<button onclick="setInvCat('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${on ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 border border-slate-200'}">${c === 'All' ? 'Semua Aset' : esc(c)} (${n})</button>`; }).join('');
+            const warn = document.getElementById('inv-dup-warn');
+            if (warn) { warn.classList.toggle('hidden', !dups.length); warn.textContent = dups.length ? `⚠ IP ganda: ${dups.map(d => d[0] + ' (' + d[1].map(i => i.name).join(' & ') + ')').join('; ')}` : ''; }
+            renderInvSummary(scoped);
+            const badge = document.getElementById('sidebar-inventory-badge'); if (badge) badge.textContent = (state.inventory || []).length;
+            const cols = invColumns(_invCat, dupSet);
+            const head = document.getElementById('inv-head-row');
+            if (head) head.innerHTML = '<th class="py-2.5 px-3 border-r border-slate-200 text-center w-12">No</th>' + cols.map(c => `<th class="py-2.5 px-3 border-r border-slate-200">${c.h}</th>`).join('') + '<th class="admin-only py-2.5 px-3 text-center">Aksi</th>';
+            const tbody = document.getElementById('inv-table-body'); if (!tbody) return;
+            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${cols.length + 2}" class="py-8 text-center text-xs text-slate-400">Belum ada aset sesuai filter.</td></tr>`; return; }
+            tbody.innerHTML = filtered.map((i, idx) => `<tr class="hover:bg-slate-50/60"><td class="py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>${cols.map(c => c.r(i)).join('')}
+                <td class="admin-only py-2 px-3 text-center"><div class="inline-flex items-center gap-1">
+                    <button onclick="openInvHandover(${i.id})" class="text-slate-400 hover:text-emerald-600 p-1 cursor-pointer" title="Serah terima"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="openInvService(${i.id})" class="text-slate-400 hover:text-amber-600 p-1 cursor-pointer" title="Riwayat servis"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="openInventoryModal(${i.id})" class="text-slate-400 hover:text-blue-600 p-1 cursor-pointer" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="deleteInventory(${i.id})" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div></td></tr>`).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderInvSummary(list) {
+            const box = document.getElementById('inv-summary'); if (!box) return;
+            const sum = (arr, f) => arr.reduce((s, x) => s + (Number(f(x)) || 0), 0);
+            const group = (keyFn, labelFn) => {
+                const m = new Map(); list.forEach(i => { const k = keyFn(i); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
+                return [...m.entries()].map(([k, a]) => ({ k: labelFn(k), n: a.length, v: sum(a, i => i.price), s: sum(a, invSvcTotal) })).sort((x, y) => y.v - x.v);
+            };
+            const byCat = group(i => i.category || 'Lainnya', k => k);
+            const byBr = group(i => i.branch || '', k => invBranchLabel(k));
+            const rows = (arr, key) => { const max = Math.max(1, ...arr.map(x => x[key])); return arr.map(x => `<div class="inv2-sub"><div class="inv2-row"><span>${esc(x.k)} <span style="color:#94a3b8">(${x.n})</span></span><b>${invRp(x[key])}</b></div><div class="inv2-bar"><i style="width:${Math.round(x[key] / max * 100)}%"></i></div></div>`).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada data.</p>'; };
+            const total = sum(list, i => i.price), noPrice = list.filter(i => !Number(i.price)).length;
+            const yr = String(new Date().getFullYear());
+            const svcAll = list.flatMap(i => (i.services || []));
+            const svcTotal = sum(svcAll, s => s.cost), svcYear = sum(svcAll.filter(s => String(s.date || '').startsWith(yr)), s => s.cost);
+            const top = list.filter(i => (i.services || []).length).map(i => ({ i, n: i.services.length, v: invSvcTotal(i) })).sort((a, b) => b.v - a.v || b.n - a.n).slice(0, 5);
+            const topHtml = top.length ? top.map(t => { const pct = Number(t.i.price) ? Math.round(t.v / t.i.price * 100) : null; return `<div class="inv2-sub"><div class="inv2-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis"><button type="button" onclick="openInvService(${t.i.id})" style="cursor:pointer;font-weight:600;text-align:left;color:#0f172a">${esc(t.i.name)}</button> <span style="color:#94a3b8">${t.n}× servis</span></span><b>${invRp(t.v)}</b></div>${pct !== null ? `<div style="font-size:10px;color:${pct >= 50 ? '#b91c1c' : '#64748b'}">${pct}% dari harga beli${pct >= 50 ? ' — pertimbangkan peremajaan' : ''}</div>` : ''}</div>`; }).join('') : '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat servis tercatat.</p>';
+            const panel = (title, head, body) => `<div class="inv2-panel" style="padding:12px"><p style="font-size:11px;font-weight:700;color:#0f172a">${title}</p><p style="font-size:10px;color:#64748b;margin:2px 0 6px">${head}</p>${body}</div>`;
+            box.innerHTML = `<div class="inv2-grid">`
+                + panel('Nilai aset per kategori', `Total ${invRp(total)}${noPrice ? ` · ${noPrice} aset belum diisi harga` : ''}`, rows(byCat, 'v'))
+                + panel('Nilai aset per cabang', `Total ${invRp(total)}`, rows(byBr, 'v'))
+                + panel('Biaya servis & aset paling boros', `Total ${invRp(svcTotal)} · tahun ${yr}: ${invRp(svcYear)}`, topHtml)
+                + `</div>`;
+        }
+        let _invSvcId = null;
+        function openInvService(id) {
+            if (!requireAdminAction()) return;
+            const it = state.inventory.find(x => String(x.id) === String(id)); if (!it) return;
+            _invSvcId = it.id;
+            document.getElementById('inv-svc-date').value = todayStr();
+            ['inv-svc-issue', 'inv-svc-action', 'inv-svc-cost'].forEach(k => { document.getElementById(k).value = ''; });
+            renderInvService(); openModal('modal-inventory-service');
+        }
+        function renderInvService() {
+            const it = state.inventory.find(x => String(x.id) === String(_invSvcId)); if (!it) return;
+            document.getElementById('inv-svc-title').textContent = 'Riwayat Servis — ' + it.name;
+            const meta = [it.category, it.user, it.branch ? invBranchLabel(it.branch) : '', Number(it.price) ? 'Harga beli ' + invRp(it.price) : ''].filter(Boolean);
+            document.getElementById('inv-svc-sub').textContent = meta.join(' • ');
+            const list = [...(it.services || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            const total = invSvcTotal(it), pct = Number(it.price) ? Math.round(total / it.price * 100) : null;
+            const rowsHtml = list.map(s => `<div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9">
+                <div style="min-width:0"><p style="font-size:11px;color:#64748b">${esc(invDateText(s.date))}</p><p style="font-size:12px;font-weight:600;color:#0f172a">${esc(s.issue || '')}</p>${s.action ? `<p style="font-size:11px;color:#64748b">${esc(s.action)}</p>` : ''}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><b style="font-size:12px">${invRp(s.cost)}</b><button type="button" onclick="deleteInvService(${s.id})" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Hapus catatan"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('');
+            document.getElementById('inv-svc-list').innerHTML = list.length
+                ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:2px solid #e2e8f0;font-size:12px"><span style="font-weight:700">${list.length} kali servis</span><span style="font-weight:800">Total ${invRp(total)}</span></div>${rowsHtml}${pct !== null && pct >= 50 ? `<p style="margin-top:8px;font-size:11px;font-weight:600;color:#b91c1c">Biaya servis sudah ${pct}% dari harga beli — pertimbangkan peremajaan.</p>` : ''}`
+                : '<p style="font-size:11px;color:#94a3b8;text-align:center;padding:12px 0">Belum ada riwayat servis untuk aset ini.</p>';
+            if (window.lucide) lucide.createIcons();
+        }
+        function handleAddInvService(e) {
+            e.preventDefault();
+            if (!requireAdminAction()) return;
+            const it = state.inventory.find(x => String(x.id) === String(_invSvcId)); if (!it) return;
+            const g = (id) => document.getElementById(id).value.trim();
+            if (!g('inv-svc-issue')) { showToast('Isi kerusakan / keluhan dulu.'); return; }
+            if (!Array.isArray(it.services)) it.services = [];
+            it.services.push({ id: uid(), date: g('inv-svc-date') || todayStr(), issue: g('inv-svc-issue'), action: g('inv-svc-action'), cost: invParseMoney(g('inv-svc-cost')) });
+            ['inv-svc-issue', 'inv-svc-action', 'inv-svc-cost'].forEach(k => { document.getElementById(k).value = ''; });
+            refreshAllViews(true); renderInvService(); showToast('Riwayat servis dicatat.');
+        }
+        function deleteInvService(sid) {
+            if (!requireAdminAction()) return;
+            const it = state.inventory.find(x => String(x.id) === String(_invSvcId)); if (!it) return;
+            const s = (it.services || []).find(x => String(x.id) === String(sid));
+            requestDeleteConfirmation(s ? `Catatan servis "${s.issue}" (${invRp(s.cost)}) akan dihapus.` : 'Catatan servis ini akan dihapus.', () => {
+                it.services = (it.services || []).filter(x => String(x.id) !== String(sid));
+                refreshAllViews(true); renderInvService(); showToast('Catatan servis dihapus.');
+            });
+        }
+
+        function quickUpdateInvCondition(id, v) {
+            if (!requireAdminAction()) return;
+            const it = state.inventory.find(x => x.id === id); if (!it) return;
+            it.condition = v; refreshAllViews(true);
+        }
+        function invToggleSpecs() {
+            const c = document.getElementById('inv-category').value;
+            document.getElementById('inv-spec-group').classList.toggle('hidden', !['PC/Laptop', 'HP/Tablet'].includes(c));
+            document.getElementById('inv-mb-wrap').classList.toggle('hidden', c !== 'PC/Laptop');
+            document.getElementById('inv-model').placeholder = INV_MODEL_HINT[c] || '';
+        }
+        function invFillSelects() {
+            const g = (id) => document.getElementById(id);
+            g('inv-category').innerHTML = INV_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+            g('inv-condition').innerHTML = INV_COND.map(c => `<option value="${c}">${c}</option>`).join('');
+            const bo = (state.branches || []).map(b => `<option value="${esc(b.code)}">${esc(b.label || b.code)}</option>`).join('');
+            g('inv-branch').innerHTML = bo; g('inv-import-branch').innerHTML = bo;
+            g('inv-division-list').innerHTML = [...new Set([...INV_DIVS, ...(state.inventory || []).map(i => i.division).filter(Boolean)])].map(d => `<option value="${esc(d)}"></option>`).join('');
+        }
+        function openInventoryModal(editId = null) {
+            if (!requireAdminAction()) return;
+            invFillSelects(); window.__invDupOk = null;
+            const g = (id) => document.getElementById(id);
+            const it = editId ? state.inventory.find(x => String(x.id) === String(editId)) : null;
+            g('modal-inventory-title').textContent = it ? 'Edit Aset' : 'Tambah Aset';
+            g('inv-edit-id').value = it ? it.id : '';
+            const defBranch = state.branch !== 'All' ? state.branch : ((state.branches || [])[0] || {}).code || '';
+            const v = it || { category: _invCat !== 'All' ? _invCat : 'PC/Laptop', branch: defBranch, condition: 'Baik' };
+            g('inv-name').value = v.name || ''; g('inv-category').value = v.category || 'PC/Laptop'; g('inv-user').value = v.user || ''; g('inv-division').value = v.division || '';
+            g('inv-branch').value = v.branch || defBranch; g('inv-condition').value = v.condition || 'Baik';
+            g('inv-cpu').value = v.cpu || ''; g('inv-ram').value = v.ram || ''; g('inv-ssd').value = v.ssd || ''; g('inv-hdd').value = v.hdd || ''; g('inv-mb').value = v.motherboard || '';
+            g('inv-ip').value = v.ip || ''; g('inv-model').value = v.model || ''; g('inv-serial').value = v.serial || ''; g('inv-buydate').value = /^\d{4}-\d{2}-\d{2}$/.test(v.buyDate || '') ? v.buyDate : ''; g('inv-notes').value = v.notes || ''; g('inv-price').value = Number(v.price) ? String(v.price) : ''; g('inv-warranty').value = INV_ISO.test(v.warrantyEnd || '') ? v.warrantyEnd : '';
+            invToggleSpecs(); invEnsureIpButton(); openModal('modal-inventory');
+        }
+        function handleSaveInventory(e) {
+            e.preventDefault();
+            if (!requireAdminAction()) return;
+            const g = (id) => document.getElementById(id).value.trim();
+            const editId = g('inv-edit-id');
+            const p = { name: g('inv-name'), category: g('inv-category'), user: g('inv-user'), division: g('inv-division'), branch: g('inv-branch'), condition: g('inv-condition'),
+                cpu: g('inv-cpu'), ram: g('inv-ram'), ssd: g('inv-ssd'), hdd: g('inv-hdd'), motherboard: g('inv-mb'), ip: g('inv-ip'), serial: g('inv-serial'), model: g('inv-model'), buyDate: g('inv-buydate'), notes: g('inv-notes'), price: invParseMoney(g('inv-price')), warrantyEnd: g('inv-warranty') };
+            ['cpu', 'ram', 'ssd', 'hdd', 'motherboard', 'ip', 'serial', 'model'].forEach(k => { p[k] = invClean(p[k]); });
+            if (!['PC/Laptop', 'HP/Tablet'].includes(p.category)) { p.cpu = p.ram = p.ssd = p.hdd = ''; }
+            if (p.category !== 'PC/Laptop') p.motherboard = '';
+            const dupIp = p.ip && state.inventory.find(x => String(x.id) !== String(editId) && invClean(x.ip) === p.ip);
+            if (dupIp) { const k = p.ip + '|' + editId; if (window.__invDupOk !== k) { window.__invDupOk = k; showToast(`IP ${p.ip} sudah dipakai ${dupIp.name}. Klik Simpan lagi bila memang benar.`); return; } }
+            if (editId) { const idx = state.inventory.findIndex(x => String(x.id) === String(editId)); if (idx !== -1) state.inventory[idx] = { ...state.inventory[idx], ...p }; showToast('Aset berhasil diperbarui!'); }
+            else { state.inventory.push({ id: uid(), ...p }); showToast('Aset baru berhasil disimpan!'); }
+            closeModal('modal-inventory'); refreshAllViews(true);
+        }
+        function deleteInventory(id) {
+            if (!requireAdminAction()) return;
+            const it = state.inventory.find(x => x.id === id);
+            requestDeleteConfirmation(it ? `Aset "${it.name}" (${it.user || 'tanpa pengguna'}) akan dihapus.` : 'Aset ini akan dihapus.', () => {
+                state.inventory = state.inventory.filter(x => x.id !== id); refreshAllViews(true); showToast('Aset dihapus.');
+            });
+        }
+        // ---- Impor dari Google Sheet / CSV ----
+        function invParseTable(text) {
+            text = String(text || '').replace(/\r/g, '');
+            const first = text.split('\n')[0] || '';
+            const d = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+            const rows = []; let row = [], cell = '', q = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+                else if (ch === '"') q = true;
+                else if (ch === d) { row.push(cell); cell = ''; }
+                else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+                else cell += ch;
+            }
+            if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+            return rows.filter(r => r.some(c => String(c).trim() !== ''));
+        }
+        function invParseDate(t) {
+            t = invClean(t); if (!t) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+            const mons = { januari: 1, january: 1, februari: 2, february: 2, maret: 3, march: 3, april: 4, mei: 5, may: 5, juni: 6, june: 6, juli: 7, july: 7, agustus: 8, august: 8, september: 9, oktober: 10, october: 10, november: 11, desember: 12, december: 12 };
+            let m = t.toLowerCase().match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+            if (m && mons[m[2]]) return `${m[3]}-${String(mons[m[2]]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            return t;
+        }
+        // =====================================================================
+        // INVENTARIS: PETA IP, SERAH TERIMA, PEMINJAMAN, STOCK OPNAME (alat IT & kebutuhan konten)
+        // =====================================================================
+        function invEnsureModal(id, title, wide) {
+            let m = document.getElementById(id);
+            if (!m) {
+                m = document.createElement('div'); m.id = id; m.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4';
+                m.innerHTML = `<div class="bg-white rounded-2xl ${wide ? 'max-w-4xl' : 'max-w-2xl'} w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"><div class="flex items-center justify-between border-b border-slate-100 pb-3"><h3 class="font-display font-bold text-base text-slate-900">${title}</h3><button onclick="closeModal('${id}')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button></div><div id="${id}-body" class="space-y-3"></div></div>`;
+                document.body.appendChild(m);
+            }
+            return document.getElementById(id + '-body');
+        }
+        const INV_FIELD = 'class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"';
+        const INV_LBL = (t) => `<label class="block text-[11px] font-bold text-slate-700 mb-1">${t}</label>`;
+        const INV_BTN = 'class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred cursor-pointer"';
+        const INV_BTN2 = 'class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"';
+        const invV = (id) => (document.getElementById(id)?.value || '').trim();
+
+        // ---- Peta IP ----
+        function invIpSubnets() {
+            const m = {};
+            (state.inventory || []).forEach(i => { const mm = invClean(i.ip).match(/^(\d{1,3}\.\d{1,3}\.\d{1,3})\.(\d{1,3})$/); if (mm) (m[mm[1]] = m[mm[1]] || []).push({ host: +mm[2], item: i }); });
+            return m;
+        }
+        function invNextFreeIp(subnet) {
+            const subs = invIpSubnets();
+            if (!subnet) subnet = (Object.entries(subs).sort((a, b) => b[1].length - a[1].length)[0] || ['192.168.2'])[0];
+            const used = new Set((subs[subnet] || []).map(x => x.host));
+            for (let h = 2; h <= 254; h++) if (!used.has(h)) return `${subnet}.${h}`;
+            return '';
+        }
+        function invEnsureIpButton() {
+            const inp = document.getElementById('inv-ip'); if (!inp || document.getElementById('inv-ip-next')) return;
+            const b = document.createElement('button'); b.type = 'button'; b.id = 'inv-ip-next'; b.className = 'inv2-chip inv2-mute'; b.style.marginTop = '4px'; b.textContent = 'Isi IP kosong berikutnya';
+            b.onclick = () => { const ip = invNextFreeIp(); if (ip) inp.value = ip; }; inp.parentNode.appendChild(b);
+        }
+        function invCopyIp(ip) { if (navigator.clipboard) navigator.clipboard.writeText(ip).then(() => showToast(`IP ${ip} disalin.`)); else showToast(ip); }
+        function openInvIpMap() {
+            invEnsureModal('modal-inv-ipmap', 'Peta IP Address', true);
+            document.getElementById('modal-inv-ipmap-body').innerHTML = `<div style="max-width:320px">${INV_LBL('Jaringan (3 angka awal)')}<select id="inv-ipmap-subnet" onchange="renderInvIpMap()" ${INV_FIELD}></select></div><div id="inv-ipmap-view"></div>`;
+            const subs = invIpSubnets(), keys = Object.keys(subs).sort(), sel = document.getElementById('inv-ipmap-subnet');
+            sel.innerHTML = (keys.length ? keys : ['192.168.2']).map(k => `<option value="${k}">${k}.x (${(subs[k] || []).length} terpakai)</option>`).join('');
+            renderInvIpMap(); openModal('modal-inv-ipmap');
+        }
+        function renderInvIpMap() {
+            const sub = document.getElementById('inv-ipmap-subnet').value, list = invIpSubnets()[sub] || [];
+            const byHost = {}; list.forEach(x => (byHost[x.host] = byHost[x.host] || []).push(x.item));
+            const free = []; for (let h = 2; h <= 254; h++) if (!byHost[h]) free.push(h);
+            let cells = '';
+            for (let h = 1; h <= 254; h++) {
+                const its = byHost[h], ip = `${sub}.${h}`;
+                const st = its ? (its.length > 1 ? 'background:#ef4444;color:#fff' : 'background:#fee2e2;color:#b91c1c') : (h === 1 ? 'background:#e2e8f0;color:#64748b' : 'background:#d1fae5;color:#065f46');
+                const tip = its ? `${ip} — ${its.map(i => i.name + (i.user ? ' (' + i.user + ')' : '')).join(' & ')}` : (h === 1 ? `${ip} — biasanya gateway/router` : `${ip} — kosong, klik untuk menyalin`);
+                cells += `<button type="button" title="${esc(tip)}" onclick="invCopyIp('${ip}')" style="width:30px;height:24px;font-size:9px;font-weight:700;border-radius:4px;${st};cursor:pointer">${h}</button>`;
+            }
+            const rows = Object.keys(byHost).map(Number).sort((a, b) => a - b).map(h => `<div class="inv2-row inv2-sub"><span>${sub}.${h}</span><span style="text-align:right">${byHost[h].map(i => esc(i.name) + (i.user ? ' <span style="color:#94a3b8">(' + esc(i.user) + ')</span>' : '')).join(' &amp; ')}</span></div>`).join('');
+            const odd = (state.inventory || []).filter(i => invClean(i.ip) && !/^\d{1,3}(\.\d{1,3}){3}$/.test(invClean(i.ip)));
+            document.getElementById('inv-ipmap-view').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><span class="inv2-chip inv2-bad">${list.length} terpakai</span><span class="inv2-chip inv2-ok">${free.length} kosong</span><span class="inv2-chip inv2-mute">IP kosong berikutnya: <b>${free.length ? sub + '.' + free[0] : '-'}</b></span>${free.length ? `<button type="button" class="inv2-chip inv2-ok" onclick="invCopyIp('${sub}.${free[0]}')">Salin</button>` : ''}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:3px">${cells}</div><p style="font-size:10px;color:#94a3b8;margin:6px 0">Hijau = kosong, merah muda = terpakai, merah tua = ganda, abu-abu = .1 (biasanya gateway). Klik kotak untuk menyalin IP.</p>
+                <div class="inv2-panel" style="padding:10px 12px">${rows || '<p style="font-size:11px;color:#94a3b8">Belum ada IP terpakai di jaringan ini.</p>'}</div>
+                ${odd.length ? `<p style="font-size:11px;color:#b45309;margin-top:8px">IP dengan format tidak standar (tidak masuk peta): ${odd.map(i => esc(i.name) + ' = ' + esc(i.ip)).join('; ')}</p>` : ''}`;
+        }
+
+        // ---- Peminjaman barang ----
+        function invActiveLoans() { return (state.invLoans || []).filter(l => !l.dateIn); }
+        function invLoanOf(i) { return invActiveLoans().find(l => String(l.itemId) === String(i.id)); }
+        function invOverdue(l) { return !!(l.due && !l.dateIn && l.due < todayStr()); }
+        function invOverdueLoans() { return invActiveLoans().filter(invOverdue); }
+        function invLoanChip(i) {
+            const l = invLoanOf(i); if (!l) return '';
+            return `<div><span class="inv2-chip ${invOverdue(l) ? 'inv2-bad' : 'inv2-warn'}" title="Dipinjam ${esc(invDateText(l.dateOut))}${l.due ? ', jatuh tempo ' + esc(invDateText(l.due)) : ''}">Dipinjam: ${esc(l.borrower)}${invOverdue(l) ? ' · Terlambat' : ''}</span></div>`;
+        }
+        function openInvLoan() {
+            if (!requireAdminAction()) return;
+            invEnsureModal('modal-inv-loan', 'Peminjaman Barang', true); invFillSelects();
+            renderInvLoan(); openModal('modal-inv-loan');
+        }
+        function renderInvLoan() {
+            const body = document.getElementById('modal-inv-loan-body'); if (!body) return;
+            const by = {}; (state.inventory || []).filter(i => !invLoanOf(i) && !['Rusak', 'Tidak Dipakai'].includes(i.condition)).forEach(i => (by[i.category || 'Lainnya'] = by[i.category || 'Lainnya'] || []).push(i));
+            const opts = Object.keys(by).sort().map(c => `<optgroup label="${esc(c)}">${by[c].map(i => `<option value="${i.id}">${esc(i.name)}${i.user ? ' • ' + esc(i.user) : ''}</option>`).join('')}</optgroup>`).join('');
+            const act = invActiveLoans().sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
+            const hist = (state.invLoans || []).filter(l => l.dateIn).sort((a, b) => String(b.dateIn).localeCompare(String(a.dateIn))).slice(0, 15);
+            const row = (l, back) => `<div class="inv2-row inv2-sub" style="align-items:center"><span style="min-width:0"><b>${esc(l.itemName)}</b> → ${esc(l.borrower)}${l.division ? ' (' + esc(l.division) + ')' : ''}<br><span style="color:#94a3b8">${esc(invDateText(l.dateOut))}${l.due ? ' · jatuh tempo ' + esc(invDateText(l.due)) : ''}${l.dateIn ? ' · kembali ' + esc(invDateText(l.dateIn)) : ''}${l.note ? ' · ' + esc(l.note) : ''}</span></span>${back ? `<span style="display:flex;gap:6px;align-items:center;flex-shrink:0">${invOverdue(l) ? '<span class="inv2-chip inv2-bad">Terlambat</span>' : ''}<button type="button" onclick="invLoanReturn(${l.id})" class="inv2-chip inv2-ok">Kembalikan</button></span>` : ''}</div>`;
+            body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div style="grid-column:1/-1">${INV_LBL('Barang yang dipinjam')}<select id="inv-loan-item" ${INV_FIELD}><option value="">— pilih barang —</option>${opts}</select></div>
+                <div>${INV_LBL('Peminjam')}<input type="text" id="inv-loan-borrower" ${INV_FIELD}></div>
+                <div>${INV_LBL('Divisi')}<input type="text" id="inv-loan-div" list="inv-division-list" ${INV_FIELD}></div>
+                <div>${INV_LBL('Tanggal Pinjam')}<input type="date" id="inv-loan-out" value="${todayStr()}" ${INV_FIELD}></div>
+                <div>${INV_LBL('Jatuh Tempo (opsional)')}<input type="date" id="inv-loan-due" ${INV_FIELD}></div>
+                <div style="grid-column:1/-1">${INV_LBL('Catatan')}<input type="text" id="inv-loan-note" placeholder="Contoh: untuk syuting di showroom" ${INV_FIELD}></div></div>
+                <div><button type="button" onclick="handleInvLoanSave()" ${INV_BTN}>Catat Peminjaman</button></div>
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Sedang dipinjam (${act.length})</p>${act.map(l => row(l, true)).join('') || '<p style="font-size:11px;color:#94a3b8">Tidak ada barang yang sedang dipinjam.</p>'}</div>
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat terakhir</p>${hist.map(l => row(l, false)).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat.</p>'}</div>`;
+        }
+        function handleInvLoanSave() {
+            if (!requireAdminAction()) return;
+            const it = (state.inventory || []).find(i => String(i.id) === invV('inv-loan-item')), borrower = invV('inv-loan-borrower');
+            if (!it) { showToast('Pilih barang yang dipinjam.'); return; }
+            if (!borrower) { showToast('Isi nama peminjam.'); return; }
+            state.invLoans.push({ id: uid(), itemId: it.id, itemName: it.name, borrower, division: invV('inv-loan-div'), dateOut: invV('inv-loan-out') || todayStr(), due: invV('inv-loan-due'), dateIn: '', note: invV('inv-loan-note') });
+            refreshAllViews(true); renderInvLoan(); showToast('Peminjaman dicatat.');
+        }
+        function invLoanReturn(id) {
+            if (!requireAdminAction()) return;
+            const l = (state.invLoans || []).find(x => x.id === id); if (!l) return;
+            l.dateIn = todayStr(); refreshAllViews(true); renderInvLoan(); showToast('Barang ditandai sudah kembali.');
+        }
+
+        // ---- Serah terima aset ----
+        let _invHoId = null;
+        function openInvHandover(id) {
+            if (!requireAdminAction()) return;
+            _invHoId = id; invEnsureModal('modal-inv-handover', 'Serah Terima Aset', false); invFillSelects();
+            renderInvHandover(); openModal('modal-inv-handover');
+        }
+        function renderInvHandover() {
+            const it = (state.inventory || []).find(x => String(x.id) === String(_invHoId)); if (!it) return;
+            const hist = [...(it.handovers || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            document.getElementById('modal-inv-handover-body').innerHTML = `<p style="font-size:12px"><b>${esc(it.name)}</b> <span style="color:#64748b">• ${esc(it.category || '')} • pemegang saat ini: <b>${esc(it.user || '-')}</b>${it.division ? ' (' + esc(it.division) + ')' : ''}${it.userSince ? ', sejak ' + esc(invDateText(it.userSince)) : ''}</span></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>${INV_LBL('Pemegang baru')}<input type="text" id="inv-ho-user" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Divisi baru')}<input type="text" id="inv-ho-div" list="inv-division-list" value="${esc(it.division || '')}" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Tanggal serah terima')}<input type="date" id="inv-ho-date" value="${todayStr()}" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Catatan')}<input type="text" id="inv-ho-note" placeholder="Contoh: mutasi ke bagian lain" ${INV_FIELD}></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="invHoSave(false)" ${INV_BTN2}>Simpan</button><button type="button" onclick="invHoSave(true)" ${INV_BTN}>Simpan &amp; Cetak Berita Acara</button></div>
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat pemegang (${hist.length})</p>${hist.map(h => `<div class="inv2-row inv2-sub" style="align-items:center"><span><b>${esc(h.fromUser || '-')}</b> → <b>${esc(h.toUser)}</b><br><span style="color:#94a3b8">${esc(invDateText(h.date))}${h.note ? ' · ' + esc(h.note) : ''}</span></span><button type="button" onclick="invPrintHandover(${h.id})" class="inv2-chip inv2-mute">Cetak BA</button></div>`).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat serah terima.</p>'}</div>`;
+        }
+        function invHoSave(print) {
+            if (!requireAdminAction()) return;
+            const it = (state.inventory || []).find(x => String(x.id) === String(_invHoId)); if (!it) return;
+            const toUser = invV('inv-ho-user'); if (!toUser) { showToast('Isi nama pemegang baru.'); return; }
+            const date = invV('inv-ho-date') || todayStr(), toDiv = invV('inv-ho-div');
+            const rec = { id: uid(), date, fromUser: it.user || '', toUser, fromDiv: it.division || '', toDiv: toDiv || it.division || '', note: invV('inv-ho-note') };
+            it.handovers = [...(it.handovers || []), rec]; it.user = toUser; if (toDiv) it.division = toDiv; it.userSince = date;
+            if (print) invHandoverPdf(it, rec);
+            refreshAllViews(true); renderInvHandover(); showToast('Serah terima dicatat.');
+        }
+        function invPrintHandover(hid) {
+            const it = (state.inventory || []).find(x => String(x.id) === String(_invHoId)); if (!it) return;
+            const r = (it.handovers || []).find(h => h.id === hid); if (r) invHandoverPdf(it, r);
+        }
+        function invHandoverPdf(it, r) {
+            const J = window.jspdf && window.jspdf.jsPDF; if (!J) { showToast('Library PDF belum termuat, coba lagi sebentar.'); return; }
+            const d = new J({ unit: 'mm', format: 'a4' }), W = 210; let y = 22;
+            d.setFont('helvetica', 'bold'); d.setFontSize(13); d.text('BERITA ACARA SERAH TERIMA ASET', W / 2, y, { align: 'center' }); y += 6;
+            d.setFont('helvetica', 'normal'); d.setFontSize(10); d.text('Honda Bintang - ' + invBranchLabel(it.branch), W / 2, y, { align: 'center' }); y += 12;
+            d.text('Pada tanggal ' + invDateText(r.date) + ', telah dilakukan serah terima aset berikut:', 20, y); y += 9;
+            [['Nama Barang', it.name], ['Kategori', it.category], ['Spesifikasi / Model', [it.model, invSpecs(it)].filter(Boolean).join(' - ')], ['Serial Number', it.serial], ['IP Address', it.ip], ['Kondisi saat serah terima', it.condition || 'Baik']]
+                .forEach(([k, v]) => { d.text(k, 24, y); d.text(': ' + (v || '-'), 72, y, { maxWidth: 120 }); y += 6.5; });
+            y += 4; d.text('Diserahkan oleh : ' + (r.fromUser || '-') + (r.fromDiv ? ' (' + r.fromDiv + ')' : ''), 24, y); y += 6.5;
+            d.text('Diterima oleh   : ' + r.toUser + (r.toDiv ? ' (' + r.toDiv + ')' : ''), 24, y); y += 6.5;
+            if (r.note) { d.text('Catatan : ' + r.note, 24, y, { maxWidth: 160 }); y += 8; }
+            y += 8; d.text('Yang menyerahkan,', 45, y, { align: 'center' }); d.text('Yang menerima,', 165, y, { align: 'center' }); y += 28;
+            d.text('( ' + (r.fromUser || '..................') + ' )', 45, y, { align: 'center' }); d.text('( ' + r.toUser + ' )', 165, y, { align: 'center' }); y += 14;
+            d.text('Mengetahui,', W / 2, y, { align: 'center' }); y += 28; d.text('( .............................. )', W / 2, y, { align: 'center' });
+            d.save(`BA_Serah_Terima_${String(it.name || 'aset').replace(/[^A-Za-z0-9]+/g, '_')}_${r.date}.pdf`);
+        }
+
+        // ---- Stock opname ----
+        let _invAuditId = null, _invAuditFilter = 'all';
+        const INV_AUD_ST = { ok: ['Ada', 'inv2-ok'], missing: ['Tidak ketemu', 'inv2-bad'], moved: ['Pindah', 'inv2-warn'] };
+        function openInvAudit() {
+            if (!requireAdminAction()) return;
+            invEnsureModal('modal-inv-audit', 'Stock Opname', true); _invAuditId = null; _invAuditFilter = 'all';
+            renderInvAudit(); openModal('modal-inv-audit');
+        }
+        function invAuditStats(a) {
+            const c = a.checks || {}, n = a.items.length; let ok = 0, missing = 0, moved = 0;
+            a.items.forEach(i => { const s = (c[i.id] || {}).s; if (s === 'ok') ok++; else if (s === 'missing') missing++; else if (s === 'moved') moved++; });
+            return { n, ok, missing, moved, done: ok + missing + moved, left: n - ok - missing - moved };
+        }
+        function renderInvAudit() {
+            const body = document.getElementById('modal-inv-audit-body'); if (!body) return;
+            const a = (state.invAudits || []).find(x => x.id === _invAuditId);
+            if (!a) {
+                const bo = '<option value="All">Semua Cabang</option>' + (state.branches || []).map(b => `<option value="${esc(b.code)}">${esc(b.label || b.code)}</option>`).join('');
+                const list = [...(state.invAudits || [])].sort((x, y) => String(y.date).localeCompare(String(x.date)));
+                body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>${INV_LBL('Judul')}<input type="text" id="inv-aud-title" value="Stock Opname ${new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Cabang')}<select id="inv-aud-branch" ${INV_FIELD}>${bo}</select></div>
+                    <div>${INV_LBL('Petugas')}<input type="text" id="inv-aud-officer" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Tanggal')}<input type="date" id="inv-aud-date" value="${todayStr()}" ${INV_FIELD}></div></div>
+                    <div><button type="button" onclick="startInvAudit()" ${INV_BTN}>Mulai Opname</button> <span style="font-size:11px;color:#94a3b8">Daftar barang diambil dari data inventaris saat ini.</span></div>
+                    <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat opname (${list.length})</p>${list.map(x => { const st = invAuditStats(x); return `<div class="inv2-row inv2-sub" style="align-items:center"><span><b>${esc(x.title)}</b> <span class="inv2-chip ${x.status === 'closed' ? 'inv2-ok' : 'inv2-warn'}">${x.status === 'closed' ? 'Selesai' : 'Berjalan'}</span><br><span style="color:#94a3b8">${esc(invDateText(x.date))} · ${esc(x.branch === 'All' ? 'Semua cabang' : invBranchLabel(x.branch))}${x.officer ? ' · ' + esc(x.officer) : ''} · ${st.done}/${st.n} dicek${st.missing ? ' · <b style="color:#b91c1c">' + st.missing + ' tidak ketemu</b>' : ''}</span></span><span style="display:flex;gap:6px"><button type="button" onclick="_invAuditId=${x.id};renderInvAudit()" class="inv2-chip inv2-mute">Buka</button><button type="button" onclick="deleteInvAudit(${x.id})" class="inv2-chip inv2-bad">Hapus</button></span></div>`; }).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada stock opname.</p>'}</div>`;
+                return;
+            }
+            const st = invAuditStats(a), open = a.status !== 'closed', c = a.checks || {};
+            const rows = a.items.filter(i => { const s = (c[i.id] || {}).s || ''; return _invAuditFilter === 'all' || (_invAuditFilter === 'left' ? !s : s === _invAuditFilter); }).map((i, ix) => {
+                const ck = c[i.id] || {};
+                const btns = Object.keys(INV_AUD_ST).map(k => open ? `<button type="button" onclick="setInvAudit(${a.id},${i.id},'${k}')" class="inv2-chip ${ck.s === k ? INV_AUD_ST[k][1] : 'inv2-mute'}">${INV_AUD_ST[k][0]}</button>` : (ck.s === k ? `<span class="inv2-chip ${INV_AUD_ST[k][1]}">${INV_AUD_ST[k][0]}</span>` : '')).join(' ');
+                return `<tr><td class="py-1.5 px-2 text-slate-500">${ix + 1}</td><td class="py-1.5 px-2 font-semibold text-slate-900">${esc(i.name)}</td><td class="py-1.5 px-2 text-slate-600">${esc(i.category || '')}</td><td class="py-1.5 px-2 text-slate-600">${esc(i.user || '')}</td><td class="py-1.5 px-2" style="white-space:nowrap">${btns || '<span style="color:#94a3b8">Belum dicek</span>'}</td><td class="py-1.5 px-2"><input type="text" ${open ? '' : 'disabled'} value="${esc(ck.note || '')}" placeholder="Catatan" onchange="setInvAuditNote(${a.id},${i.id},this.value)" style="width:150px;font-size:11px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:8px"></td></tr>`;
+            }).join('');
+            const fb = [['all', 'Semua'], ['left', 'Belum dicek'], ['ok', 'Ada'], ['missing', 'Tidak ketemu'], ['moved', 'Pindah']].map(([k, t]) => `<button type="button" onclick="_invAuditFilter='${k}';renderInvAudit()" class="inv2-chip ${_invAuditFilter === k ? 'inv2-warn' : 'inv2-mute'}">${t}</button>`).join(' ');
+            body.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><p style="font-size:13px;font-weight:700">${esc(a.title)} <span class="inv2-chip ${open ? 'inv2-warn' : 'inv2-ok'}">${open ? 'Berjalan' : 'Selesai'}</span></p><p style="font-size:11px;color:#64748b">${esc(invDateText(a.date))} · ${esc(a.branch === 'All' ? 'Semua cabang' : invBranchLabel(a.branch))}${a.officer ? ' · Petugas: ' + esc(a.officer) : ''}</p></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" onclick="_invAuditId=null;renderInvAudit()" ${INV_BTN2}>← Daftar</button><button type="button" onclick="exportInvAuditExcel(${a.id})" ${INV_BTN2}>Export Excel</button>${open ? `<button type="button" onclick="closeInvAudit(${a.id})" ${INV_BTN}>Selesaikan Opname</button>` : ''}</div></div>
+                <div><div class="inv2-bar" style="height:6px"><i style="width:${st.n ? Math.round(st.done / st.n * 100) : 0}%"></i></div><p style="font-size:11px;color:#475569;margin-top:4px">${st.done}/${st.n} dicek · <b style="color:#065f46">${st.ok} ada</b> · <b style="color:#b91c1c">${st.missing} tidak ketemu</b> · <b style="color:#92400e">${st.moved} pindah</b> · ${st.left} belum dicek</p></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">${fb}</div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead><tr class="bg-slate-100 font-bold"><th class="py-2 px-2">No</th><th class="py-2 px-2">Barang</th><th class="py-2 px-2">Kategori</th><th class="py-2 px-2">Pengguna</th><th class="py-2 px-2">Status</th><th class="py-2 px-2">Catatan</th></tr></thead><tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada barang pada filter ini.</td></tr>'}</tbody></table></div>`;
+        }
+        function startInvAudit() {
+            if (!requireAdminAction()) return;
+            const branch = invV('inv-aud-branch') || 'All';
+            const items = (state.inventory || []).filter(i => branch === 'All' || i.branch === branch).map(i => ({ id: i.id, name: i.name, category: i.category || '', user: i.user || '', branch: i.branch || '' }));
+            if (!items.length) { showToast('Tidak ada aset pada cabang ini.'); return; }
+            const a = { id: uid(), title: invV('inv-aud-title') || 'Stock Opname', date: invV('inv-aud-date') || todayStr(), branch, officer: invV('inv-aud-officer'), status: 'open', closedAt: '', items, checks: {} };
+            state.invAudits.push(a); _invAuditId = a.id; _invAuditFilter = 'all';
+            refreshAllViews(true); renderInvAudit(); showToast(`Opname dimulai: ${items.length} barang.`);
+        }
+        function setInvAudit(aid, itemId, s) {
+            if (!requireAdminAction()) return;
+            const a = (state.invAudits || []).find(x => x.id === aid); if (!a || a.status === 'closed') return;
+            a.checks = a.checks || {}; const cur = a.checks[itemId] || {};
+            if (cur.s === s) delete a.checks[itemId]; else a.checks[itemId] = { s, note: cur.note || '', at: new Date().toISOString() };
+            refreshAllViews(true); renderInvAudit();
+        }
+        function setInvAuditNote(aid, itemId, v) {
+            if (!requireAdminAction()) return;
+            const a = (state.invAudits || []).find(x => x.id === aid); if (!a || a.status === 'closed') return;
+            a.checks = a.checks || {}; a.checks[itemId] = { ...(a.checks[itemId] || {}), note: v.trim() };
+            refreshAllViews(true);
+        }
+        function closeInvAudit(aid) {
+            if (!requireAdminAction()) return;
+            const a = (state.invAudits || []).find(x => x.id === aid); if (!a) return;
+            a.status = 'closed'; a.closedAt = todayStr(); refreshAllViews(true); renderInvAudit();
+            const st = invAuditStats(a); showToast(`Opname selesai. ${st.missing} tidak ketemu, ${st.left} belum dicek.`);
+        }
+        function deleteInvAudit(aid) {
+            if (!requireAdminAction()) return;
+            const a = (state.invAudits || []).find(x => x.id === aid);
+            requestDeleteConfirmation(a ? `Stock opname "${a.title}" akan dihapus.` : 'Stock opname ini akan dihapus.', () => { state.invAudits = state.invAudits.filter(x => x.id !== aid); if (_invAuditId === aid) _invAuditId = null; refreshAllViews(true); renderInvAudit(); showToast('Stock opname dihapus.'); });
+        }
+        async function exportInvAuditExcel(aid) {
+            if (!window.ExcelJS) { showToast('Library Excel sedang dimuat, coba lagi sebentar.'); return; }
+            const a = (state.invAudits || []).find(x => x.id === aid); if (!a) return;
+            const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Stock Opname', { views: [{ state: 'frozen', ySplit: 1 }] });
+            ws.columns = [6, 32, 18, 26, 14, 16, 30, 20].map(w => ({ width: w }));
+            xlHeadRow(ws, 1, ['No', 'Nama Barang', 'Kategori', 'Pengguna', 'Cabang', 'Status', 'Catatan', 'Waktu Cek'], 'FF1E3A5F');
+            const fill = { ok: ['FFD1FAE5', 'FF065F46'], missing: ['FFFEE2E2', 'FFB91C1C'], moved: ['FFFEF3C7', 'FF92400E'] };
+            const order = { missing: 0, moved: 1, '': 2, ok: 3 };
+            [...a.items].sort((x, y) => order[((a.checks || {})[x.id] || {}).s || ''] - order[((a.checks || {})[y.id] || {}).s || '']).forEach((i, ix) => {
+                const ck = (a.checks || {})[i.id] || {};
+                xlBodyRow(ws, 2 + ix, [ix + 1, i.name, i.category, i.user, invBranchLabel(i.branch), ck.s ? INV_AUD_ST[ck.s][0] : 'Belum dicek', ck.note || '', ck.at ? new Date(ck.at).toLocaleString('id-ID') : ''], ['0', '@', '@', '@', '@', '@', '@', '@'], ['center', 'left', 'left', 'left', 'left', 'center', 'left', 'left']);
+                if (ck.s) { const c = ws.getRow(2 + ix).getCell(6); c.fill = xlFill(fill[ck.s][0]); c.font = { bold: true, color: { argb: fill[ck.s][1] } }; }
+            });
+            ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 8 } };
+            await xlDownload(wb, `StockOpname_${String(a.title).replace(/[^A-Za-z0-9]+/g, '_')}_${a.date}.xlsx`);
+            showToast('Excel stock opname berhasil diunduh.');
+        }
+
+        function openInventoryImport() {
+            if (!requireAdminAction()) return;
+            invFillSelects();
+            const b = document.getElementById('inv-import-branch'); if (state.branch !== 'All') b.value = state.branch;
+            document.getElementById('inv-import-text').value = '';
+            openModal('modal-inventory-import');
+        }
+        function invLoadImportFile(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { document.getElementById('inv-import-text').value = String(r.result || ''); }; r.readAsText(f);
+        }
+        function handleInventoryImport() {
+            if (!requireAdminAction()) return;
+            const table = invParseTable(document.getElementById('inv-import-text').value);
+            if (table.length < 2) { showToast('Data kosong. Tempel data dari Google Sheet termasuk baris judul.'); return; }
+            const alias = { 'nama barang': 'name', 'barang': 'name', 'kategori barang': 'category', 'kategori': 'category', 'nama pengguna': 'user', 'pengguna': 'user', 'divisi pengguna': 'division', 'divisi': 'division', 'cpu': 'cpu', 'ram': 'ram', 'ssd': 'ssd', 'hdd': 'hdd', 'motherboard': 'motherboard', 'ip address': 'ip', 'ip': 'ip', 'serial number': 'serial', 'serial': 'serial', 'tanggal pembelian': 'buyDate', 'tgl beli': 'buyDate', 'kondisi': 'condition', 'catatan': 'notes', 'cabang': 'branch', 'spesifikasi': 'model', 'spesifikasi / model': 'model', 'model': 'model',
+                'tipe': 'model', 'harga beli': 'price', 'harga': 'price', 'harga perolehan': 'price', 'tanggal garansi': 'warrantyEnd', 'garansi sampai': 'warrantyEnd', 'garansi berakhir': 'warrantyEnd', 'akhir garansi': 'warrantyEnd', 'masa garansi berakhir': 'warrantyEnd' };
+            const cols = table[0].map(h => alias[String(h).trim().toLowerCase()] || null);
+            if (!cols.includes('name')) { showToast('Kolom "Nama Barang" tidak ditemukan di baris judul.'); return; }
+            const defBranch = document.getElementById('inv-import-branch').value;
+            const low = (x) => String(x || '').trim().toLowerCase();
+            const idxSerial = new Map(), idxNU = new Map();
+            const register = (x) => { if (low(x.serial)) idxSerial.set(low(x.serial), x); const k = low(x.name) + '|' + low(x.user); if (!idxNU.has(k)) idxNU.set(k, x); };
+            state.inventory.forEach(register);
+            let added = 0, updated = 0, same = 0;
+            table.slice(1).forEach(r => {
+                const o = {}; cols.forEach((k, ix) => { if (k) o[k] = invClean(r[ix]); });
+                if (!o.name) return;
+                const catIn = INV_CATS.find(c => c.toLowerCase() === String(o.category || '').toLowerCase()) || (o.category ? (/laptop|^pc/i.test(o.category) ? 'PC/Laptop' : 'Lainnya') : '');
+                const condIn = INV_COND.find(c => c.toLowerCase() === String(o.condition || '').toLowerCase()) || '';
+                const br = (state.branches || []).find(b => b.code.toLowerCase() === String(o.branch || '').toLowerCase());
+                const inc = { name: o.name, category: catIn, user: o.user || '', division: o.division || '', branch: br ? br.code : '', condition: condIn,
+                    cpu: o.cpu || '', ram: o.ram || '', ssd: o.ssd || '', hdd: o.hdd || '', motherboard: o.motherboard || '', ip: o.ip || '', serial: o.serial || '', model: o.model || '', buyDate: invParseDate(o.buyDate), notes: o.notes || '',
+                    price: invParseMoney(o.price), warrantyEnd: invParseDate(o.warrantyEnd) };
+                const targetBranch = inc.branch || defBranch;
+                let ex = (low(inc.serial) && idxSerial.get(low(inc.serial))) || null;
+                if (!ex) {
+                    const c = idxNU.get(low(inc.name) + '|' + low(inc.user));
+                    if (c && !(low(inc.serial) && low(c.serial) && low(inc.serial) !== low(c.serial)) && (!c.branch || c.branch === targetBranch)) ex = c;
+                }
+                if (ex) {
+                    let changed = false;
+                    Object.keys(inc).forEach(k => {
+                        const v = inc[k]; if (v === '' || v === 0 || v == null) return; // sel kosong tidak menimpa data lama
+                        if (String(ex[k] == null ? '' : ex[k]) !== String(v)) { ex[k] = v; changed = true; }
+                    });
+                    register(ex); if (changed) updated++; else same++;
+                } else {
+                    const item = { id: uid(), ...inc, category: inc.category || 'Lainnya', condition: inc.condition || 'Baik', branch: inc.branch || defBranch, services: [] };
+                    state.inventory.push(item); register(item); added++;
+                }
+            });
+            closeModal('modal-inventory-import'); refreshAllViews(true);
+            showToast(`${added} aset ditambah, ${updated} diperbarui, ${same} tidak berubah.`);
+        }
+        async function downloadInventoryExcel() {
+            if (!window.ExcelJS) { showToast('Library Excel sedang dimuat, coba lagi sebentar.'); return; }
+            const list = invScoped();
+            if (!list.length) { showToast('Belum ada data inventaris.'); return; }
+            const wb = new ExcelJS.Workbook(); wb.creator = 'Honda Bintang Social Hub'; wb.created = new Date();
+            const PCHP = ['PC/Laptop', 'HP/Tablet'];
+            const COLS = [
+                { h: 'No', w: 6, a: 'center' },
+                { h: 'Nama Barang', w: 30, v: i => i.name },
+                { h: 'Kategori Barang', w: 16, v: i => i.category },
+                { h: 'Nama Pengguna', w: 26, v: i => i.user || '' },
+                { h: 'Divisi Pengguna', w: 16, v: i => i.division || '' },
+                { h: 'Cabang', w: 12, v: i => i.branch || '' },
+                { h: 'Spesifikasi / Model', w: 28, v: i => i.model || '' },
+                { h: 'CPU', w: 18, v: i => i.cpu || '', cats: PCHP },
+                { h: 'RAM', w: 9, v: i => i.ram || '', cats: PCHP },
+                { h: 'SSD', w: 10, v: i => i.ssd || '', cats: PCHP },
+                { h: 'HDD', w: 10, v: i => i.hdd || '', cats: PCHP },
+                { h: 'Motherboard', w: 16, v: i => i.motherboard || '', cats: ['PC/Laptop'] },
+                { h: 'IP Address', w: 16, v: i => i.ip || '', not: ['Mouse', 'Keyboard', 'Monitor'] },
+                { h: 'Serial Number', w: 22, v: i => i.serial || '' },
+                { h: 'Tanggal Pembelian', w: 18, v: i => invDateText(i.buyDate) },
+                { h: 'Harga Beli (Rp)', w: 16, a: 'right', f: '#,##0', v: i => Number(i.price) || '' },
+                { h: 'Garansi Sampai', w: 18, v: i => invDateText(i.warrantyEnd) },
+                { h: 'Status Garansi', w: 22, v: i => { const w = invWarranty(i); return w ? w.label : ''; } },
+                { h: 'Usia Aset', w: 14, v: i => { const a = invAge(i); return a ? a.label + (a.level === 'bad' ? ' (Tua)' : '') : ''; } },
+                { h: 'Jml Servis', w: 11, a: 'center', f: '0', v: i => (i.services || []).length || '' },
+                { h: 'Total Biaya Servis (Rp)', w: 20, a: 'right', f: '#,##0', v: i => invSvcTotal(i) || '' },
+                { h: 'Kondisi', w: 14, a: 'center', v: i => i.condition || 'Baik' },
+                { h: 'Catatan', w: 28, v: i => i.notes || '' }
+            ];
+            const cf = { 'Baik': ['FFD1FAE5', 'FF065F46'], 'Perlu Servis': ['FFFEF3C7', 'FF92400E'], 'Rusak': ['FFFEE2E2', 'FFB91C1C'], 'Tidak Dipakai': ['FFE2E8F0', 'FF475569'] };
+            const addSheet = (name, rows, cat) => {
+                const cols = COLS.filter(c => !cat || ((!c.cats || c.cats.includes(cat)) && !(c.not && c.not.includes(cat))));
+                const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+                ws.columns = cols.map(c => ({ width: c.w }));
+                xlHeadRow(ws, 1, cols.map(c => c.h), 'FF1E3A5F');
+                const ki = cols.findIndex(c => c.h === 'Kondisi') + 1;
+                rows.forEach((it, i) => {
+                    xlBodyRow(ws, 2 + i, cols.map(c => c.v ? c.v(it) : i + 1), cols.map(c => c.f || (c.v ? '@' : '0')), cols.map(c => c.a || 'left'));
+                    const cell = ws.getRow(2 + i).getCell(ki), f = cf[it.condition] || cf['Baik'];
+                    cell.fill = xlFill(f[0]); cell.font = { bold: true, color: { argb: f[1] } };
+                });
+                ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+            };
+            addSheet('Semua Aset', list, null);
+            // Sheet ringkasan nilai aset & biaya servis
+            {
+                const ws = wb.addWorksheet('Ringkasan Nilai');
+                ws.columns = [30, 14, 22, 22].map(w => ({ width: w }));
+                let r = 1;
+                const grp = (keyFn, labelFn) => { const m = new Map(); list.forEach(i => { const k = keyFn(i); if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return [...m.entries()].map(([k, a]) => [labelFn(k), a.length, a.reduce((s, i) => s + (Number(i.price) || 0), 0), a.reduce((s, i) => s + invSvcTotal(i), 0)]).sort((x, y) => y[2] - x[2]); };
+                const section = (title, rows) => {
+                    const t = ws.getRow(r).getCell(1); t.value = title; t.font = { bold: true, size: 12 }; r++;
+                    xlHeadRow(ws, r, ['Kelompok', 'Jumlah Aset', 'Total Harga Beli (Rp)', 'Total Biaya Servis (Rp)'], 'FF1E3A5F'); r++;
+                    rows.forEach(x => { xlBodyRow(ws, r, x, ['@', '0', '#,##0', '#,##0'], ['left', 'center', 'right', 'right']); r++; });
+                    xlBodyRow(ws, r, ['TOTAL', rows.reduce((s, x) => s + x[1], 0), rows.reduce((s, x) => s + x[2], 0), rows.reduce((s, x) => s + x[3], 0)], ['@', '0', '#,##0', '#,##0'], ['left', 'center', 'right', 'right'], { bold: true, fill: 'FFE2E8F0' }); r += 2;
+                };
+                section('Nilai Aset per Kategori', grp(i => i.category || 'Lainnya', k => k));
+                section('Nilai Aset per Cabang', grp(i => i.branch || '', k => invBranchLabel(k)));
+            }
+            // Sheet riwayat servis
+            const svcRows = []; list.forEach(it => (it.services || []).forEach(s => svcRows.push({ it, s })));
+            svcRows.sort((a, b) => String(b.s.date || '').localeCompare(String(a.s.date || '')));
+            if (svcRows.length) {
+                const ws = wb.addWorksheet('Riwayat Servis', { views: [{ state: 'frozen', ySplit: 1 }] });
+                ws.columns = [6, 18, 30, 16, 24, 14, 34, 34, 16].map(w => ({ width: w }));
+                xlHeadRow(ws, 1, ['No', 'Tanggal', 'Nama Barang', 'Kategori', 'Pengguna', 'Cabang', 'Kerusakan', 'Tindakan / Keterangan', 'Biaya (Rp)'], 'FF1E3A5F');
+                svcRows.forEach(({ it, s }, i) => xlBodyRow(ws, 2 + i, [i + 1, invDateText(s.date), it.name, it.category || '', it.user || '', it.branch || '', s.issue || '', s.action || '', Number(s.cost) || 0], ['0', '@', '@', '@', '@', '@', '@', '@', '#,##0'], ['center', 'left', 'left', 'left', 'left', 'left', 'left', 'left', 'right']));
+                xlBodyRow(ws, 2 + svcRows.length, ['', '', '', '', '', '', '', 'TOTAL', svcRows.reduce((s, x) => s + (Number(x.s.cost) || 0), 0)], ['@', '@', '@', '@', '@', '@', '@', '@', '#,##0'], ['left', 'left', 'left', 'left', 'left', 'left', 'left', 'right', 'right'], { bold: true, fill: 'FFE2E8F0' });
+                ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 9 } };
+            }
+            INV_CATS.forEach(cat => { const r = list.filter(i => i.category === cat); if (r.length) addSheet(cat.replace(/[\\/*?:\[\]]/g, '-'), r, cat); });
+            await xlDownload(wb, `Inventaris_Honda_Bintang_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Excel inventaris berhasil diunduh.');
+        }
+
+                function openDownloadLeadsModal() {
             const dSel = document.getElementById('dl-leads-dealer');
             if (dSel) {
                 if (state.branch === 'Tabanan') dSel.value = 'Honda Bintang Tabanan';
@@ -7684,6 +8672,9 @@
     function normalizeData() {
         if (!Array.isArray(state.activityLog)) state.activityLog = [];
         if (!Array.isArray(state.otherJobs)) state.otherJobs = [];
+        if (!Array.isArray(state.inventory)) state.inventory = [];
+        if (!Array.isArray(state.invLoans)) state.invLoans = [];
+        if (!Array.isArray(state.invAudits)) state.invAudits = [];
         state.weeklySopTasks.forEach(t => ensureSopProgress(t));
         state.whatsappLeads.forEach(fixDivisi);
         state.reports.forEach(fixDivisi);
@@ -7721,7 +8712,10 @@
         liveSessions: ['Live', 'topic'],
         bankItems: ['Bank Data', 'title'],
         whatsappLeads: ['Leads', 'name'],
-        otherJobs: ['Pekerjaan Lain', 'job']
+        otherJobs: ['Pekerjaan Lain', 'job'],
+        inventory: ['Inventaris', 'name'],
+        invLoans: ['Peminjaman Aset', 'itemName'],
+        invAudits: ['Stock Opname', 'title']
     };
     const STATUS_ID = { pending: 'Antrean', progress: 'Dikerjakan', done: 'Selesai' };
     let prev = null;
@@ -7742,7 +8736,7 @@
     }
     function addLog(type, text) {
         if (!Array.isArray(state.activityLog)) state.activityLog = [];
-        state.activityLog.unshift({ t: new Date().toISOString(), type, text });
+        state.activityLog.unshift({ t: new Date().toISOString(), type, text: state.adminUser ? text + ' — oleh ' + state.adminUser : text });
         if (state.activityLog.length > 500) state.activityLog.length = 500;
     }
     function periodLabelFromKey(key) {
@@ -8417,7 +9411,7 @@
         const m = $(id);
         if (m) {
             localizeDOM(m); labelControls(m);
-            if (id === 'modal-cloud-settings') { renderBackupList(); renderBackupSchedule(); }
+            if (id === 'modal-cloud-settings') { renderBackupList(); renderBackupSchedule(); renderSecurityPanel(); }
             setTimeout(() => { const f = m.querySelector('input:not([type=hidden]):not([disabled]),select,textarea,button'); if (f) f.focus(); }, 30);
         }
     };
@@ -8462,9 +9456,11 @@
         bank: ['renderBankCards'],
         leads: ['renderLeadsTable'],
         other: ['renderOtherJobs'],
+        inventory: ['renderInventory'],
         activity: ['renderActivity']
     };
     function updateBadges() {
+        const iv = $('sidebar-inventory-badge'); if (iv) iv.textContent = (state.inventory || []).length;
         const t = $('sidebar-todo-badge'); if (t) t.textContent = state.todos.filter(x => x.status !== 'done').length;
         const l = $('sidebar-leads-badge'); if (l) l.textContent = state.whatsappLeads.length;
         const o = $('sidebar-other-badge'); if (o) o.textContent = (state.otherJobs || []).filter(x => (x.status || 'Progress') !== 'Selesai').length;
