@@ -220,7 +220,7 @@
                         <span id="sidebar-cloud-label" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
                     </div>
                     <p class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi otomatis antar perangkat.</p>
-                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v11.1</p>
+                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v11.2</p>
                 </div>
             </div>
         </aside>
@@ -2587,6 +2587,10 @@
         let leadsUnsub = null, leadsReady = false, leadsLastSync = 0, leadsCacheTimer = null, pushingLeads = false, pushLeadsAgain = false;
         const leadBase = new Map();
         const LEADS_CACHE_MAX_AGE = 60 * 86400000;
+        // ---- Konten v11.2: laporan, Live, kalender = satu dokumen per data (data umum, dibaca juga oleh Mode Lihat) ----
+        const CONTENT_COLS = [{ key: 'reports', col: 'reports' }, { key: 'liveSessions', col: 'liveSessions' }, { key: 'calendarItems', col: 'calendarItems' }];
+        let contentDocs = false; try { contentDocs = localStorage.getItem('hb_content_docs') === '1'; } catch (_) {}
+        const cs = {}; CONTENT_COLS.forEach(c => { cs[c.key] = { base: new Map(), lastSync: 0, ready: false, loaded: false, unsub: null, pushing: false, again: false, timer: null }; });
 
         const appId = (typeof __app_id !== 'undefined' && __app_id)
             ? String(__app_id).replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -2596,6 +2600,7 @@
             try {
                 const payload = window.getSerializableWorkspaceState();
                 if (leadsDocs) delete payload.whatsappLeads; // leads disimpan di IndexedDB, bukan localStorage
+                if (contentDocs) CONTENT_COLS.forEach(c => delete payload[c.key]);
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
             } catch (_) {}
         }
@@ -2691,6 +2696,7 @@
                 const meta = { updatedAt: new Date().toISOString(), updatedBy: fbAdmin ? userLabel(currentUser) : currentUser.uid };
                 if (splitMode) {
                     const pub = { ...payload }; privKeys().forEach(k => delete pub[k]); delete pub.adminPinHash;
+                    if (contentDocs) CONTENT_COLS.forEach(c => delete pub[c.key]);
                     await setDoc(cloudDocRef, { ...pub, privateSplit: true, adminPin: deleteField(), adminPinHash: deleteField(), ...meta }, { merge: true });
                     for (const [name, keys] of Object.entries(privGroups())) {
                         if (leadsDocs && name === 'leads') continue; // leads sudah memakai dokumen per data
@@ -2702,6 +2708,7 @@
                         lastSent[name] = body;
                     }
                     await pushLeadsDocs();
+                    await pushContentDocs();
                 } else {
                     await setDoc(cloudDocRef, { ...payload, adminPin: deleteField(), ...meta }, { merge: true });
                 }
@@ -2765,6 +2772,8 @@
                 if (!data) return;
                 isApplyingRemote = true;
                 try {
+                    if (data.contentV11 && !contentDocs) { setContentMode(true); startContentDocs(); }
+                    if (contentDocs) CONTENT_COLS.forEach(c => { delete data[c.key]; }); // data lama di dokumen utama diabaikan (hanya cadangan)
                     window.applyRemoteWorkspaceState(data);
                     if (data.privateSplit && !splitMode) {
                         splitMode = true; try { localStorage.setItem('hb_split', '1'); } catch (_) {}
@@ -2828,7 +2837,7 @@
                     scheduleLeadsCache();
                 }
                 if (!leadsReady) { leadsReady = true; pushLeadsDocs(); }
-            }, (err) => reportSyncError(err));
+            }, (err) => { if (!(auth && auth.currentUser)) return; reportSyncError(err); });
         }
         async function pushLeadsDocs() {
             if (!leadsDocs || !fbAdmin || !leadsReady || !db) return;
@@ -2874,6 +2883,106 @@
             await idbSet('leads:' + appId, { leads, base: Array.from(leadBase.entries()), lastSync: Date.now() - 600000 });
             setLeadMode(true); attachPrivateListeners(); setCloudStatus('synced', 'Cloud Tersinkron');
             return leads.length;
+        };
+
+        const contentCol = (c) => collection(db, 'artifacts', appId, 'public', 'data', c.col);
+        function setContentMode(on) { contentDocs = on; window.hbContentDocs = on; try { localStorage.setItem('hb_content_docs', on ? '1' : '0'); } catch (_) {} }
+        function scheduleContentCache(c) {
+            const st = cs[c.key]; clearTimeout(st.timer);
+            st.timer = setTimeout(() => { idbSet('content:' + c.key + ':' + appId, { leads: window.hbGetArr(c.key), base: Array.from(st.base.entries()), lastSync: st.lastSync || Date.now() }); }, 1500);
+        }
+        async function loadContentCache(c) {
+            const st = cs[c.key], v = await idbGet('content:' + c.key + ':' + appId);
+            if (v && Array.isArray(v.leads) && Array.isArray(v.base) && v.lastSync && (Date.now() - v.lastSync) < LEADS_CACHE_MAX_AGE) {
+                window.hbSetArr(c.key, v.leads); st.base.clear(); v.base.forEach(([k, x]) => st.base.set(k, x)); st.lastSync = v.lastSync; return true;
+            }
+            return false;
+        }
+        function stopContentDocs() { CONTENT_COLS.forEach(c => { const st = cs[c.key]; if (st.unsub) { try { st.unsub(); } catch (_) {} st.unsub = null; } }); }
+        async function startContentDocs() {
+            stopContentDocs();
+            if (!contentDocs || !db || !currentUser) return;
+            for (const c of CONTENT_COLS) {
+                const st = cs[c.key]; st.ready = false;
+                if (!st.loaded) { if (!(await loadContentCache(c))) { window.hbSetArr(c.key, []); st.base.clear(); st.lastSync = 0; } st.loaded = true; }
+            }
+            window.refreshAllViews(false);
+            CONTENT_COLS.forEach(c => {
+                const st = cs[c.key];
+                const q = st.lastSync ? query(contentCol(c), where('_u', '>', Timestamp.fromMillis(Math.max(0, st.lastSync - 120000)))) : contentCol(c);
+                st.unsub = onSnapshot(q, (snap) => {
+                    const H = window.HBL, changes = [];
+                    snap.docChanges().forEach(ch => {
+                        if (ch.type === 'removed' || ch.doc.metadata.hasPendingWrites) return;
+                        const d = ch.doc.data(), u = (d._u && d._u.toMillis) ? d._u.toMillis() : 0;
+                        if (u > st.lastSync) st.lastSync = u;
+                        changes.push({ id: ch.doc.id, del: !!d._del, data: H.strip(d) });
+                    });
+                    if (changes.length) {
+                        const local = new Map(window.hbGetArr(c.key).map(l => [String(l.id), l]));
+                        const usable = changes.filter(x => { const l = local.get(x.id); return !l || st.base.get(x.id) === H.canon(H.clean(l)); });
+                        isApplyingRemote = true;
+                        try {
+                            window.hbSetArr(c.key, H.merge(window.hbGetArr(c.key), usable));
+                            usable.forEach(x => { if (x.del) st.base.delete(x.id); else st.base.set(x.id, H.canon(x.data)); });
+                            window.refreshAllViews(false);
+                        } finally { isApplyingRemote = false; }
+                        scheduleContentCache(c);
+                    }
+                    if (!st.ready) { st.ready = true; if (fbAdmin) pushContentDocs(c); }
+                }, (err) => { if (!(auth && auth.currentUser)) return; reportSyncError(err); });
+            });
+        }
+        async function pushContentDocs(only) {
+            if (!contentDocs || !fbAdmin || !db) return;
+            for (const c of (only ? [only] : CONTENT_COLS)) {
+                const st = cs[c.key];
+                if (!st.ready) continue;
+                if (st.pushing) { st.again = true; continue; }
+                st.pushing = true;
+                try {
+                    do {
+                        st.again = false;
+                        const ops = window.HBL.diff(window.hbGetArr(c.key), st.base);
+                        for (let i = 0; i < ops.length; i += 400) {
+                            const chunk = ops.slice(i, i + 400), batch = writeBatch(db);
+                            chunk.forEach(o => batch.set(doc(contentCol(c), o.id), o.del ? { id: o.numId, _del: true, _u: serverTimestamp() } : { ...o.data, _u: serverTimestamp() }));
+                            await batch.commit();
+                            chunk.forEach(o => { if (o.del) st.base.delete(o.id); else st.base.set(o.id, o.canon); });
+                        }
+                        if (ops.length) scheduleContentCache(c);
+                    } while (st.again);
+                } catch (err) { reportSyncError(err); }
+                finally { st.pushing = false; }
+            }
+        }
+        window.hbMigrateContentV11 = async () => {
+            if (!fbAdmin || !db) throw new Error('Login Admin dengan username dan password dulu.');
+            if (!splitMode) throw new Error('Selesaikan migrasi mode aman (v10) lebih dulu.');
+            if (contentDocs) throw new Error('Konten sudah memakai format v11.');
+            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis
+            await pushStateToCloudNow();
+            const H = window.HBL;
+            const cloud = (await getDoc(cloudDocRef)).data() || {};
+            const sets = CONTENT_COLS.map(c => ({ c, items: window.hbGetArr(c.key).filter(l => l && l.id != null).map(H.clean) }));
+            for (const { c, items } of sets) if ((cloud[c.key] || []).length !== items.length) throw new Error(`Jumlah ${c.key} di perangkat ini berbeda dengan di cloud. Muat ulang halaman lalu coba lagi.`);
+            for (const { c, items } of sets) {
+                for (let i = 0; i < items.length; i += 400) {
+                    const batch = writeBatch(db);
+                    items.slice(i, i + 400).forEach(l => batch.set(doc(contentCol(c), String(l.id)), { ...l, _u: serverTimestamp() }));
+                    try { await batch.commit(); } catch (err) { if (err && err.code === 'permission-denied') throw new Error('Aturan Firebase menolak penulisan ke koleksi konten. Pastikan aturan Tahap 2 terpasang dengan benar.'); throw err; }
+                }
+                const cnt = (await getCountFromServer(contentCol(c))).data().count;
+                if (cnt !== items.length) throw new Error(`Verifikasi gagal untuk ${c.key}: ${cnt} dokumen dari ${items.length} data. Data lama tidak diubah.`);
+            }
+            const stamp = new Date().toISOString();
+            await setDoc(cloudDocRef, { contentV11: true, contentV11At: stamp, updatedAt: stamp, updatedBy: userLabel(currentUser) }, { merge: true }); // array lama TETAP ada sebagai cadangan
+            for (const { c, items } of sets) {
+                const st = cs[c.key]; st.base.clear(); items.forEach(l => st.base.set(String(l.id), H.canon(l))); st.loaded = true; st.lastSync = Date.now() - 600000;
+                await idbSet('content:' + c.key + ':' + appId, { leads: items, base: Array.from(st.base.entries()), lastSync: st.lastSync });
+            }
+            setContentMode(true); startContentDocs(); setCloudStatus('synced', 'Cloud Tersinkron');
+            return sets.reduce((a, x) => a + x.items.length, 0);
         };
 
         window.hbFirebaseLogin = async (u, p) => {
@@ -2943,6 +3052,7 @@
                         if (!existing.exists() && (!splitMode || fbAdmin)) await pushStateToCloudNow();
                         attachRealtimeListener();
                         attachPrivateListeners();
+                        startContentDocs();
                     } catch (err) { reportSyncError(err); }
                 });
 
@@ -2984,7 +3094,10 @@
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
-        const APP_VERSION = 'v11.1';
+        const APP_VERSION = 'v11.2';
+        window.hbContentDocs = (() => { try { return localStorage.getItem('hb_content_docs') === '1'; } catch (_) { return false; } })();
+        window.hbGetArr = (k) => state[k] || [];
+        window.hbSetArr = (k, a) => { state[k] = a; };
         window.hbLeadsDocs = (() => { try { return localStorage.getItem('hb_leads_docs') === '1'; } catch (_) { return false; } })();
         window.hbGetLeads = () => state.whatsappLeads || [];
         window.hbSetLeads = (a) => { state.whatsappLeads = a; };
@@ -3275,6 +3388,7 @@
             const p = window.getSerializableWorkspaceState(), G = window.HB_PRIVATE_GROUPS, sz = (o) => new Blob([JSON.stringify(o)]).size;
             if (!window.hbSplit) return [{ label: 'Dokumen utama (semua data)', bytes: sz(p) }];
             const pub = { ...p }; Object.values(G).flat().forEach(k => delete pub[k]); delete pub.adminPinHash;
+            if (window.hbContentDocs) ['reports', 'liveSessions', 'calendarItems'].forEach(k => delete pub[k]);
             const names = { leads: 'Leads WhatsApp', inventory: 'Inventaris, peminjaman & opname', ops: 'Pekerjaan Lain & Riwayat Kerja' };
             return [{ label: 'Data umum (konten, kalender, laporan)', bytes: sz(pub) }, ...Object.entries(G).filter(([k]) => !(window.hbLeadsDocs && k === 'leads')).map(([k, keys]) => ({ label: names[k] || k, bytes: sz(Object.fromEntries(keys.map(x => [x, p[x] ?? []]))) }))];
         }
@@ -3288,8 +3402,13 @@
             let lm = '';
             if (split && window.hbLeadsDocs) lm = `<p style="font-size:11px;color:#065f46;margin-top:8px"><b>Leads format v11 aktif:</b> satu dokumen per leads (${nL} data), hanya perubahan yang disinkronkan, tanpa batas 1 MiB untuk Leads.</p>`;
             else if (split && fb) lm = `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1"><p style="font-size:11px;font-weight:700;color:#334155">Format Leads v11 (satu dokumen per leads)</p><p style="font-size:11px;color:#64748b;line-height:1.5">Memindahkan ${nL} leads ke dokumen terpisah agar bisa bertambah tanpa batas 1 MiB. Backup JSON terunduh otomatis, jumlah data diverifikasi, dan dokumen lama tetap disimpan sebagai cadangan.</p><label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" onchange="document.getElementById('sec-leads-btn').style.display=this.checked?'inline-block':'none'"><span>Seluruh tim sudah memakai file v11.</span></label><button type="button" id="sec-leads-btn" onclick="runLeadsMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasikan Leads ke v11</button></div>`;
-            box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}${lm}
+            const nC = ['reports', 'liveSessions', 'calendarItems'].reduce((a, k) => a + (state[k] || []).length, 0);
+            let cm = '';
+            if (window.hbContentDocs) cm = `<p style="font-size:11px;color:#065f46;margin-top:8px"><b>Konten format v11 aktif:</b> laporan, Live, dan kalender (${nC} data) disimpan satu dokumen per data. Data umum lainnya (target, SOP, bank konten, tugas) masih di dokumen utama.</p>`;
+            else if (split && fb) cm = `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1"><p style="font-size:11px;font-weight:700;color:#334155">Format Konten v11 (laporan, Live, kalender)</p><p style="font-size:11px;color:#64748b;line-height:1.5">Memindahkan ${nC} data ke dokumen terpisah agar dokumen utama tidak penuh dan semua tahun tetap tersimpan. Backup JSON terunduh otomatis, jumlah data diverifikasi, dan data lama tetap disimpan sebagai cadangan. Mode Lihat ikut memakai format baru, jadi seluruh tim harus memakai file v11.2.</p><label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" onchange="document.getElementById('sec-content-btn').style.display=this.checked?'inline-block':'none'"><span>Seluruh tim sudah memakai file v11.2 dan migrasi Leads sudah berjalan baik.</span></label><button type="button" id="sec-content-btn" onclick="runContentMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasikan Konten ke v11</button></div>`;
+            box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}${lm}${cm}
                 <details style="margin-top:8px;font-size:11px;color:#475569"><summary style="cursor:pointer;font-weight:700">Catatan versi (${APP_VERSION})</summary><ul style="margin:6px 0 0 16px;list-style:disc;line-height:1.6">
+                <li>v11.2: laporan, Live, dan kalender satu dokumen per data (semua tahun tersimpan, sinkron perubahan)</li>
                 <li>v11.1: Leads satu dokumen per data (sinkron perubahan, cache di perangkat), tanpa batas 1 MiB</li>
                 <li>v10.0: login username/password (Firebase), data privat terpisah, pemantau ukuran data, banner gagal simpan, nomor versi</li>
                 <li>v9.7: peta IP, serah terima, peminjaman, stock opname, kategori konten</li>
@@ -3297,6 +3416,13 @@
                 <li>v9.4–9.5: menu Inventaris, spesifikasi per kategori</li>
                 <li>v9.3: Asisten AI di Laporan; v9.1–9.2: filter tahun otomatis, Live Sales/Aftersales</li>
                 <li>v9.0: menu khusus Admin, backup terjadwal; v8: campaign, alasan batal, laporan baru</li></ul></details>`;
+        }
+        async function runContentMigration() {
+            if (!window.hbMigrateContentV11) { showToast('Koneksi Firebase belum siap.'); return; }
+            const b = document.getElementById('sec-content-btn'); if (b) { b.disabled = true; b.textContent = 'Memigrasi...'; }
+            try { const n = await window.hbMigrateContentV11(); showToast(`Migrasi selesai: ${n} data konten kini disimpan satu dokumen per data.`); }
+            catch (err) { showToast('Migrasi Konten dibatalkan: ' + ((err && err.message) || err)); }
+            renderSecurityPanel();
         }
         async function runLeadsMigration() {
             if (!window.hbMigrateLeadsV11) { showToast('Koneksi Firebase belum siap.'); return; }
