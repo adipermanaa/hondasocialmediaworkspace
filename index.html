@@ -220,7 +220,7 @@
                         <span id="sidebar-cloud-label" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
                     </div>
                     <p class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi otomatis antar perangkat.</p>
-                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v10.0</p>
+                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v11.1</p>
                 </div>
             </div>
         </aside>
@@ -2558,7 +2558,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, updatePassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteField, collection, query, where, writeBatch, serverTimestamp, Timestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_CLOUD_CONFIG = {
             apiKey: "AIzaSyC8MCnjjrZyrRRoTqLiRve7F_gKX3hmmwY",
@@ -2582,6 +2582,11 @@
         let publicRef = null, privateUnsubs = [], fbAdmin = false;
         let splitMode = false; try { splitMode = localStorage.getItem('hb_split') === '1'; } catch (_) {}
         const lastSent = {}, privLoaded = {};
+        // ---- Leads format v11: satu dokumen per leads, sinkron hanya perubahan ----
+        let leadsDocs = false; try { leadsDocs = localStorage.getItem('hb_leads_docs') === '1'; } catch (_) {}
+        let leadsUnsub = null, leadsReady = false, leadsLastSync = 0, leadsCacheTimer = null, pushingLeads = false, pushLeadsAgain = false;
+        const leadBase = new Map();
+        const LEADS_CACHE_MAX_AGE = 60 * 86400000;
 
         const appId = (typeof __app_id !== 'undefined' && __app_id)
             ? String(__app_id).replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -2590,6 +2595,7 @@
         function saveToLocalStorage() {
             try {
                 const payload = window.getSerializableWorkspaceState();
+                if (leadsDocs) delete payload.whatsappLeads; // leads disimpan di IndexedDB, bukan localStorage
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
             } catch (_) {}
         }
@@ -2687,6 +2693,7 @@
                     const pub = { ...payload }; privKeys().forEach(k => delete pub[k]); delete pub.adminPinHash;
                     await setDoc(cloudDocRef, { ...pub, privateSplit: true, adminPin: deleteField(), adminPinHash: deleteField(), ...meta }, { merge: true });
                     for (const [name, keys] of Object.entries(privGroups())) {
+                        if (leadsDocs && name === 'leads') continue; // leads sudah memakai dokumen per data
                         if (!privLoaded[name]) continue; // jangan menimpa data privat sebelum sempat dimuat di perangkat ini
                         const part = {}; keys.forEach(k => { part[k] = payload[k] ?? []; });
                         const body = JSON.stringify(part);
@@ -2694,6 +2701,7 @@
                         await setDoc(privateRef(name), { ...part, ...meta });
                         lastSent[name] = body;
                     }
+                    await pushLeadsDocs();
                 } else {
                     await setDoc(cloudDocRef, { ...payload, adminPin: deleteField(), ...meta }, { merge: true });
                 }
@@ -2719,6 +2727,7 @@
         };
 
         function detachPrivate(resetLoaded) {
+            stopLeadsDocs();
             privateUnsubs.forEach(u => { try { u(); } catch (_) {} }); privateUnsubs = [];
             if (resetLoaded) Object.keys(privLoaded).forEach(k => delete privLoaded[k]);
         }
@@ -2726,6 +2735,7 @@
             detachPrivate(false);
             if (!db || !currentUser || !fbAdmin || !splitMode) return;
             Object.keys(privGroups()).forEach(name => {
+                if (leadsDocs && name === 'leads') return;
                 if (!(name in privLoaded)) privLoaded[name] = false;
                 privateUnsubs.push(onSnapshot(privateRef(name), (snap) => {
                     if (!currentUser || !fbAdmin) return;
@@ -2740,6 +2750,7 @@
                     privLoaded[name] = true;
                 }, (err) => { reportSyncError(err); }));
             });
+            startLeadsDocs();
         }
 
         function attachRealtimeListener() {
@@ -2759,7 +2770,8 @@
                         splitMode = true; try { localStorage.setItem('hb_split', '1'); } catch (_) {}
                         applyAuthToApp(); if (fbAdmin) attachPrivateListeners();
                     }
-                    if (splitMode && !fbAdmin && window.hbPurgePrivate) window.hbPurgePrivate();
+                    if (data.leadsV11 && !leadsDocs) { setLeadMode(true); if (fbAdmin) attachPrivateListeners(); }
+                    if (splitMode && !fbAdmin) { clearLeadsCache(); if (window.hbPurgePrivate) window.hbPurgePrivate(); }
                     saveToLocalStorage();
                     window.refreshAllViews(false);
                     setCloudStatus('synced', 'Cloud Tersinkron');
@@ -2769,6 +2781,100 @@
                 reportSyncError(err);
             });
         }
+
+        const leadsCol = () => collection(db, 'artifacts', appId, 'private', 'data', 'leads');
+        const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open('hb_hub_cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        async function idbGet(k) { try { const d = await idbOpen(); return await new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (_) { return undefined; } }
+        async function idbSet(k, v) { try { const d = await idbOpen(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (_) {} }
+        function setLeadMode(on) { leadsDocs = on; window.hbLeadsDocs = on; try { localStorage.setItem('hb_leads_docs', on ? '1' : '0'); } catch (_) {} }
+        function clearLeadsCache() { leadBase.clear(); leadsLastSync = 0; leadsReady = false; clearTimeout(leadsCacheTimer); idbSet('leads:' + appId, null); }
+        function scheduleLeadsCache() {
+            clearTimeout(leadsCacheTimer);
+            leadsCacheTimer = setTimeout(() => { idbSet('leads:' + appId, { leads: window.hbGetLeads(), base: Array.from(leadBase.entries()), lastSync: leadsLastSync || Date.now() }); }, 1500);
+        }
+        async function loadLeadsCache() {
+            const c = await idbGet('leads:' + appId);
+            if (c && Array.isArray(c.leads) && Array.isArray(c.base) && c.lastSync && (Date.now() - c.lastSync) < LEADS_CACHE_MAX_AGE) {
+                window.hbSetLeads(c.leads); leadBase.clear(); c.base.forEach(([k, v]) => leadBase.set(k, v)); leadsLastSync = c.lastSync; return true;
+            }
+            return false;
+        }
+        function stopLeadsDocs() { if (leadsUnsub) { try { leadsUnsub(); } catch (_) {} leadsUnsub = null; } }
+        async function startLeadsDocs() {
+            stopLeadsDocs();
+            if (!leadsDocs || !db || !currentUser || !fbAdmin) return;
+            leadsReady = false;
+            if (!(await loadLeadsCache())) { window.hbSetLeads([]); leadBase.clear(); leadsLastSync = 0; }
+            window.refreshAllViews(false);
+            const q = leadsLastSync ? query(leadsCol(), where('_u', '>', Timestamp.fromMillis(Math.max(0, leadsLastSync - 120000)))) : leadsCol();
+            leadsUnsub = onSnapshot(q, (snap) => {
+                if (!fbAdmin) return;
+                const H = window.HBL, changes = [];
+                snap.docChanges().forEach(ch => {
+                    if (ch.type === 'removed' || ch.doc.metadata.hasPendingWrites) return;
+                    const d = ch.doc.data(), u = (d._u && d._u.toMillis) ? d._u.toMillis() : 0;
+                    if (u > leadsLastSync) leadsLastSync = u;
+                    changes.push({ id: ch.doc.id, del: !!d._del, data: H.strip(d) });
+                });
+                if (changes.length) {
+                    const local = new Map(window.hbGetLeads().map(l => [String(l.id), l]));
+                    const usable = changes.filter(c => { const l = local.get(c.id); return !l || leadBase.get(c.id) === H.canon(H.clean(l)); }); // jangan timpa perubahan lokal yang belum terkirim
+                    isApplyingRemote = true;
+                    try {
+                        window.hbSetLeads(H.merge(window.hbGetLeads(), usable));
+                        usable.forEach(c => { if (c.del) leadBase.delete(c.id); else leadBase.set(c.id, H.canon(c.data)); });
+                        window.refreshAllViews(false);
+                    } finally { isApplyingRemote = false; }
+                    scheduleLeadsCache();
+                }
+                if (!leadsReady) { leadsReady = true; pushLeadsDocs(); }
+            }, (err) => reportSyncError(err));
+        }
+        async function pushLeadsDocs() {
+            if (!leadsDocs || !fbAdmin || !leadsReady || !db) return;
+            if (pushingLeads) { pushLeadsAgain = true; return; }
+            pushingLeads = true;
+            try {
+                do {
+                    pushLeadsAgain = false;
+                    const ops = window.HBL.diff(window.hbGetLeads(), leadBase);
+                    for (let i = 0; i < ops.length; i += 400) {
+                        const chunk = ops.slice(i, i + 400), batch = writeBatch(db);
+                        chunk.forEach(o => batch.set(doc(leadsCol(), o.id), o.del ? { id: o.numId, _del: true, _u: serverTimestamp() } : { ...o.data, _u: serverTimestamp() }));
+                        await batch.commit();
+                        chunk.forEach(o => { if (o.del) leadBase.delete(o.id); else leadBase.set(o.id, o.canon); });
+                    }
+                    if (ops.length) scheduleLeadsCache();
+                } while (pushLeadsAgain);
+            } catch (err) { reportSyncError(err); }
+            finally { pushingLeads = false; }
+        }
+        window.hbMigrateLeadsV11 = async () => {
+            if (!fbAdmin || !db) throw new Error('Login Admin dengan username dan password dulu.');
+            if (!splitMode) throw new Error('Selesaikan migrasi mode aman (v10) lebih dulu.');
+            if (leadsDocs) throw new Error('Leads sudah memakai format v11.');
+            if (!privLoaded.leads) throw new Error('Data Leads belum selesai dimuat. Tunggu sebentar lalu coba lagi.');
+            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis
+            await pushStateToCloudNow();
+            const H = window.HBL, leads = window.hbGetLeads().filter(l => l && l.id != null).map(H.clean);
+            const old = (await getDoc(privateRef('leads'))).data() || {};
+            if ((old.whatsappLeads || []).length !== leads.length) throw new Error('Jumlah leads di perangkat ini berbeda dengan di cloud. Muat ulang halaman lalu coba lagi.');
+            const col = leadsCol();
+            for (let i = 0; i < leads.length; i += 400) {
+                const batch = writeBatch(db);
+                leads.slice(i, i + 400).forEach(l => batch.set(doc(col, String(l.id)), { ...l, _u: serverTimestamp() }));
+                try { await batch.commit(); } catch (err) { if (err && err.code === 'permission-denied') throw new Error('Aturan Firebase menolak penulisan ke jalur leads. Pastikan aturan Tahap 2 terpasang dengan benar.'); throw err; }
+            }
+            const cnt = (await getCountFromServer(col)).data().count;
+            if (cnt !== leads.length) throw new Error(`Verifikasi gagal: ${cnt} dokumen tersimpan dari ${leads.length} leads. Dokumen lama tidak diubah.`);
+            const stamp = new Date().toISOString(), who = userLabel(currentUser);
+            await setDoc(privateRef('leads'), { migratedToDocs: true, migratedAt: stamp }, { merge: true }); // data lama TETAP ada sebagai cadangan
+            await setDoc(cloudDocRef, { leadsV11: true, leadsV11At: stamp, updatedAt: stamp, updatedBy: who }, { merge: true });
+            leadBase.clear(); leads.forEach(l => leadBase.set(String(l.id), H.canon(l)));
+            await idbSet('leads:' + appId, { leads, base: Array.from(leadBase.entries()), lastSync: Date.now() - 600000 });
+            setLeadMode(true); attachPrivateListeners(); setCloudStatus('synced', 'Cloud Tersinkron');
+            return leads.length;
+        };
 
         window.hbFirebaseLogin = async (u, p) => {
             if (!auth) throw Object.assign(new Error('Firebase belum siap'), { code: 'hb/not-ready' });
@@ -2829,6 +2935,7 @@
                     }
                     currentUser = user; fbAdmin = isPasswordUser(user);
                     if (!fbAdmin) detachPrivate(true);
+                    if (!fbAdmin && splitMode) { clearLeadsCache(); if (window.hbPurgePrivate) window.hbPurgePrivate(); }
                     applyAuthToApp();
                     try {
                         if (!cloudDocRef) cloudDocRef = publicRef;
@@ -2877,7 +2984,22 @@
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
-        const APP_VERSION = 'v10.0';
+        const APP_VERSION = 'v11.1';
+        window.hbLeadsDocs = (() => { try { return localStorage.getItem('hb_leads_docs') === '1'; } catch (_) { return false; } })();
+        window.hbGetLeads = () => state.whatsappLeads || [];
+        window.hbSetLeads = (a) => { state.whatsappLeads = a; };
+        window.HBL = {
+            canon(o) { return JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v); },
+            clean(o) { return JSON.parse(JSON.stringify(o)); },
+            strip(d) { const o = { ...d }; delete o._u; delete o._del; return o; },
+            diff(cur, base) {
+                const ops = [], seen = new Set();
+                (cur || []).forEach(l => { if (!l || l.id == null) return; const id = String(l.id), data = this.clean(l), c = this.canon(data); seen.add(id); if (base.get(id) !== c) ops.push({ id, canon: c, data }); });
+                base.forEach((c, id) => { if (!seen.has(id)) { let numId = id; try { numId = JSON.parse(c).id; } catch (_) {} ops.push({ id, del: true, numId }); } });
+                return ops;
+            },
+            merge(arr, changes) { const m = new Map((arr || []).map(l => [String(l.id), l])); changes.forEach(c => { if (c.del) m.delete(String(c.id)); else m.set(String(c.id), c.data); }); return [...m.values()]; }
+        };
         window.HB_PRIVATE_GROUPS = { leads: ['whatsappLeads'], inventory: ['inventory', 'invLoans', 'invAudits'], ops: ['otherJobs', 'activityLog'] };
         window.hbSplit = (() => { try { return localStorage.getItem('hb_split') === '1'; } catch (_) { return false; } })();
         window.hbFbAdmin = false; window.__loginMode = 'fb';
@@ -3154,7 +3276,7 @@
             if (!window.hbSplit) return [{ label: 'Dokumen utama (semua data)', bytes: sz(p) }];
             const pub = { ...p }; Object.values(G).flat().forEach(k => delete pub[k]); delete pub.adminPinHash;
             const names = { leads: 'Leads WhatsApp', inventory: 'Inventaris, peminjaman & opname', ops: 'Pekerjaan Lain & Riwayat Kerja' };
-            return [{ label: 'Data umum (konten, kalender, laporan)', bytes: sz(pub) }, ...Object.entries(G).map(([k, keys]) => ({ label: names[k] || k, bytes: sz(Object.fromEntries(keys.map(x => [x, p[x] ?? []]))) }))];
+            return [{ label: 'Data umum (konten, kalender, laporan)', bytes: sz(pub) }, ...Object.entries(G).filter(([k]) => !(window.hbLeadsDocs && k === 'leads')).map(([k, keys]) => ({ label: names[k] || k, bytes: sz(Object.fromEntries(keys.map(x => [x, p[x] ?? []]))) }))];
         }
         function renderSecurityPanel() {
             const box = document.getElementById('sec-panel'); if (!box) return;
@@ -3162,14 +3284,26 @@
             const bars = sizes.map(s => { const pct = s.bytes / LIM * 100, col = pct >= 85 ? '#dc2626' : pct >= 60 ? '#f59e0b' : '#10b981'; return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:11px;color:#334155"><span>${esc(s.label)}</span><b>${(s.bytes / 1024).toFixed(0)} KB · ${pct.toFixed(0)}%</b></div><div style="height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden"><div style="height:100%;width:${Math.min(100, pct).toFixed(1)}%;background:${col}"></div></div></div>`; }).join('');
             const status = split ? '<b style="color:#065f46">Mode aman aktif</b> — Leads, Inventaris, Pekerjaan Lain, dan Riwayat Kerja disimpan terpisah dan hanya bisa dibaca akun Admin.' : '<b style="color:#b45309">Mode lama</b> — semua data masih di satu dokumen yang bisa dibaca siapa saja yang membuka aplikasi.';
             const mig = split ? '' : (fb ? `<label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" onchange="document.getElementById('sec-migrate-btn').style.display=this.checked?'inline-block':'none'"><span>Saya sudah memasang aturan Firebase tahap 1. File backup akan terunduh otomatis sebelum data dipindahkan.</span></label><button type="button" id="sec-migrate-btn" onclick="runPrivateMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasi ke mode aman</button>` : '<p style="font-size:11px;color:#94a3b8;margin-top:6px">Untuk migrasi, masuk dulu dengan username dan password (bukan PIN).</p>');
-            box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}
+            const nL = (state.whatsappLeads || []).length;
+            let lm = '';
+            if (split && window.hbLeadsDocs) lm = `<p style="font-size:11px;color:#065f46;margin-top:8px"><b>Leads format v11 aktif:</b> satu dokumen per leads (${nL} data), hanya perubahan yang disinkronkan, tanpa batas 1 MiB untuk Leads.</p>`;
+            else if (split && fb) lm = `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1"><p style="font-size:11px;font-weight:700;color:#334155">Format Leads v11 (satu dokumen per leads)</p><p style="font-size:11px;color:#64748b;line-height:1.5">Memindahkan ${nL} leads ke dokumen terpisah agar bisa bertambah tanpa batas 1 MiB. Backup JSON terunduh otomatis, jumlah data diverifikasi, dan dokumen lama tetap disimpan sebagai cadangan.</p><label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" onchange="document.getElementById('sec-leads-btn').style.display=this.checked?'inline-block':'none'"><span>Seluruh tim sudah memakai file v11.</span></label><button type="button" id="sec-leads-btn" onclick="runLeadsMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasikan Leads ke v11</button></div>`;
+            box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}${lm}
                 <details style="margin-top:8px;font-size:11px;color:#475569"><summary style="cursor:pointer;font-weight:700">Catatan versi (${APP_VERSION})</summary><ul style="margin:6px 0 0 16px;list-style:disc;line-height:1.6">
+                <li>v11.1: Leads satu dokumen per data (sinkron perubahan, cache di perangkat), tanpa batas 1 MiB</li>
                 <li>v10.0: login username/password (Firebase), data privat terpisah, pemantau ukuran data, banner gagal simpan, nomor versi</li>
                 <li>v9.7: peta IP, serah terima, peminjaman, stock opname, kategori konten</li>
                 <li>v9.6: garansi &amp; usia aset, harga beli, riwayat servis</li>
                 <li>v9.4–9.5: menu Inventaris, spesifikasi per kategori</li>
                 <li>v9.3: Asisten AI di Laporan; v9.1–9.2: filter tahun otomatis, Live Sales/Aftersales</li>
                 <li>v9.0: menu khusus Admin, backup terjadwal; v8: campaign, alasan batal, laporan baru</li></ul></details>`;
+        }
+        async function runLeadsMigration() {
+            if (!window.hbMigrateLeadsV11) { showToast('Koneksi Firebase belum siap.'); return; }
+            const b = document.getElementById('sec-leads-btn'); if (b) { b.disabled = true; b.textContent = 'Memigrasi...'; }
+            try { const n = await window.hbMigrateLeadsV11(); showToast(`Migrasi selesai: ${n} leads kini disimpan satu dokumen per data.`); }
+            catch (err) { showToast('Migrasi Leads dibatalkan: ' + ((err && err.message) || err)); }
+            renderSecurityPanel();
         }
         async function runPrivateMigration() {
             if (!window.hbMigratePrivate) { showToast('Koneksi Firebase belum siap.'); return; }
@@ -9335,6 +9469,7 @@
             const now = Date.now(); if (now - lastBackupAt < 300000) return; lastBackupAt = now;
             const date = todayStr();
             const data = window.getSerializableWorkspaceState(); delete data.adminPinHash;
+            if (window.hbLeadsDocs) delete data.whatsappLeads;
             let list = readBackups().filter(b => b.date !== date);
             list.unshift({ date, ts: new Date().toISOString(), data });
             list = list.slice(0, 7);
