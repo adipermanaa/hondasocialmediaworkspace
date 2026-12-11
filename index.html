@@ -209,6 +209,12 @@
                         </div>
                         <span id="sidebar-inventory-badge" class="sidebar-hide-when-collapsed px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">0</span>
                     </button>
+                    <button onclick="openListManager()" id="nav-lists" title="Kelola Daftar Kategori" class="admin-only sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                            <span class="sidebar-hide-when-collapsed truncate">Kelola Daftar</span>
+                        </div>
+                    </button>
                 </div>
             </div>
 
@@ -220,7 +226,7 @@
                         <span id="sidebar-cloud-label" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
                     </div>
                     <p class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi otomatis antar perangkat.</p>
-                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v11.2</p>
+                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v11.3.4</p>
                 </div>
             </div>
         </aside>
@@ -1091,11 +1097,8 @@
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div class="flex flex-wrap gap-2">
                                 <button onclick="filterBank('All', this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white cursor-pointer">Semua</button>
-                                <button onclick="filterBank('Ide Reels/TikTok', this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Ide Reels/TikTok</button>
-                                <button onclick="filterBank('Hook & Script', this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Hook & Script</button>
-                                <button onclick="filterBank('Hashtag & CTA', this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Hashtag & CTA</button>
-                                <button onclick="filterBank('Promo & Unit', this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Promo & Unit Honda</button>
-                            </div>
+                                <span id="bank-cat-filters" style="display:contents"></span>
+</div>
 
                             <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
                                 <button onclick="filterBankStatus('All', this)" class="bank-status-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs cursor-pointer">Semua Status</button>
@@ -1293,6 +1296,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="downloadInventoryExcel()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Download Excel</button>
                                 <button onclick="openInventoryImport()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Impor dari Google Sheet</button>
+                                <button onclick="openListManager('invCat')" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Kelola Kategori</button>
                                 <button onclick="openInvIpMap()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Peta IP</button>
                                 <button onclick="openInvLoan()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Peminjaman</button>
                                 <button onclick="openInvAudit()" class="admin-only px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">Stock Opname</button>
@@ -1305,9 +1309,11 @@
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Barang</label><select id="filter-inv-cat" onchange="setInvCat(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Divisi Pengguna</label><select id="filter-inv-div" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Kondisi</label><select id="filter-inv-cond" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Posisi Part</label><select id="filter-inv-pos" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"><option value="All">Semua</option><option value="stock">Stok (siap pasang)</option><option value="installed">Terpasang di PC</option><option value="bad">Part rusak</option></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Usia &amp; Garansi</label><select id="filter-inv-age" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"><option value="All">Semua</option><option value="old">Perlu peremajaan (usia tua)</option><option value="near">Mendekati batas usia</option><option value="wsoon">Garansi hampir habis</option><option value="wexp">Garansi sudah habis</option></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari</label><input type="text" id="filter-inv-search" oninput="renderInventory()" placeholder="Nama barang, pengguna, IP, serial..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></div>
                         </div>
+                        <div id="inv-sel-bar" class="hidden"></div>
                         <p id="inv-dup-warn" class="hidden text-[11px] text-red-600 font-semibold"></p>
                         <details id="inv-sum-wrap" class="inv2-panel" open>
                             <summary style="cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#0f172a">Ringkasan Nilai Aset &amp; Biaya Servis <span style="font-weight:500;color:#94a3b8">(untuk laporan)</span></summary>
@@ -2022,12 +2028,17 @@
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Kategori Barang</label><select id="inv-category" onchange="invToggleSpecs()" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Pengguna</label><input type="text" id="inv-user"  placeholder="Contoh: I Made Aditya" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Divisi Pengguna</label><input type="text" id="inv-division" list="inv-division-list" placeholder="Pilih / ketik divisi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"><datalist id="inv-division-list"></datalist></div>
-                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang</label><select id="inv-branch" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Cabang</label><select id="inv-branch" onchange="invRenderPcSlots()" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi</label><select id="inv-condition" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></select></div>
                 </div>
                 <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Spesifikasi / Model</label><input type="text" id="inv-model" placeholder="" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
                 <div id="inv-spec-group" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">CPU</label><input type="text" id="inv-cpu"  placeholder="Intel Core" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">RAM</label><input type="text" id="inv-ram"  placeholder="4GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">SSD</label><input type="text" id="inv-ssd"  placeholder="256GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">HDD</label><input type="text" id="inv-hdd"  placeholder="500GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">CPU</label><input type="text" id="inv-cpu"  placeholder="Intel Core" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label id="inv-ram-lbl" class="block text-[11px] font-bold text-slate-700 mb-1">RAM</label><input type="text" id="inv-ram"  placeholder="4GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div id="inv-ram2-wrap" class="hidden"><label class="block text-[11px] font-bold text-slate-700 mb-1">RAM Slot 2</label><input type="text" id="inv-ram2"  placeholder="Kosong bila 1 slot" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">SSD</label><input type="text" id="inv-ssd"  placeholder="256GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">HDD</label><input type="text" id="inv-hdd"  placeholder="500GB" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                </div>
+                <div id="inv-pc-slots" class="hidden">
+                    <p id="inv-pc-slots-title" class="block text-[11px] font-bold text-slate-700 mb-1">Komponen dari Stok</p>
+                    <p id="inv-pc-slots-hint" class="text-[10px] text-slate-400 mb-2"></p>
+                    <div id="inv-pc-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
                 <div id="inv-mb-wrap" class="hidden"><div><label class="block text-[11px] font-bold text-slate-700 mb-1">Motherboard</label><input type="text" id="inv-mb"  placeholder="Contoh: Asrock B450M" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div></div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2035,7 +2046,7 @@
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Pembelian</label><input type="date" id="inv-buydate" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Harga Beli (Rp)</label><input type="text" inputmode="numeric" id="inv-price" placeholder="Contoh: 5500000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></div>
+                    <div><label id="inv-price-lbl" class="block text-[11px] font-bold text-slate-700 mb-1">Harga Beli (Rp)</label><input type="text" inputmode="numeric" id="inv-price" oninput="invUpdatePcPriceHint()" placeholder="Contoh: 5500000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"><p id="inv-price-hint" class="text-[10px] text-slate-400 mt-1 hidden"></p></div>
                     <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Garansi Sampai</label>
                         <div style="display:flex;gap:6px;align-items:center"><input type="date" id="inv-warranty" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                         <button type="button" onclick="invQuickWarranty(1)" class="inv2-chip inv2-mute" title="Tanggal beli + 1 tahun">+1 th</button><button type="button" onclick="invQuickWarranty(2)" class="inv2-chip inv2-mute" title="Tanggal beli + 2 tahun">+2 th</button><button type="button" onclick="invQuickWarranty(3)" class="inv2-chip inv2-mute" title="Tanggal beli + 3 tahun">+3 th</button></div></div>
@@ -3094,7 +3105,7 @@
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
-        const APP_VERSION = 'v11.2';
+        const APP_VERSION = 'v11.3.4';
         window.hbContentDocs = (() => { try { return localStorage.getItem('hb_content_docs') === '1'; } catch (_) { return false; } })();
         window.hbGetArr = (k) => state[k] || [];
         window.hbSetArr = (k, a) => { state[k] = a; };
@@ -3126,6 +3137,7 @@
                 { code: 'Tabanan', label: 'Honda Bintang Tabanan' },
                 { code: 'Singaraja', label: 'Honda Bintang Singaraja' }
             ],
+            lists: {},
             pillars: [
                 'Promosi',
                 'Edukasi',
@@ -3299,6 +3311,7 @@
             return {
                 adminPinHash: state.adminPinHash || null,
                 branches: JSON.parse(JSON.stringify(state.branches)),
+                lists: JSON.parse(JSON.stringify(state.lists || {})),
                 pillars: JSON.parse(JSON.stringify(state.pillars)),
                 annualTargets: JSON.parse(JSON.stringify(state.annualTargets)),
                 calendarItems: JSON.parse(JSON.stringify(state.calendarItems)),
@@ -3331,6 +3344,7 @@
             if (remoteData.annualTargets && typeof remoteData.annualTargets === 'object') {
                 state.annualTargets = { ...state.annualTargets, ...remoteData.annualTargets };
             }
+            if (remoteData.lists && typeof remoteData.lists === 'object' && !Array.isArray(remoteData.lists)) { state.lists = remoteData.lists; if (typeof hbApplyLists === 'function') hbApplyLists(); }
             if (Array.isArray(remoteData.calendarItems)) state.calendarItems = remoteData.calendarItems.map(c => ({ ...c, pillar: PILLAR_MIGRATION[c.pillar] || c.pillar }));
             if (Array.isArray(remoteData.weeklySopTasks)) state.weeklySopTasks = remoteData.weeklySopTasks;
             if (Array.isArray(remoteData.todos)) state.todos = remoteData.todos;
@@ -3408,6 +3422,11 @@
             else if (split && fb) cm = `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1"><p style="font-size:11px;font-weight:700;color:#334155">Format Konten v11 (laporan, Live, kalender)</p><p style="font-size:11px;color:#64748b;line-height:1.5">Memindahkan ${nC} data ke dokumen terpisah agar dokumen utama tidak penuh dan semua tahun tetap tersimpan. Backup JSON terunduh otomatis, jumlah data diverifikasi, dan data lama tetap disimpan sebagai cadangan. Mode Lihat ikut memakai format baru, jadi seluruh tim harus memakai file v11.2.</p><label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" onchange="document.getElementById('sec-content-btn').style.display=this.checked?'inline-block':'none'"><span>Seluruh tim sudah memakai file v11.2 dan migrasi Leads sudah berjalan baik.</span></label><button type="button" id="sec-content-btn" onclick="runContentMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasikan Konten ke v11</button></div>`;
             box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}${lm}${cm}
                 <details style="margin-top:8px;font-size:11px;color:#475569"><summary style="cursor:pointer;font-weight:700">Catatan versi (${APP_VERSION})</summary><ul style="margin:6px 0 0 16px;list-style:disc;line-height:1.6">
+                <li>v11.3.4: part Casing untuk PC; harga PC otomatis diakumulasikan dari harga part terpasang (harga dasar/rakit + part), total nilai aset tanpa hitung ganda</li>
+                <li>v11.3.3: Mutasi Cabang untuk semua aset (stok pindah ke cabang penerima, komponen PC ikut pindah, riwayat mutasi dan Berita Acara PDF); ubah cabang massal dan lewat Edit Aset kini tercatat sebagai mutasi</li>
+                <li>v11.3.2: kategori PC dan Laptop dipisah; saat tambah PC, CPU/RAM/SSD/HDD/Motherboard/PSU/Keyboard/Mouse/Monitor dipilih dari stok cabang yang sama; 2 slot RAM untuk PC dan Laptop; Edit Aset PC/Laptop memakai dropdown komponen yang sama</li>
+                <li>v11.3.1: pilih semua &amp; aksi massal aset (ubah kondisi/cabang/kategori/divisi, hapus dengan pemulihan), Kelola Daftar Kategori untuk admin</li>
+                <li>v11.3: inventaris berbasis komponen: part PC (RAM, Processor, SSD, HDD, Motherboard, PSU) sebagai stok, pasang/lepas/ganti, riwayat part</li>
                 <li>v11.2: laporan, Live, dan kalender satu dokumen per data (semua tahun tersimpan, sinkron perubahan)</li>
                 <li>v11.1: Leads satu dokumen per data (sinkron perubahan, cache di perangkat), tanpa batas 1 MiB</li>
                 <li>v10.0: login username/password (Firebase), data privat terpisah, pemantau ukuran data, banner gagal simpan, nomor versi</li>
@@ -3992,7 +4011,7 @@
             bank:      { title: 'Bank Referensi', subtitle: 'Ide konten, hook, script, dan hashtag resmi.' },
             leads:     { title: 'Leads WhatsApp', subtitle: 'Prospek masuk, status follow-up, dan rekap leads dealer.' },
             other:     { title: 'Pekerjaan Lain', subtitle: 'Permintaan di luar sosial media, seperti banner dan stiker.' },
-            inventory: { title: 'Inventaris Dealer', subtitle: 'Data aset: PC/Laptop, HP/Tablet, printer, CCTV, jaringan, dan lainnya.' }
+            inventory: { title: 'Inventaris Dealer', subtitle: 'Data aset: PC, Laptop, HP/Tablet, printer, CCTV, jaringan, dan lainnya.' }
         };
 
         function toggleSidebar() {
@@ -5571,7 +5590,7 @@
                 </div>
             `).join('');
 
-            const formats = ['Reels', 'Single Image', 'Carousel', 'Thread Text'];
+            const formats = hbList('format');
             document.getElementById('sum-format-body').innerHTML = formats.map(fmt => {
                 const sub = rows.filter(r => r.format === fmt);
                 const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
@@ -5597,7 +5616,7 @@
                 </tr>`;
             }).join('');
 
-            const divisis = ['Sales', 'Service/Part', 'Body & Paint', 'Dealer'];
+            const divisis = hbList('repDivisi');
             document.getElementById('sum-divisi-body').innerHTML = divisis.map(div => {
                 const sub = rows.filter(r => r.divisi === div);
                 const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
@@ -6387,7 +6406,7 @@
         function fillLeadCampaignList() {
             window.__dupOk = null;
             const dl = document.getElementById('lead-campaign-list'); if (!dl) return;
-            const base = ['Promo Auto Deal', 'STECU September Cuan', 'Pesta Bola Dunia', 'Honda Super-ONE', 'Reels Brio', 'Live TikTok', 'Walk-in / Referral', 'Iklan Berbayar'];
+            const base = hbList('campaign');
             const all = [...new Set([...base, ...state.whatsappLeads.map(l => (l.campaign || '').trim()).filter(Boolean)])];
             dl.innerHTML = all.map(c => `<option value="${esc(c)}"></option>`).join('');
             const ls = document.getElementById('lead-lost');
@@ -7016,16 +7035,16 @@
         // =====================================================================
         // INVENTARIS DEALER
         // =====================================================================
-        const INV_CATS = ['PC/Laptop', 'HP/Tablet', 'Printer', 'Monitor', 'TV', 'Mouse', 'Keyboard', 'CCTV', 'Jaringan', 'Kamera', 'Audio/Mic', 'Lighting', 'Tripod/Gimbal', 'Aksesori Konten', 'Lainnya'];
+        const INV_CATS = ['PC', 'Laptop', 'HP/Tablet', 'Printer', 'Monitor', 'TV', 'Mouse', 'Keyboard', 'Processor', 'Motherboard', 'RAM', 'SSD', 'HDD', 'PSU', 'Casing', 'CCTV', 'Jaringan', 'Kamera', 'Audio/Mic', 'Lighting', 'Tripod/Gimbal', 'Aksesori Konten', 'Lainnya'];
         const INV_COND = ['Baik', 'Perlu Servis', 'Rusak', 'Tidak Dipakai'];
         const INV_DIVS = ['Admin', 'Service', 'Sales', 'Body & Paint', 'IT/Marcomm', 'Security', 'Lainnya'];
-        const INV_MODEL_HINT = { 'PC/Laptop': 'Contoh: Dell Optiplex 3080 / ASUS A516JPO', 'HP/Tablet': 'Contoh: Redmi 13C 6/128GB', 'Printer': 'Contoh: Epson L3110, tinta', 'Monitor': 'Contoh: LG 22 inci', 'TV': 'Contoh: Samsung 43 inci', 'Mouse': 'Contoh: Logitech B175 wireless', 'Keyboard': 'Contoh: Logitech K120', 'CCTV': 'Contoh: Hikvision 8 channel', 'Jaringan': 'Contoh: Router TP-Link / switch 24 port', 'Lainnya': 'Spesifikasi atau model barang' };
+        const INV_MODEL_HINT = { 'PC': 'Contoh: Dell Optiplex 3080 / PC rakitan', 'Laptop': 'Contoh: ASUS A516JPO / Lenovo IdeaPad 3', 'HP/Tablet': 'Contoh: Redmi 13C 6/128GB', 'Printer': 'Contoh: Epson L3110, tinta', 'Monitor': 'Contoh: LG 22 inci', 'TV': 'Contoh: Samsung 43 inci', 'Mouse': 'Contoh: Logitech B175 wireless', 'Keyboard': 'Contoh: Logitech K120', 'CCTV': 'Contoh: Hikvision 8 channel', 'Jaringan': 'Contoh: Router TP-Link / switch 24 port', 'Lainnya': 'Spesifikasi atau model barang' };
         Object.assign(INV_MODEL_HINT, { 'Kamera': 'Contoh: Sony ZV-E10 + lensa kit', 'Audio/Mic': 'Contoh: Boya wireless / DJI Mic', 'Lighting': 'Contoh: lampu LED 80W + softbox', 'Tripod/Gimbal': 'Contoh: DJI OM 6 / tripod 2 m', 'Aksesori Konten': 'Contoh: memory card 128GB, baterai, backdrop' });
         let _invCat = 'All';
 
         // ---- Garansi, usia aset, harga beli, riwayat servis ----
         // Umur pakai wajar (tahun). Kuning = 1 tahun sebelum batas, merah = sudah lewat batas. Ubah angka di sini bila perlu.
-        const INV_LIFE = { 'PC/Laptop': 5, 'HP/Tablet': 3, 'Printer': 5, 'Monitor': 7, 'TV': 7, 'Mouse': 3, 'Keyboard': 3, 'CCTV': 7, 'Jaringan': 7, 'Lainnya': 5 };
+        const INV_LIFE = { 'PC': 5, 'Laptop': 5, 'HP/Tablet': 3, 'Printer': 5, 'Monitor': 7, 'TV': 7, 'Mouse': 3, 'Keyboard': 3, 'CCTV': 7, 'Jaringan': 7, 'Lainnya': 5 };
         Object.assign(INV_LIFE, { 'Kamera': 5, 'Audio/Mic': 5, 'Lighting': 5, 'Tripod/Gimbal': 7, 'Aksesori Konten': 3 });
         const INV_WARN_DAYS = 60; // garansi ditandai kuning bila sisa <= 60 hari
         const INV_ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -7034,6 +7053,66 @@
             let s = String(v == null ? '' : v).replace(/rp|\s/gi, '').trim(); if (!s || s === '-') return 0;
             if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/[.,]/g, '');
             const n = parseFloat(s.replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0;
+        }
+        const INV_PART_CATS = ['Processor', 'Motherboard', 'RAM', 'SSD', 'HDD', 'PSU', 'Casing'];
+        const INV_PC_SLOTS = [...INV_PART_CATS, 'Keyboard', 'Mouse', 'Monitor'];
+        // PC = rakitan berbasis komponen. Laptop = satu unit (CPU/RAM/SSD/HDD berupa teks), hanya periferal eksternal yang bisa dipasang.
+        const INV_EXT_SLOTS = ['Keyboard', 'Mouse', 'Monitor'];
+        const INV_HOSTS = ['PC', 'Laptop'];
+        const INV_RAM_MAX = 2;
+        const invIsHost = (i) => !!i && INV_HOSTS.includes(i.category);
+        const invSlotsFor = (host) => (host && host.category === 'Laptop') ? INV_EXT_SLOTS : INV_PC_SLOTS;
+        // Harga PC = harga dasar/rakit (kolom Harga Beli milik PC) + harga part terpasang. Dasbor per kategori/cabang tetap memakai harga masing-masing aset agar tidak dihitung ganda.
+        function invPartsPrice(pc) { return invPcParts(pc).reduce((s, p) => s + (Number(p.price) || 0), 0); }
+        function invPriceTotal(i) { return (Number(i.price) || 0) + (i.category === 'PC' ? invPartsPrice(i) : 0); }
+        function invListTotal(list) {
+            const ids = new Set(list.map(i => String(i.id)));
+            return list.reduce((s, i) => s + (Number(i.price) || 0) + (i.category === 'PC' ? invPcParts(i).filter(p => !ids.has(String(p.id))).reduce((a, p) => a + (Number(p.price) || 0), 0) : 0), 0);
+        }
+        const invRamText = (s) => [s.ram, s.ram2].map(invClean).filter(Boolean).join(' + ');
+        Object.assign(INV_MODEL_HINT, { 'Processor': 'Contoh: Intel Core i3-10100', 'Motherboard': 'Contoh: Asrock B450M', 'RAM': 'Contoh: DDR4 8GB 3200MHz', 'SSD': 'Contoh: 256GB SATA', 'HDD': 'Contoh: 500GB 7200rpm', 'PSU': 'Contoh: 450W Corsair', 'Casing': 'Contoh: Armaggeddon Tesseract / casing ATX mid tower' });
+        Object.assign(INV_LIFE, { 'Processor': 8, 'Motherboard': 7, 'RAM': 7, 'SSD': 5, 'HDD': 5, 'PSU': 6, 'Casing': 8 });
+        const invIsPart = (i) => INV_PART_CATS.includes(i.category);
+        const invPartSpec = (p) => p.model || p.name || '';
+        function invPcParts(pc) { return (state.inventory || []).filter(x => x.installedIn && String(x.installedIn) === String(pc.id)); }
+        function invPcSpec(pc) {
+            const parts = invPcParts(pc), by = (cat) => parts.filter(p => p.category === cat).map(invPartSpec).filter(Boolean).join(' + ');
+            const pick = (cat, legacy) => by(cat) || invClean(legacy) || '';
+            return { cpu: pick('Processor', pc.cpu), ram: pc.category === 'Laptop' ? invRamText(pc) : pick('RAM', pc.ram), ssd: pick('SSD', pc.ssd), hdd: pick('HDD', pc.hdd), motherboard: pick('Motherboard', pc.motherboard), psu: by('PSU'), casing: by('Casing'), keyboard: by('Keyboard'), mouse: by('Mouse'), monitor: by('Monitor'), count: parts.length, bad: parts.filter(p => p.condition === 'Rusak').length };
+        }
+        const invUsable = (p) => !['Rusak', 'Tidak Dipakai'].includes(p.condition || 'Baik');
+        const invPartStock = (list) => list.filter(p => invIsPart(p) && !p.installedIn && invUsable(p));
+        const invPartBad = (list) => list.filter(p => INV_PC_SLOTS.includes(p.category) && p.condition === 'Rusak');
+        function invPosChip(i) {
+            if (!INV_PC_SLOTS.includes(i.category)) return '';
+            if (i.installedIn) { const pc = (state.inventory || []).find(x => String(x.id) === String(i.installedIn)); return pc ? `<button type="button" onclick="openInvParts(${pc.id})" class="inv2-chip inv2-mute" title="Buka komponen PC">Terpasang di ${esc(pc.name)}</button>` : '<span class="inv2-chip inv2-warn">PC tidak ditemukan</span>'; }
+            if (i.condition === 'Rusak') return '<span class="inv2-chip inv2-bad">Rusak (lepas)</span>';
+            if (i.condition === 'Tidak Dipakai') return '<span class="inv2-chip inv2-mute">Tidak dipakai</span>';
+            if (!invIsPart(i) && i.user) return `<span class="inv2-chip inv2-mute">Dipakai ${esc(i.user)}</span>`;
+            return '<span class="inv2-chip inv2-ok">Stok</span>';
+        }
+        function invPosText(i) {
+            if (!INV_PC_SLOTS.includes(i.category)) return '';
+            if (i.installedIn) { const pc = (state.inventory || []).find(x => String(x.id) === String(i.installedIn)); return pc ? 'Terpasang di ' + pc.name : 'PC tidak ditemukan'; }
+            if (i.condition === 'Rusak') return 'Rusak (lepas)';
+            if (i.condition === 'Tidak Dipakai') return 'Tidak dipakai';
+            return (!invIsPart(i) && i.user) ? 'Dipakai ' + i.user : 'Stok';
+        }
+        function invPosMatch(i, f) {
+            if (f === 'All') return true;
+            if (f === 'stock') return INV_PC_SLOTS.includes(i.category) && !i.installedIn && invUsable(i) && (invIsPart(i) || !i.user);
+            if (f === 'installed') return !!i.installedIn;
+            if (f === 'bad') return INV_PC_SLOTS.includes(i.category) && i.condition === 'Rusak';
+            return true;
+        }
+        function invActionBtns(i) {
+            const b = (fn, title, icon, color) => `<button onclick="${fn}(${i.id})" class="text-slate-400 hover:text-${color}-600 p-1 cursor-pointer" title="${title}"><i data-lucide="${icon}" class="w-3.5 h-3.5"></i></button>`;
+            let h = '';
+            if (invIsHost(i)) h += b('openInvParts', i.category === 'Laptop' ? 'Periferal laptop' : 'Komponen PC', 'cpu', 'blue');
+            if (INV_PC_SLOTS.includes(i.category)) h += b('openInvPlace', 'Pasang / lepas dari PC', 'plug', 'blue');
+            if (!invIsPart(i)) h += b('openInvHandover', 'Serah terima', 'arrow-left-right', 'emerald');
+            h += b('openInvTransfer', 'Mutasi cabang', 'building-2', 'red');
+            return h;
         }
         function invBranchLabel(code) { const b = (state.branches || []).find(x => x.code === code); return b ? (b.label || b.code) : (code || 'Tanpa cabang'); }
         function invAge(i) {
@@ -7062,13 +7141,13 @@
         function invCondBadge(c) { return c === 'Baik' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : c === 'Perlu Servis' ? 'bg-amber-100 text-amber-800 border-amber-200' : c === 'Rusak' ? 'bg-red-100 text-red-700 border-red-200' : 'bg-slate-100 text-slate-600 border-slate-200'; }
         function invClean(v) { v = String(v == null ? '' : v).trim(); return v === '-' ? '' : v; }
         function invDateText(d) { d = String(d || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); return d; }
-        function invSpecs(i) { return [i.cpu, i.ram, i.ssd, i.hdd].filter(Boolean).join(' • '); }
+        function invSpecs(i) { const s = invIsHost(i) ? invPcSpec(i) : i; return [s.cpu, s.ram, s.ssd, s.hdd].filter(Boolean).join(' • '); }
         function invIpDupes() { const m = {}; (state.inventory || []).forEach(i => { const ip = invClean(i.ip); if (ip) (m[ip] = m[ip] || []).push(i); }); return Object.entries(m).filter(([, a]) => a.length > 1); }
         function invScoped() { return (state.inventory || []).filter(i => state.branch === 'All' || !i.branch || i.branch === state.branch); }
         function getFilteredInventory() {
             const g = (id, d) => document.getElementById(id)?.value || d;
             const dv = g('filter-inv-div', 'All'), cd = g('filter-inv-cond', 'All'), q = g('filter-inv-search', '').toLowerCase().trim();
-            return invScoped().filter(i => (_invCat === 'All' || i.category === _invCat) && (dv === 'All' || i.division === dv) && (cd === 'All' || (i.condition || 'Baik') === cd) && invAgeMatch(i, g('filter-inv-age', 'All'))
+            return invScoped().filter(i => (_invCat === 'All' || i.category === _invCat) && (dv === 'All' || i.division === dv) && (cd === 'All' || (i.condition || 'Baik') === cd) && invAgeMatch(i, g('filter-inv-age', 'All')) && invPosMatch(i, g('filter-inv-pos', 'All'))
                 && (!q || [i.name, i.user, i.division, i.model, i.cpu, i.ip, i.serial, i.notes].join(' ').toLowerCase().includes(q)));
         }
         function invAgeMatch(i, f) {
@@ -7087,14 +7166,29 @@
             const txt = (k) => td('text-slate-700', i => esc(i[k] || ''));
             const cols = [{ h: 'Nama Barang', r: td('font-semibold text-slate-900', i => esc(i.name) + invLoanChip(i)) }];
             if (cat === 'All') cols.push({ h: 'Kategori', r: txt('category') });
-            cols.push({ h: 'Pengguna', r: (i) => `<td class="${T} text-slate-700">${esc(i.user || '')}${i.userSince ? `<div class="text-[10px] text-slate-400">sejak ${esc(invDateText(i.userSince))}</div>` : ''}</td>` }, { h: 'Divisi', r: txt('division') }, { h: 'Cabang', r: txt('branch') });
-            if (cat === 'PC/Laptop') cols.push({ h: 'CPU', r: txt('cpu') }, { h: 'RAM', r: txt('ram') }, { h: 'SSD', r: txt('ssd') }, { h: 'HDD', r: txt('hdd') }, { h: 'Motherboard', r: txt('motherboard') }, { h: 'Model / Ket', r: txt('model') });
+            if (INV_PART_CATS.includes(cat)) cols.push({ h: 'Cabang', r: txt('branch') });
+            else cols.push({ h: 'Pengguna', r: (i) => `<td class="${T} text-slate-700">${esc(i.user || '')}${i.userSince ? `<div class="text-[10px] text-slate-400">sejak ${esc(invDateText(i.userSince))}</div>` : ''}</td>` }, { h: 'Divisi', r: txt('division') }, { h: 'Cabang', r: txt('branch') });
+            if (cat === 'PC') {
+                const sp = (k) => td('text-slate-700', i => esc(invPcSpec(i)[k] || ''));
+                cols.push({ h: 'CPU', r: sp('cpu') }, { h: 'RAM', r: sp('ram') }, { h: 'SSD', r: sp('ssd') }, { h: 'HDD', r: sp('hdd') }, { h: 'Motherboard', r: sp('motherboard') }, { h: 'PSU', r: sp('psu') }, { h: 'Casing', r: sp('casing') },
+                    { h: 'Komponen', r: (i) => { const s = invPcSpec(i); return `<td class="${T}"><button type="button" onclick="openInvParts(${i.id})" class="inv2-chip ${s.bad ? 'inv2-bad' : (s.count ? 'inv2-ok' : 'inv2-mute')}" title="Kelola komponen PC">${s.count ? s.count + ' part' + (s.bad ? ' · ' + s.bad + ' rusak' : '') : '+ Pasang part'}</button></td>`; } },
+                    { h: 'Model / Ket', r: txt('model') });
+            }
+            else if (cat === 'Laptop') {
+                const sp = (k) => td('text-slate-700', i => esc(invPcSpec(i)[k] || ''));
+                cols.push({ h: 'CPU', r: sp('cpu') }, { h: 'RAM', r: sp('ram') }, { h: 'SSD', r: sp('ssd') }, { h: 'HDD', r: sp('hdd') },
+                    { h: 'Periferal', r: (i) => { const s = invPcSpec(i); return `<td class="${T}"><button type="button" onclick="openInvParts(${i.id})" class="inv2-chip ${s.bad ? 'inv2-bad' : (s.count ? 'inv2-ok' : 'inv2-mute')}" title="Kelola periferal eksternal">${s.count ? s.count + ' periferal' + (s.bad ? ' · ' + s.bad + ' rusak' : '') : '+ Pasang periferal'}</button></td>`; } },
+                    { h: 'Model / Ket', r: txt('model') });
+            }
             else if (cat === 'HP/Tablet') cols.push({ h: 'CPU', r: txt('cpu') }, { h: 'RAM', r: txt('ram') }, { h: 'SSD', r: txt('ssd') }, { h: 'HDD', r: txt('hdd') }, { h: 'Model / Ket', r: txt('model') });
             else if (cat === 'All') cols.push({ h: 'Spesifikasi / Model', r: td('text-slate-600', i => esc([i.model, invSpecs(i)].filter(Boolean).join(' — '))) });
             else cols.push({ h: 'Spesifikasi / Model', r: txt('model') });
-            if (!['Mouse', 'Keyboard', 'Monitor'].includes(cat)) cols.push({ h: 'IP Address', r: (i) => { const ip = invClean(i.ip); return `<td class="${T} ${dupSet.has(ip) ? 'text-red-600 font-bold' : 'text-slate-700'}">${esc(ip)}</td>`; } });
+            if (cat === 'All' || INV_PC_SLOTS.includes(cat)) cols.push({ h: 'Posisi', r: (i) => `<td class="${T}">${invPosChip(i)}</td>` });
+            if (!['Mouse', 'Keyboard', 'Monitor'].concat(INV_PART_CATS).includes(cat)) cols.push({ h: 'IP Address', r: (i) => { const ip = invClean(i.ip); return `<td class="${T} ${dupSet.has(ip) ? 'text-red-600 font-bold' : 'text-slate-700'}">${esc(ip)}</td>`; } });
             cols.push({ h: 'Serial Number', r: txt('serial') }, { h: 'Tgl Beli', r: td('text-slate-700', i => esc(invDateText(i.buyDate))) });
-            cols.push({ h: 'Harga Beli', r: td('text-slate-700 text-right', i => Number(i.price) ? esc(invRp(i.price)) : '') });
+            cols.push(cat === 'PC'
+                ? { h: 'Harga Beli', r: td('text-slate-700 text-right', i => { const t = invPriceTotal(i), ps = invPartsPrice(i); return t ? esc(invRp(t)) + (ps ? `<div class="text-[10px] text-slate-400">dasar ${esc(invRp(i.price))} + part ${esc(invRp(ps))}</div>` : '') : ''; }) }
+                : { h: 'Harga Beli', r: td('text-slate-700 text-right', i => Number(i.price) ? esc(invRp(i.price)) : '') });
             cols.push({ h: 'Usia', r: (i) => { const a = invAge(i); return `<td class="${T}">${a ? `<span class="inv2-chip inv2-${a.level}" title="Umur pakai wajar ${a.lifeY} tahun (${esc(i.category || '')})">${a.label}${a.level === 'bad' ? ' · Tua' : ''}</span>` : '<span class="inv2-chip inv2-mute" title="Isi Tanggal Pembelian">—</span>'}</td>`; } });
             cols.push({ h: 'Garansi', r: (i) => { const w = invWarranty(i); return `<td class="${T}">${w ? `<span class="inv2-chip inv2-${w.level}" title="Garansi sampai ${esc(invDateText(i.warrantyEnd))}">${w.label}</span>` : '<span class="inv2-chip inv2-mute" title="Isi Garansi Sampai">—</span>'}</td>`; } });
             cols.push({ h: 'Servis', r: (i) => { const n = (i.services || []).length; return `<td class="${T}"><button type="button" onclick="openInvService(${i.id})" class="inv2-chip ${n ? 'inv2-warn' : 'inv2-mute'}" title="Buka riwayat servis">${n ? n + '× · ' + invRp(invSvcTotal(i)) : '+ Catat'}</button></td>`; } });
@@ -7114,9 +7208,9 @@
             const dups = invIpDupes(), dupSet = new Set(dups.map(d => d[0]));
             const kpi = document.getElementById('inv-kpi-cards');
             const ageBad = filtered.filter(i => (invAge(i) || {}).level === 'bad').length, wSoon = filtered.filter(i => (invWarranty(i) || {}).level === 'warn').length;
-            const totVal = filtered.reduce((s, i) => s + (Number(i.price) || 0), 0), totSvc = filtered.reduce((s, i) => s + invSvcTotal(i), 0);
+            const totVal = invListTotal(filtered), totSvc = filtered.reduce((s, i) => s + invSvcTotal(i), 0);
             if (kpi) kpi.innerHTML = [['Total Aset', filtered.length, 'text-slate-900'], ['Kondisi Baik', cnt('Baik'), 'text-emerald-700'], ['Perlu Servis', cnt('Perlu Servis'), 'text-amber-700'], ['Rusak', cnt('Rusak'), cnt('Rusak') ? 'text-red-600' : 'text-slate-400'], ['Sedang Dipinjam', invActiveLoans().length, invOverdueLoans().length ? 'text-red-600' : 'text-slate-900'], ['IP Ganda', dups.length, dups.length ? 'text-red-600' : 'text-slate-400'],
-                ['Perlu Peremajaan', ageBad, ageBad ? 'text-red-600' : 'text-slate-400'], ['Garansi ≤ ' + INV_WARN_DAYS + ' Hari', wSoon, wSoon ? 'text-amber-700' : 'text-slate-400'], ['Total Nilai Aset', invRp(totVal), 'text-slate-900', 1], ['Total Biaya Servis', invRp(totSvc), totSvc ? 'text-amber-700' : 'text-slate-400', 1]]
+                ['Part di Stok', invPartStock(scoped).length, 'text-emerald-700'], ['Part Rusak', invPartBad(scoped).length, invPartBad(scoped).length ? 'text-red-600' : 'text-slate-400'], ['Perlu Peremajaan', ageBad, ageBad ? 'text-red-600' : 'text-slate-400'], ['Garansi ≤ ' + INV_WARN_DAYS + ' Hari', wSoon, wSoon ? 'text-amber-700' : 'text-slate-400'], ['Total Nilai Aset', invRp(totVal), 'text-slate-900', 1], ['Total Biaya Servis', invRp(totSvc), totSvc ? 'text-amber-700' : 'text-slate-400', 1]]
                 .map(k => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60"><p class="text-[11px] font-medium text-slate-500">${k[0]}</p><p class="font-display font-extrabold ${k[3] ? 'text-base' : 'text-xl'} mt-1 ${k[2]}" ${k[3] ? 'style="line-height:1.75rem"' : ''}>${typeof k[1] === 'number' ? Number(k[1]).toLocaleString('id-ID') : k[1]}</p></div>`).join('');
             const chips = document.getElementById('inv-cat-chips');
             if (chips) chips.innerHTML = ['All', ...INV_CATS].map(c => { const n = c === 'All' ? scoped.length : scoped.filter(i => i.category === c).length; if (c !== 'All' && n === 0 && _invCat !== c) return ''; const on = _invCat === c;
@@ -7127,16 +7221,17 @@
             const badge = document.getElementById('sidebar-inventory-badge'); if (badge) badge.textContent = (state.inventory || []).length;
             const cols = invColumns(_invCat, dupSet);
             const head = document.getElementById('inv-head-row');
-            if (head) head.innerHTML = '<th class="py-2.5 px-3 border-r border-slate-200 text-center w-12">No</th>' + cols.map(c => `<th class="py-2.5 px-3 border-r border-slate-200">${c.h}</th>`).join('') + '<th class="admin-only py-2.5 px-3 text-center">Aksi</th>';
+            if (head) head.innerHTML = '<th class="admin-only py-2.5 px-3 border-r border-slate-200 text-center w-10"><input type="checkbox" id="inv-sel-all" onchange="invToggleAll(this.checked)" title="Pilih semua yang tampil"></th><th class="py-2.5 px-3 border-r border-slate-200 text-center w-12">No</th>' + cols.map(c => `<th class="py-2.5 px-3 border-r border-slate-200">${c.h}</th>`).join('') + '<th class="admin-only py-2.5 px-3 text-center">Aksi</th>';
             const tbody = document.getElementById('inv-table-body'); if (!tbody) return;
-            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${cols.length + 2}" class="py-8 text-center text-xs text-slate-400">Belum ada aset sesuai filter.</td></tr>`; return; }
-            tbody.innerHTML = filtered.map((i, idx) => `<tr class="hover:bg-slate-50/60"><td class="py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>${cols.map(c => c.r(i)).join('')}
+            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${cols.length + 3}" class="py-8 text-center text-xs text-slate-400">Belum ada aset sesuai filter.</td></tr>`; invAfterRender(filtered); return; }
+            tbody.innerHTML = filtered.map((i, idx) => `<tr class="hover:bg-slate-50/60 ${_invSel.has(String(i.id)) ? 'bg-amber-50' : ''}"><td class="admin-only py-2 px-3 border-r border-slate-200 text-center"><input type="checkbox" onchange="invToggleSel('${i.id}', this.checked)" ${_invSel.has(String(i.id)) ? 'checked' : ''}></td><td class="py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>${cols.map(c => c.r(i)).join('')}
                 <td class="admin-only py-2 px-3 text-center"><div class="inline-flex items-center gap-1">
-                    <button onclick="openInvHandover(${i.id})" class="text-slate-400 hover:text-emerald-600 p-1 cursor-pointer" title="Serah terima"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i></button>
+                    ${invActionBtns(i)}
                     <button onclick="openInvService(${i.id})" class="text-slate-400 hover:text-amber-600 p-1 cursor-pointer" title="Riwayat servis"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></button>
                     <button onclick="openInventoryModal(${i.id})" class="text-slate-400 hover:text-blue-600 p-1 cursor-pointer" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                     <button onclick="deleteInventory(${i.id})" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div></td></tr>`).join('');
+            invAfterRender(filtered);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -7155,7 +7250,7 @@
             const svcAll = list.flatMap(i => (i.services || []));
             const svcTotal = sum(svcAll, s => s.cost), svcYear = sum(svcAll.filter(s => String(s.date || '').startsWith(yr)), s => s.cost);
             const top = list.filter(i => (i.services || []).length).map(i => ({ i, n: i.services.length, v: invSvcTotal(i) })).sort((a, b) => b.v - a.v || b.n - a.n).slice(0, 5);
-            const topHtml = top.length ? top.map(t => { const pct = Number(t.i.price) ? Math.round(t.v / t.i.price * 100) : null; return `<div class="inv2-sub"><div class="inv2-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis"><button type="button" onclick="openInvService(${t.i.id})" style="cursor:pointer;font-weight:600;text-align:left;color:#0f172a">${esc(t.i.name)}</button> <span style="color:#94a3b8">${t.n}× servis</span></span><b>${invRp(t.v)}</b></div>${pct !== null ? `<div style="font-size:10px;color:${pct >= 50 ? '#b91c1c' : '#64748b'}">${pct}% dari harga beli${pct >= 50 ? ' — pertimbangkan peremajaan' : ''}</div>` : ''}</div>`; }).join('') : '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat servis tercatat.</p>';
+            const topHtml = top.length ? top.map(t => { const pct = invPriceTotal(t.i) ? Math.round(t.v / invPriceTotal(t.i) * 100) : null; return `<div class="inv2-sub"><div class="inv2-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis"><button type="button" onclick="openInvService(${t.i.id})" style="cursor:pointer;font-weight:600;text-align:left;color:#0f172a">${esc(t.i.name)}</button> <span style="color:#94a3b8">${t.n}× servis</span></span><b>${invRp(t.v)}</b></div>${pct !== null ? `<div style="font-size:10px;color:${pct >= 50 ? '#b91c1c' : '#64748b'}">${pct}% dari harga beli${pct >= 50 ? ' — pertimbangkan peremajaan' : ''}</div>` : ''}</div>`; }).join('') : '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat servis tercatat.</p>';
             const panel = (title, head, body) => `<div class="inv2-panel" style="padding:12px"><p style="font-size:11px;font-weight:700;color:#0f172a">${title}</p><p style="font-size:10px;color:#64748b;margin:2px 0 6px">${head}</p>${body}</div>`;
             box.innerHTML = `<div class="inv2-grid">`
                 + panel('Nilai aset per kategori', `Total ${invRp(total)}${noPrice ? ` · ${noPrice} aset belum diisi harga` : ''}`, rows(byCat, 'v'))
@@ -7175,10 +7270,10 @@
         function renderInvService() {
             const it = state.inventory.find(x => String(x.id) === String(_invSvcId)); if (!it) return;
             document.getElementById('inv-svc-title').textContent = 'Riwayat Servis — ' + it.name;
-            const meta = [it.category, it.user, it.branch ? invBranchLabel(it.branch) : '', Number(it.price) ? 'Harga beli ' + invRp(it.price) : ''].filter(Boolean);
+            const meta = [it.category, it.user, it.branch ? invBranchLabel(it.branch) : '', invPriceTotal(it) ? 'Harga beli ' + invRp(invPriceTotal(it)) : ''].filter(Boolean);
             document.getElementById('inv-svc-sub').textContent = meta.join(' • ');
             const list = [...(it.services || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-            const total = invSvcTotal(it), pct = Number(it.price) ? Math.round(total / it.price * 100) : null;
+            const total = invSvcTotal(it), pct = invPriceTotal(it) ? Math.round(total / invPriceTotal(it) * 100) : null;
             const rowsHtml = list.map(s => `<div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9">
                 <div style="min-width:0"><p style="font-size:11px;color:#64748b">${esc(invDateText(s.date))}</p><p style="font-size:12px;font-weight:600;color:#0f172a">${esc(s.issue || '')}</p>${s.action ? `<p style="font-size:11px;color:#64748b">${esc(s.action)}</p>` : ''}</div>
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><b style="font-size:12px">${invRp(s.cost)}</b><button type="button" onclick="deleteInvService(${s.id})" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Hapus catatan"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('');
@@ -7213,11 +7308,77 @@
             const it = state.inventory.find(x => x.id === id); if (!it) return;
             it.condition = v; refreshAllViews(true);
         }
+        function invSlotDefs(cat) {
+            const d = (c, label, n) => ({ c, label, n: n || 0, id: 'inv-slot-' + String(c).replace(/[^A-Za-z0-9]/g, '') + (n || '') });
+            if (cat === 'Laptop') return [d('Keyboard', 'Keyboard eksternal'), d('Mouse', 'Mouse eksternal'), d('Monitor', 'Monitor eksternal')];
+            return [d('Processor', 'CPU (Processor)'), d('Motherboard', 'Motherboard'), d('RAM', 'RAM Slot 1', 1), d('RAM', 'RAM Slot 2', 2), d('SSD', 'SSD'), d('HDD', 'HDD'), d('PSU', 'PSU'), d('Casing', 'Casing'), d('Keyboard', 'Keyboard'), d('Mouse', 'Mouse'), d('Monitor', 'Monitor')];
+        }
+        // Part yang sedang terpasang di tiap slot (RAM: modul ke-1 untuk Slot 1, ke-2 untuk Slot 2).
+        function invSlotCurrent(host) {
+            const out = {}; if (!host || host.id == null) return out;
+            const parts = invPcParts(host);
+            invSlotDefs(host.category).forEach(df => { out[df.id] = parts.filter(p => p.category === df.c)[df.n === 2 ? 1 : 0] || null; });
+            return out;
+        }
+        // Pindah kategori PC <-> Laptop: part yang tidak didukung dilepas ke stok; spesifikasi part internal disalin jadi teks laptop.
+        function invHostConvert(i, val) {
+            const keep = INV_HOSTS.includes(val) ? invSlotsFor({ category: val }) : [];
+            if (val === 'Laptop') {
+                const sp = invPcSpec(i), rams = invPcParts(i).filter(p => p.category === 'RAM').map(invPartSpec).filter(Boolean);
+                ['cpu', 'ssd', 'hdd'].forEach(k => { if (!invClean(i[k]) && sp[k]) i[k] = sp[k]; });
+                if (!invClean(i.ram) && rams[0]) i.ram = rams[0]; if (!invClean(i.ram2) && rams[1]) i.ram2 = rams[1];
+            }
+            invPcParts(i).filter(p => !keep.includes(p.category)).forEach(p => invReleasePart(p, i, 'Stok', 'Kategori diubah ke ' + val));
+        }
+        // Dropdown komponen untuk PC/Laptop, saat tambah maupun edit. Pilihan: part terpasang saat ini + stok cabang yang sama (belum terpasang, tidak rusak).
+        function invRenderPcSlots() {
+            const box = document.getElementById('inv-pc-slots'); if (!box) return;
+            const cat = document.getElementById('inv-category').value, editId = document.getElementById('inv-edit-id').value;
+            const saved = editId ? invFind(editId) : null;
+            if (!INV_HOSTS.includes(cat) || (saved && saved.category !== cat)) { box.classList.add('hidden'); return; }
+            const branch = document.getElementById('inv-branch').value, host = { category: cat, branch };
+            const cur = saved ? invSlotCurrent(saved) : {};
+            const prev = {}; box.querySelectorAll('select').forEach(el => { prev[el.id] = el.value; });
+            document.getElementById('inv-pc-slots-title').textContent = cat === 'Laptop' ? (saved ? 'Periferal Eksternal' : 'Periferal Eksternal dari Stok (opsional)') : (saved ? 'Komponen PC' : 'Komponen PC dari Stok (opsional)');
+            document.getElementById('inv-pc-slots-hint').textContent = saved
+                ? `Terisi dengan part yang terpasang. Pilih part stok cabang ${invBranchLabel(branch)} untuk mengganti (part lama kembali ke stok), atau kosongkan untuk melepas. Tandai rusak lewat tombol Komponen.`
+                : `Hanya part stok cabang ${invBranchLabel(branch)} yang belum terpasang dan tidak rusak. Kosongkan bila belum ada; bisa dipasang nanti lewat tombol Komponen.`;
+            const defs = invSlotDefs(cat);
+            document.getElementById('inv-pc-slots-grid').innerHTML = defs.map(df => {
+                const c = cur[df.id], opts = invStockOpts(df.c, host);
+                const curOpt = c ? `<option value="${c.id}">${esc(c.name)}${c.serial ? ' • SN ' + esc(c.serial) : ''} (terpasang)</option>` : '';
+                const empty = c ? '— Lepas / kosongkan —' : (opts ? '— Tidak dipasang —' : '— Stok ' + esc(df.c) + ' kosong —');
+                return `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">${esc(df.label)}</label><select id="${df.id}" onchange="invUpdatePcPriceHint()" class="bg-white w-full px-3 py-2 text-xs rounded-xl border border-slate-300"><option value="">${empty}</option>${curOpt}${opts}</select></div>`;
+            }).join('');
+            defs.forEach(df => {
+                const el = document.getElementById(df.id); if (!el) return;
+                const want = prev[df.id] !== undefined ? prev[df.id] : (cur[df.id] ? String(cur[df.id].id) : '');
+                if ([...el.options].some(o => o.value === want)) el.value = want;
+            });
+            box.classList.remove('hidden'); invUpdatePcPriceHint();
+        }
+        function invUpdatePcPriceHint() {
+            const hint = document.getElementById('inv-price-hint'), lbl = document.getElementById('inv-price-lbl'); if (!hint || !lbl) return;
+            if (document.getElementById('inv-category').value !== 'PC') { hint.classList.add('hidden'); lbl.textContent = 'Harga Beli (Rp)'; return; }
+            lbl.textContent = 'Harga Dasar / Biaya Rakit PC (Rp)';
+            const box = document.getElementById('inv-pc-slots'), editId = document.getElementById('inv-edit-id').value, saved = editId ? invFind(editId) : null;
+            let parts = [];
+            if (box && !box.classList.contains('hidden')) parts = [...box.querySelectorAll('select')].map(el => el.value ? invFind(el.value) : null).filter(Boolean);
+            else if (saved && saved.category === 'PC') parts = invPcParts(saved);
+            const ps = parts.reduce((x, p) => x + (Number(p.price) || 0), 0), base = invParseMoney(document.getElementById('inv-price').value);
+            hint.textContent = `Total harga PC otomatis: ${invRp(base + ps)} (dasar ${invRp(base)} + ${parts.length} part ${invRp(ps)}). Isi harga dasar hanya untuk biaya rakit atau harga di luar part; part tanpa harga dihitung Rp 0.`;
+            hint.classList.remove('hidden');
+        }
         function invToggleSpecs() {
             const c = document.getElementById('inv-category').value;
-            document.getElementById('inv-spec-group').classList.toggle('hidden', !['PC/Laptop', 'HP/Tablet'].includes(c));
-            document.getElementById('inv-mb-wrap').classList.toggle('hidden', c !== 'PC/Laptop');
+            document.getElementById('inv-spec-group').classList.toggle('hidden', !['Laptop', 'HP/Tablet'].includes(c));
+            document.getElementById('inv-ram2-wrap').classList.toggle('hidden', c !== 'Laptop');
+            document.getElementById('inv-ram-lbl').textContent = c === 'Laptop' ? 'RAM Slot 1' : 'RAM';
+            document.getElementById('inv-mb-wrap').classList.add('hidden');
             document.getElementById('inv-model').placeholder = INV_MODEL_HINT[c] || '';
+            const part = INV_PART_CATS.includes(c);
+            ['inv-user', 'inv-division', 'inv-ip'].forEach(id => { const el = document.getElementById(id); if (el && el.parentElement) el.parentElement.style.display = part ? 'none' : ''; });
+            invRenderPcSlots(); invUpdatePcPriceHint();
         }
         function invFillSelects() {
             const g = (id) => document.getElementById(id);
@@ -7235,11 +7396,12 @@
             g('modal-inventory-title').textContent = it ? 'Edit Aset' : 'Tambah Aset';
             g('inv-edit-id').value = it ? it.id : '';
             const defBranch = state.branch !== 'All' ? state.branch : ((state.branches || [])[0] || {}).code || '';
-            const v = it || { category: _invCat !== 'All' ? _invCat : 'PC/Laptop', branch: defBranch, condition: 'Baik' };
-            g('inv-name').value = v.name || ''; g('inv-category').value = v.category || 'PC/Laptop'; g('inv-user').value = v.user || ''; g('inv-division').value = v.division || '';
+            const v = it || { category: _invCat !== 'All' ? _invCat : 'PC', branch: defBranch, condition: 'Baik' };
+            g('inv-name').value = v.name || ''; g('inv-category').value = v.category || 'PC'; g('inv-user').value = v.user || ''; g('inv-division').value = v.division || '';
             g('inv-branch').value = v.branch || defBranch; g('inv-condition').value = v.condition || 'Baik';
-            g('inv-cpu').value = v.cpu || ''; g('inv-ram').value = v.ram || ''; g('inv-ssd').value = v.ssd || ''; g('inv-hdd').value = v.hdd || ''; g('inv-mb').value = v.motherboard || '';
+            g('inv-cpu').value = v.cpu || ''; g('inv-ram').value = v.ram || ''; g('inv-ram2').value = v.ram2 || ''; g('inv-ssd').value = v.ssd || ''; g('inv-hdd').value = v.hdd || ''; g('inv-mb').value = v.motherboard || '';
             g('inv-ip').value = v.ip || ''; g('inv-model').value = v.model || ''; g('inv-serial').value = v.serial || ''; g('inv-buydate').value = /^\d{4}-\d{2}-\d{2}$/.test(v.buyDate || '') ? v.buyDate : ''; g('inv-notes').value = v.notes || ''; g('inv-price').value = Number(v.price) ? String(v.price) : ''; g('inv-warranty').value = INV_ISO.test(v.warrantyEnd || '') ? v.warrantyEnd : '';
+            document.getElementById('inv-pc-slots-grid').innerHTML = '';
             invToggleSpecs(); invEnsureIpButton(); openModal('modal-inventory');
         }
         function handleSaveInventory(e) {
@@ -7248,20 +7410,53 @@
             const g = (id) => document.getElementById(id).value.trim();
             const editId = g('inv-edit-id');
             const p = { name: g('inv-name'), category: g('inv-category'), user: g('inv-user'), division: g('inv-division'), branch: g('inv-branch'), condition: g('inv-condition'),
-                cpu: g('inv-cpu'), ram: g('inv-ram'), ssd: g('inv-ssd'), hdd: g('inv-hdd'), motherboard: g('inv-mb'), ip: g('inv-ip'), serial: g('inv-serial'), model: g('inv-model'), buyDate: g('inv-buydate'), notes: g('inv-notes'), price: invParseMoney(g('inv-price')), warrantyEnd: g('inv-warranty') };
-            ['cpu', 'ram', 'ssd', 'hdd', 'motherboard', 'ip', 'serial', 'model'].forEach(k => { p[k] = invClean(p[k]); });
-            if (!['PC/Laptop', 'HP/Tablet'].includes(p.category)) { p.cpu = p.ram = p.ssd = p.hdd = ''; }
-            if (p.category !== 'PC/Laptop') p.motherboard = '';
+                cpu: g('inv-cpu'), ram: g('inv-ram'), ram2: g('inv-ram2'), ssd: g('inv-ssd'), hdd: g('inv-hdd'), motherboard: g('inv-mb'), ip: g('inv-ip'), serial: g('inv-serial'), model: g('inv-model'), buyDate: g('inv-buydate'), notes: g('inv-notes'), price: invParseMoney(g('inv-price')), warrantyEnd: g('inv-warranty') };
+            ['cpu', 'ram', 'ram2', 'ssd', 'hdd', 'motherboard', 'ip', 'serial', 'model'].forEach(k => { p[k] = invClean(p[k]); });
+            if (!['PC', 'Laptop', 'HP/Tablet'].includes(p.category)) { p.cpu = p.ram = p.ssd = p.hdd = ''; }
+            if (p.category !== 'Laptop') p.ram2 = '';
+            if (p.category !== 'PC') p.motherboard = '';
+            if (INV_PART_CATS.includes(p.category)) { p.user = ''; p.division = ''; p.ip = ''; }
+            const slotBox = document.getElementById('inv-pc-slots');
+            const slotSel = (slotBox && !slotBox.classList.contains('hidden') && INV_HOSTS.includes(p.category))
+                ? invSlotDefs(p.category).map(df => { const el = document.getElementById(df.id); return el ? { df, v: el.value } : null; }).filter(Boolean) : [];
+            const picked = slotSel.filter(x => x.v);
+            if (new Set(picked.map(x => x.v)).size !== picked.length) { showToast('Part yang sama dipilih di dua slot. Pilih modul yang berbeda.'); return; }
+            const picks = editId ? [] : picked.map(x => invFind(x.v)).filter(Boolean);
             const dupIp = p.ip && state.inventory.find(x => String(x.id) !== String(editId) && invClean(x.ip) === p.ip);
             if (dupIp) { const k = p.ip + '|' + editId; if (window.__invDupOk !== k) { window.__invDupOk = k; showToast(`IP ${p.ip} sudah dipakai ${dupIp.name}. Klik Simpan lagi bila memang benar.`); return; } }
-            if (editId) { const idx = state.inventory.findIndex(x => String(x.id) === String(editId)); if (idx !== -1) state.inventory[idx] = { ...state.inventory[idx], ...p }; showToast('Aset berhasil diperbarui!'); }
-            else { state.inventory.push({ id: uid(), ...p }); showToast('Aset baru berhasil disimpan!'); }
+            if (editId) {
+                const idx = state.inventory.findIndex(x => String(x.id) === String(editId)); let swaps = 0, branchMsg = '';
+                if (idx !== -1) {
+                    const old = state.inventory[idx];
+                    if (old.branch && p.branch && p.branch !== old.branch) {
+                        const why = invTransferBlock(old);
+                        if (why) { p.branch = old.branch; branchMsg = 'Cabang tidak diubah: ' + why; }
+                        else invMoveBranch(old, p.branch, { date: todayStr(), note: 'Diubah lewat Edit Aset' });
+                    }
+                    if (invIsHost(old) && old.category !== p.category) { invHostConvert(old, p.category); ['cpu', 'ram', 'ram2', 'ssd', 'hdd'].forEach(k => { if (!p[k] && invClean(old[k])) p[k] = old[k]; }); }
+                    const curMap = (slotSel.length && old.category === p.category) ? invSlotCurrent(old) : {};
+                    state.inventory[idx] = { ...old, ...p };
+                    const host = state.inventory[idx];
+                    const changes = slotSel.filter(x => { const c = curMap[x.df.id]; return (c ? String(c.id) : '') !== x.v; });
+                    changes.forEach(x => { const c = curMap[x.df.id]; if (c) { invReleasePart(c, host, 'Stok', 'Diganti lewat Edit Aset'); swaps++; } });
+                    changes.forEach(x => { if (x.v) { const np = invFind(x.v); if (np && invInstallPart(np, host, 'Dipasang lewat Edit Aset')) swaps++; } });
+                }
+                showToast((branchMsg ? branchMsg + ' ' : '') + (swaps ? `Aset diperbarui, ${swaps} perubahan komponen.` : 'Aset berhasil diperbarui!'));
+            }
+            else {
+                const nid = uid(), host = { id: nid, ...p }; state.inventory.push(host);
+                let ok = 0; picks.forEach(part => { if (invInstallPart(part, host, 'Dipasang saat aset dibuat')) ok++; });
+                showToast(ok ? `Aset baru disimpan, ${ok} part dipasang dari stok.` : 'Aset baru berhasil disimpan!');
+                if (p.category === 'PC' && !picks.length) window.__invNewPc = nid;
+            }
             closeModal('modal-inventory'); refreshAllViews(true);
+            if (window.__invNewPc) { const n = window.__invNewPc; window.__invNewPc = null; setTimeout(() => openInvParts(n), 250); } // langsung pilih komponen dari stok
         }
         function deleteInventory(id) {
             if (!requireAdminAction()) return;
             const it = state.inventory.find(x => x.id === id);
             requestDeleteConfirmation(it ? `Aset "${it.name}" (${it.user || 'tanpa pengguna'}) akan dihapus.` : 'Aset ini akan dihapus.', () => {
+                (state.inventory || []).forEach(p => { if (p.installedIn && String(p.installedIn) === String(id)) invReleasePart(p, it, 'Stok', 'PC dihapus'); });
                 state.inventory = state.inventory.filter(x => x.id !== id); refreshAllViews(true); showToast('Aset dihapus.');
             });
         }
@@ -7309,6 +7504,340 @@
         const INV_BTN = 'class="px-4 py-2 rounded-xl text-xs font-semibold bg-honda-red text-white hover:bg-honda-darkred cursor-pointer"';
         const INV_BTN2 = 'class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"';
         const invV = (id) => (document.getElementById(id)?.value || '').trim();
+
+        // =====================================================================
+        // KOMPONEN PC: part (RAM, Processor, SSD, HDD, Motherboard, PSU) sebagai aset stok sendiri
+        // =====================================================================
+        let _invPcId = null, _invPlaceId = null;
+        const invSlug = (c) => String(c).replace(/[^A-Za-z0-9]/g, '');
+        const invFind = (id) => (state.inventory || []).find(x => String(x.id) === String(id));
+        function invHist(p, action, pc, note) { p.partHistory = [...(p.partHistory || []), { id: uid(), date: todayStr(), action, pcId: pc ? pc.id : '', pcName: pc ? pc.name : '', note: note || '' }]; }
+        function invInstallPart(p, pc, note) {
+            if (!invUsable(p)) { showToast(`${p.name} berkondisi ${p.condition}, tidak bisa dipasang.`); return false; }
+            if (p.installedIn) { showToast(`${p.name} masih terpasang di PC lain. Lepas dulu.`); return false; }
+            if (!invSlotsFor(pc).includes(p.category)) { showToast(`${pc.category} tidak bisa dipasangi ${p.category}.`); return false; }
+            if (p.category === 'RAM' && invPcParts(pc).filter(x => x.category === 'RAM').length >= INV_RAM_MAX) { showToast(`Slot RAM ${pc.name} sudah penuh (maksimal ${INV_RAM_MAX} modul).`); return false; }
+            p.installedIn = pc.id; if (pc.branch) p.branch = pc.branch; invHist(p, 'pasang', pc, note); return true;
+        }
+        function invReleasePart(p, pc, result, note) { p.installedIn = ''; if (result === 'Rusak') p.condition = 'Rusak'; invHist(p, result === 'Rusak' ? 'rusak' : 'lepas', pc, note); }
+        const INV_HIST_LABEL = { pasang: 'dipasang', lepas: 'dilepas ke stok', rusak: 'rusak & dilepas' };
+        // Stok untuk dropdown: belum terpasang, tidak rusak/tidak dipakai, tidak sedang dipinjam/dipakai orang, dan satu cabang dengan PC/Laptop.
+        const invSameBranch = (p, pc) => !pc || !pc.branch || !p.branch || p.branch === pc.branch;
+        const invStockOf = (cat, pc) => {
+            const loaned = new Set((typeof invActiveLoans === 'function' ? invActiveLoans() : []).map(l => String(l.itemId)));
+            return (state.inventory || []).filter(p => p.category === cat && !p.installedIn && invUsable(p) && (invIsPart(p) || (!p.user && !loaned.has(String(p.id)))) && invSameBranch(p, pc))
+                .sort((a, b) => (b.branch === pc?.branch) - (a.branch === pc?.branch));
+        };
+        const invStockOpts = (cat, pc) => invStockOf(cat, pc).map(p => `<option value="${p.id}">${esc(p.name)}${p.serial ? ' • SN ' + esc(p.serial) : ''}${p.branch ? ' • ' + esc(invBranchLabel(p.branch)) : ''}</option>`).join('');
+        function openInvParts(id) {
+            if (!requireAdminAction()) return;
+            _invPcId = id; invEnsureModal('modal-inv-parts', 'Komponen PC', true); renderInvParts(); openModal('modal-inv-parts');
+        }
+        function renderInvParts() {
+            const pc = invFind(_invPcId), body = document.getElementById('modal-inv-parts-body'); if (!pc || !body) return;
+            const parts = invPcParts(pc);
+            const sec = invSlotsFor(pc).map(cat => {
+                const inst = parts.filter(p => p.category === cat), slug = invSlug(cat), stockOpts = invStockOpts(cat, pc);
+                const rows = inst.map(p => `<div class="inv2-row inv2-sub" style="align-items:center;gap:8px"><span style="min-width:0"><b>${esc(p.name)}</b> <span style="color:#64748b">${esc(p.model || '')}</span> <span class="inv2-chip ${p.condition === 'Rusak' ? 'inv2-bad' : (p.condition === 'Perlu Servis' ? 'inv2-warn' : 'inv2-ok')}">${esc(p.condition || 'Baik')}</span>${p.serial ? '<br><span style="color:#94a3b8">SN ' + esc(p.serial) + '</span>' : ''}</span>
+                    <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                        <select id="inv-rep-${p.id}" style="font-size:11px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:8px;max-width:190px"><option value="">Ganti dengan stok...</option>${stockOpts}</select>
+                        <select id="inv-repold-${p.id}" style="font-size:11px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:8px"><option value="Rusak">Part lama: rusak</option><option value="Stok">Part lama: ke stok</option></select>
+                        <button type="button" onclick="invPartReplace(${p.id})" class="inv2-chip inv2-warn">Ganti</button>
+                        <button type="button" onclick="invPartRemove(${p.id}, 'Stok')" class="inv2-chip inv2-mute">Lepas</button>
+                        <button type="button" onclick="invPartRemove(${p.id}, 'Rusak')" class="inv2-chip inv2-bad">Rusak</button></span></div>`).join('');
+                const ramFull = cat === 'RAM' && inst.length >= INV_RAM_MAX;
+                const add = ramFull ? `<p style="font-size:10px;color:#94a3b8;margin-top:4px">Slot RAM penuh (${INV_RAM_MAX} modul). Lepas atau ganti salah satu bila perlu.</p>` : stockOpts ? `<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><select id="inv-add-${slug}" style="font-size:11px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:8px;max-width:320px"><option value="">Pasang ${esc(cat)} dari stok...</option>${stockOpts}</select><button type="button" onclick="invPartInstall('${cat}')" class="inv2-chip inv2-ok">Pasang</button></div>` : `<p style="font-size:10px;color:#94a3b8;margin-top:4px">Stok ${esc(cat)} kosong. Tambahkan dulu lewat Tambah Aset, kategori ${esc(cat)}.</p>`;
+                return `<div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700">${esc(cat)} <span style="color:#94a3b8;font-weight:400">(${inst.length}${cat === 'RAM' ? '/' + INV_RAM_MAX : ''} terpasang)</span></p>${rows || '<p style="font-size:11px;color:#94a3b8">Belum ada yang terpasang.</p>'}${add}</div>`;
+            }).join('');
+            const legacy = pc.category === 'Laptop' ? [] : ['cpu', 'ram', 'ssd', 'hdd', 'motherboard'].filter(k => invClean(pc[k]));
+            const hist = (state.inventory || []).flatMap(p => (p.partHistory || []).filter(h => String(h.pcId) === String(pc.id)).map(h => ({ ...h, part: p.name, cat: p.category })))
+                .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id - a.id)).slice(0, 12);
+            body.innerHTML = `<p style="font-size:12px"><b>${esc(pc.name)}</b> <span style="color:#64748b">• ${esc(pc.user || 'tanpa pengguna')}${pc.division ? ' (' + esc(pc.division) + ')' : ''} • ${esc(invBranchLabel(pc.branch))} • ${parts.length} part terpasang</span></p>
+                ${pc.category === 'Laptop' ? '<p style="font-size:11px;color:#64748b">Laptop dicatat sebagai satu unit: CPU, RAM (2 slot), SSD, dan HDD diisi lewat Edit Aset. Di sini hanya periferal eksternal (keyboard, mouse, monitor).</p>' : ''}
+                ${legacy.length ? `<div class="inv2-panel" style="padding:10px 12px;background:#fffbeb"><p style="font-size:11px;color:#92400e">Spesifikasi lama (teks) masih tercatat: <b>${legacy.map(k => esc(invClean(pc[k]))).join(' • ')}</b>. Ubah menjadi part terpasang? Teksnya dipindah menjadi part baru di stok dan terpasang di PC ini (hanya untuk kategori yang belum punya part).</p><button type="button" onclick="invPartsFromText(${pc.id})" class="inv2-chip inv2-warn" style="margin-top:4px">Buat part dari spesifikasi lama</button></div>` : ''}
+                ${sec}
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat perubahan komponen</p>${hist.map(h => `<div class="inv2-row inv2-sub"><span><b>${esc(h.part)}</b> ${INV_HIST_LABEL[h.action] || esc(h.action)}${h.note ? ' <span style="color:#94a3b8">· ' + esc(h.note) + '</span>' : ''}</span><span style="color:#94a3b8">${esc(invDateText(h.date))}</span></div>`).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat.</p>'}</div>`;
+        }
+        function invPartInstall(cat) {
+            if (!requireAdminAction()) return;
+            const pc = invFind(_invPcId), sel = document.getElementById('inv-add-' + invSlug(cat)), p = sel && sel.value ? invFind(sel.value) : null;
+            if (!pc || !p) { showToast('Pilih part dari stok dulu.'); return; }
+            if (invInstallPart(p, pc, '')) { refreshAllViews(true); renderInvParts(); showToast(`${p.name} dipasang di ${pc.name}.`); }
+        }
+        function invPartRemove(pid, result) {
+            if (!requireAdminAction()) return;
+            const p = invFind(pid), pc = p ? invFind(p.installedIn) : null; if (!p) return;
+            invReleasePart(p, pc, result, ''); refreshAllViews(true); if (document.getElementById('modal-inv-parts-body')) renderInvParts();
+            showToast(result === 'Rusak' ? `${p.name} ditandai rusak dan dilepas.` : `${p.name} dilepas ke stok.`);
+        }
+        function invPartReplace(pid) {
+            if (!requireAdminAction()) return;
+            const p = invFind(pid), pc = invFind(_invPcId), sel = document.getElementById('inv-rep-' + pid), np = sel && sel.value ? invFind(sel.value) : null;
+            if (!p || !pc) return;
+            if (!np) { showToast('Pilih part pengganti dari stok dulu.'); return; }
+            const old = document.getElementById('inv-repold-' + pid).value;
+            if (!invInstallPart(np, pc, 'Menggantikan ' + p.name)) return;
+            invReleasePart(p, pc, old, 'Diganti dengan ' + np.name);
+            refreshAllViews(true); renderInvParts(); showToast(`${p.name} diganti ${np.name}.`);
+        }
+        function invPartsFromText(pcId) {
+            if (!requireAdminAction()) return;
+            const pc = invFind(pcId); if (!pc) return;
+            let n = 0;
+            [['cpu', 'Processor'], ['ram', 'RAM'], ['ssd', 'SSD'], ['hdd', 'HDD'], ['motherboard', 'Motherboard']].forEach(([k, cat]) => {
+                const t = invClean(pc[k]); if (!t || invPcParts(pc).some(p => p.category === cat)) return;
+                const part = { id: uid(), name: `${cat} ${t}`, category: cat, model: t, branch: pc.branch || '', condition: 'Baik', buyDate: pc.buyDate || '', notes: 'Dibuat dari spesifikasi lama ' + pc.name, installedIn: pc.id, user: '', division: '', ip: '', serial: '', partHistory: [] };
+                invHist(part, 'pasang', pc, 'Dari spesifikasi lama'); state.inventory.push(part); pc[k] = ''; n++;
+            });
+            if (!n) { showToast('Tidak ada spesifikasi teks yang bisa diubah (atau part kategori itu sudah terpasang).'); return; }
+            refreshAllViews(true); renderInvParts(); showToast(`${n} part dibuat dari spesifikasi lama dan dipasang di ${pc.name}.`);
+        }
+        // ---- pasang / lepas dari sisi part ----
+        function openInvPlace(id) {
+            if (!requireAdminAction()) return;
+            _invPlaceId = id; invEnsureModal('modal-inv-place', 'Pasang / Lepas Part', false); renderInvPlace(); openModal('modal-inv-place');
+        }
+        function renderInvPlace() {
+            const p = invFind(_invPlaceId), body = document.getElementById('modal-inv-place-body'); if (!p || !body) return;
+            const pc = p.installedIn ? invFind(p.installedIn) : null;
+            const pcs = (state.inventory || []).filter(x => invIsHost(x) && invSlotsFor(x).includes(p.category) && invSameBranch(p, x)).sort((a, b) => (b.branch === p.branch) - (a.branch === p.branch));
+            const hist = [...(p.partHistory || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id - a.id)).slice(0, 10);
+            body.innerHTML = `<p style="font-size:12px"><b>${esc(p.name)}</b> <span style="color:#64748b">• ${esc(p.category)} ${esc(p.model || '')} ${p.serial ? '• SN ' + esc(p.serial) : ''}</span> ${invPosChip(p)}</p>
+                ${p.installedIn ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="invPlaceRemove('Stok')" class="inv2-chip inv2-mute">Lepas ke stok</button><button type="button" onclick="invPlaceRemove('Rusak')" class="inv2-chip inv2-bad">Tandai rusak &amp; lepas</button></div>`
+                    : (invUsable(p) ? `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="inv-place-pc" ${INV_FIELD} style="max-width:380px"><option value="">Pilih PC/Laptop...</option>${pcs.map(x => `<option value="${x.id}">${esc(x.name)} (${esc(x.category)})${x.user ? ' • ' + esc(x.user) : ''}</option>`).join('')}</select><button type="button" onclick="invPlaceInstall()" ${INV_BTN}>Pasang</button></div>` : `<p style="font-size:11px;color:#b91c1c">Berkondisi ${esc(p.condition)}: ubah kondisi menjadi Baik di tabel bila sudah diperbaiki.</p>`)}
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat part ini</p>${hist.map(h => `<div class="inv2-row inv2-sub"><span>${INV_HIST_LABEL[h.action] || esc(h.action)}${h.pcName ? ' · ' + esc(h.pcName) : ''}${h.note ? ' <span style="color:#94a3b8">· ' + esc(h.note) + '</span>' : ''}</span><span style="color:#94a3b8">${esc(invDateText(h.date))}</span></div>`).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat.</p>'}</div>`;
+        }
+        function invPlaceInstall() {
+            if (!requireAdminAction()) return;
+            const p = invFind(_invPlaceId), pc = invFind(invV('inv-place-pc'));
+            if (!pc) { showToast('Pilih PC/Laptop tujuan.'); return; }
+            if (invInstallPart(p, pc, '')) { refreshAllViews(true); renderInvPlace(); showToast(`${p.name} dipasang di ${pc.name}.`); }
+        }
+        function invPlaceRemove(result) { invPartRemove(_invPlaceId, result); renderInvPlace(); }
+
+        // =====================================================================
+        // PILIH SEMUA & AKSI MASSAL (INVENTARIS)
+        // =====================================================================
+        const _invSel = new Set();
+        function invAfterRender(filtered) {
+            const ids = new Set((state.inventory || []).map(x => String(x.id)));
+            [..._invSel].forEach(id => { if (!ids.has(id)) _invSel.delete(id); });
+            const all = document.getElementById('inv-sel-all');
+            if (all) { const n = filtered.filter(i => _invSel.has(String(i.id))).length; all.checked = filtered.length > 0 && n === filtered.length; all.indeterminate = n > 0 && n < filtered.length; }
+            invRenderSelBar(filtered);
+        }
+        function invToggleSel(id, on) { if (on) _invSel.add(String(id)); else _invSel.delete(String(id)); renderInventory(); }
+        function invToggleAll(on) { getFilteredInventory().forEach(i => { if (on) _invSel.add(String(i.id)); else _invSel.delete(String(i.id)); }); renderInventory(); }
+        function invSelectEverything() { invScoped().forEach(i => _invSel.add(String(i.id))); renderInventory(); }
+        function invClearSel() { _invSel.clear(); renderInventory(); }
+        function invTrash() {
+            try { const t = JSON.parse(localStorage.getItem('hb_inv_trash') || 'null'); if (!t || !Array.isArray(t.items) || !t.items.length) return null; if (Date.now() - new Date(t.at).getTime() > 14 * 86400000) return null; return t; } catch (_) { return null; }
+        }
+        function invRenderSelBar(filtered) {
+            const bar = document.getElementById('inv-sel-bar'); if (!bar) return;
+            const n = _invSel.size, trash = state.isAdmin ? invTrash() : null;
+            if (!state.isAdmin || (!n && !trash)) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+            bar.classList.remove('hidden');
+            const scoped = invScoped(), fsel = filtered.filter(i => _invSel.has(String(i.id))).length, allSel = scoped.length > 0 && scoped.every(i => _invSel.has(String(i.id)));
+            const sel = (field, ph, arr) => `<select onchange="invBulkSet('${field}', this.value)" style="font-size:11px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:8px;background:#fff"><option value="">${ph}</option>${arr.map(v => `<option value="${esc(v[0])}">${esc(v[1])}</option>`).join('')}</select>`;
+            bar.innerHTML = (n ? `<div class="inv2-panel" style="padding:10px 12px;background:#fffbeb;margin-bottom:6px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px"><b>${n} aset dipilih</b>
+                ${(filtered.length > 0 && fsel === filtered.length && !allSel) ? `<button type="button" class="inv2-chip inv2-warn" onclick="invSelectEverything()">Pilih semua ${scoped.length} aset (semua kategori)</button>` : ''}
+                <button type="button" class="inv2-chip inv2-mute" onclick="invClearSel()">Batalkan pilihan</button>
+                ${sel('condition', 'Ubah kondisi...', INV_COND.map(v => [v, v]))}${sel('branch', 'Ubah cabang...', (state.branches || []).map(b => [b.code, b.label || b.code]))}${sel('category', 'Ubah kategori...', INV_CATS.map(v => [v, v]))}${sel('division', 'Ubah divisi pengguna...', INV_DIVS.map(v => [v, v]))}
+                <button type="button" class="inv2-chip inv2-bad" onclick="invBulkDeleteOpen()">Hapus terpilih</button></div></div>` : '')
+                + (trash ? `<div style="font-size:11px;color:#475569;margin-bottom:6px">Penghapusan massal terakhir: ${trash.items.length} aset (${esc(invDateText(String(trash.at).slice(0, 10)))}). <button type="button" class="inv2-chip inv2-ok" onclick="invTrashRestore()">Pulihkan</button> <button type="button" class="inv2-chip inv2-mute" onclick="invTrashDrop()">Buang cadangan</button></div>` : '');
+        }
+        function invBulkSet(field, val) {
+            if (!val || !_invSel.size || !requireAdminAction()) return;
+            const items = (state.inventory || []).filter(i => _invSel.has(String(i.id))); if (!items.length) return;
+            if (field === 'category') {
+                items.forEach(i => {
+                    if (invIsHost(i) && val !== i.category) invHostConvert(i, val);
+                    if (i.installedIn && !INV_PC_SLOTS.includes(val)) invReleasePart(i, invFind(i.installedIn), 'Stok', 'Kategori diubah');
+                    i.category = val;
+                });
+            } else if (field === 'branch') {
+                const date = todayStr();
+                items.forEach(i => { if (i.branch !== val && !invTransferBlock(i)) invMoveBranch(i, val, { date, note: 'Mutasi massal' }); });
+                const left = items.filter(i => i.branch !== val).length;
+                refreshAllViews(true); showToast(`${items.length - left} aset dimutasi ke ${invBranchLabel(val)} (komponen terpasang ikut pindah)${left ? ', ' + left + ' dilewati karena terpasang di PC lain atau sedang dipinjam' : ''}.`); return;
+            } else items.forEach(i => { i[field] = val; });
+            refreshAllViews(true); showToast(`${items.length} aset diperbarui.`);
+        }
+        function invBulkDeleteOpen() {
+            if (!requireAdminAction() || !_invSel.size) return;
+            const items = (state.inventory || []).filter(i => _invSel.has(String(i.id)));
+            const byCat = {}; items.forEach(i => { const c = i.category || 'Lainnya'; byCat[c] = (byCat[c] || 0) + 1; });
+            const loans = invActiveLoans().filter(l => items.some(i => String(i.id) === String(l.itemId))).length;
+            const kids = items.filter(i => invIsHost(i)).reduce((a, pc) => a + invPcParts(pc).filter(p => !_invSel.has(String(p.id))).length, 0);
+            const body = invEnsureModal('modal-inv-bulkdel', 'Hapus Aset Terpilih', false);
+            body.innerHTML = `<p style="font-size:13px"><b style="color:#b91c1c">${items.length} aset</b> akan dihapus dari inventaris.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(byCat).map(([c, n]) => `<span class="inv2-chip inv2-mute">${esc(c)}: ${n}</span>`).join('')}</div>
+                <ul style="font-size:11px;color:#475569;line-height:1.7;margin-left:16px;list-style:disc">
+                    <li>Backup JSON lengkap <b>terunduh otomatis</b> sebelum data dihapus.</li>
+                    <li>Salinan aset yang dihapus disimpan di perangkat ini selama 14 hari dan bisa <b>dipulihkan</b> lewat tombol Pulihkan di atas tabel.</li>
+                    ${loans ? `<li>${loans} peminjaman yang masih berjalan akan ditandai selesai.</li>` : ''}${kids ? `<li>${kids} part yang terpasang di PC ini akan kembali ke stok (tidak ikut terhapus).</li>` : ''}
+                    <li>Riwayat stock opname yang lama tidak ikut terhapus.</li></ul>
+                <div><button type="button" onclick="downloadInventoryExcel()" ${INV_BTN2}>Unduh Excel inventaris dulu</button></div>
+                <div>${INV_LBL('Ketik HAPUS untuk melanjutkan')}<input type="text" id="inv-bulkdel-text" autocomplete="off" ${INV_FIELD}></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" onclick="closeModal('modal-inv-bulkdel')" ${INV_BTN2}>Batal</button><button type="button" onclick="invBulkDeleteRun()" ${INV_BTN}>Hapus ${items.length} aset</button></div>`;
+            openModal('modal-inv-bulkdel');
+        }
+        function invBulkDeleteRun() {
+            if (!requireAdminAction()) return;
+            if (invV('inv-bulkdel-text').toUpperCase() !== 'HAPUS') { showToast('Ketik HAPUS (huruf besar) untuk melanjutkan.'); return; }
+            const sel = _invSel, items = (state.inventory || []).filter(i => sel.has(String(i.id)));
+            if (!items.length) { closeModal('modal-inv-bulkdel'); return; }
+            try { exportWorkspaceJSON(true); } catch (_) {}
+            const loans = (state.invLoans || []).filter(l => !l.dateIn && items.some(i => String(i.id) === String(l.itemId)));
+            try { localStorage.setItem('hb_inv_trash', JSON.stringify({ at: new Date().toISOString(), items: JSON.parse(JSON.stringify(items)), loans: JSON.parse(JSON.stringify(loans)) })); }
+            catch (_) { showToast('Cadangan pemulihan tidak muat di perangkat ini, tetapi backup JSON sudah terunduh.'); }
+            items.forEach(it => { if (invIsHost(it)) invPcParts(it).forEach(p => { if (!sel.has(String(p.id))) invReleasePart(p, it, 'Stok', 'PC dihapus'); }); });
+            loans.forEach(l => { l.dateIn = todayStr(); l.note = ((l.note || '') + ' [aset dihapus]').trim(); });
+            state.inventory = state.inventory.filter(i => !sel.has(String(i.id)));
+            const n = items.length; sel.clear(); closeModal('modal-inv-bulkdel'); refreshAllViews(true);
+            showToast(`${n} aset dihapus. Backup JSON terunduh; pulihkan lewat tombol Pulihkan bila perlu.`);
+        }
+        function invTrashRestore() {
+            if (!requireAdminAction()) return;
+            const t = invTrash(); if (!t) return;
+            const have = new Set((state.inventory || []).map(x => String(x.id))); let n = 0;
+            t.items.forEach(i => { if (!have.has(String(i.id))) { state.inventory.push(i); n++; } });
+            (t.loans || []).forEach(l => { const cur = (state.invLoans || []).find(x => x.id === l.id); if (cur) Object.assign(cur, l); });
+            try { localStorage.removeItem('hb_inv_trash'); } catch (_) {}
+            refreshAllViews(true); showToast(`${n} aset dipulihkan (part yang sempat dilepas tetap di stok).`);
+        }
+        function invTrashDrop() { try { localStorage.removeItem('hb_inv_trash'); } catch (_) {} renderInventory(); }
+
+        // =====================================================================
+        // KELOLA DAFTAR KATEGORI (admin bisa tambah / ubah / hapus / urutkan tanpa mengubah kode)
+        // =====================================================================
+        const HB_DEFS = {
+            format: { label: 'Format Konten', menu: 'Laporan Konten', def: ['Reels', 'Single Image', 'Carousel', 'Thread Text'], locked: [], use: [['reports', 'format']] },
+            repDivisi: { label: 'Divisi Konten', menu: 'Laporan Konten', def: ['Sales', 'Service/Part', 'Body & Paint', 'Dealer'], locked: [], use: [['reports', 'divisi']] },
+            calStatus: { label: 'Status Konten', menu: 'Kalender Konten', def: ['Ide / Scripting', 'Shooting', 'Editing', 'Scheduled', 'Posted'], locked: ['Posted'], use: [['calendarItems', 'status']] },
+            bankCat: { label: 'Kategori Bank Konten', menu: 'Bank Konten', def: ['Ide Reels/TikTok', 'Hook & Script', 'Hashtag & CTA', 'Promo & Unit'], locked: [], use: [['bankItems', 'category']] },
+            leadPlatform: { label: 'Sumber / Platform Leads', menu: 'Leads', def: ['Website', 'Instagram', 'TikTok', 'Threads', 'WhatsApp'], locked: [], use: [['whatsappLeads', 'platform']] },
+            leadDivisi: { label: 'Divisi Leads', menu: 'Leads', def: ['Sales', 'Service/Part', 'Body & Paint'], locked: ['Sales', 'Service/Part'], use: [['whatsappLeads', 'divisi']] },
+            lostReason: { label: 'Alasan Batal', menu: 'Leads', def: [...LEAD_LOST_REASONS], locked: [], use: [['whatsappLeads', 'lostReason']] },
+            campaign: { label: 'Saran Campaign / Sumber Konten', menu: 'Leads', def: ['Promo Auto Deal', 'STECU September Cuan', 'Pesta Bola Dunia', 'Honda Super-ONE', 'Reels Brio', 'Live TikTok', 'Walk-in / Referral', 'Iklan Berbayar'], locked: [], use: [], suggest: true },
+            invCat: { label: 'Kategori Aset', menu: 'Inventaris', def: [...INV_CATS], locked: ['PC', 'Laptop', 'HP/Tablet', ...INV_PC_SLOTS], use: [['inventory', 'category']] },
+            invDiv: { label: 'Divisi Pengguna Aset', menu: 'Inventaris', def: [...INV_DIVS], locked: [], use: [['inventory', 'division']] }
+        };
+        const HB_BINDS = [
+            { id: 'rep-format', key: 'format', keep: [] }, { id: 'filter-rep-format', key: 'format', keep: ['All'] },
+            { id: 'rep-divisi', key: 'repDivisi', keep: [] }, { id: 'filter-rep-divisi', key: 'repDivisi', keep: ['All'] },
+            { id: 'cal-status', key: 'calStatus', keep: [] }, { id: 'cal-edit-status', key: 'calStatus', keep: [] },
+            { id: 'bank-cat', key: 'bankCat', keep: [] },
+            { id: 'lead-platform', key: 'leadPlatform', keep: [] },
+            { id: 'lead-divisi', key: 'leadDivisi', keep: [] }, { id: 'filter-leads-divisi', key: 'leadDivisi', keep: ['All'] },
+            { id: 'lead-lost', key: 'lostReason', keep: [''], ph: '— pilih alasan —' }
+        ];
+        function hbList(key) {
+            const d = HB_DEFS[key]; if (!d) return [];
+            const cur = (state.lists && Array.isArray(state.lists[key]) && state.lists[key].length) ? state.lists[key] : d.def;
+            const out = []; cur.forEach(v => { if (v && !out.includes(v)) out.push(v); });
+            (d.locked || []).slice().reverse().forEach(v => { if (!out.includes(v)) out.unshift(v); });
+            return out;
+        }
+        function hbBindSelect(b) {
+            const el = document.getElementById(b.id); if (!el) return;
+            const prev = el.value;
+            let keepHtml = [...el.options].filter(o => b.keep.includes(o.value)).map(o => o.outerHTML).join('');
+            if (!keepHtml && b.ph) keepHtml = `<option value="">${b.ph}</option>`;
+            el.innerHTML = keepHtml + hbList(b.key).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+            const has = [...el.options].some(o => o.value === prev);
+            el.value = has ? prev : (el.options[0] ? el.options[0].value : '');
+        }
+        function hbRenderBankFilters() {
+            const box = document.getElementById('bank-cat-filters'); if (!box) return;
+            const cur = state.bankFilter || 'All';
+            box.innerHTML = hbList('bankCat').map(c => `<button data-cat="${esc(c)}" onclick="filterBank(this.dataset.cat, this)" class="bank-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${cur === c ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'} cursor-pointer">${esc(c)}</button>`).join('');
+        }
+        function hbApplyLists() {
+            INV_CATS.splice(0, INV_CATS.length, ...hbList('invCat'));
+            INV_DIVS.splice(0, INV_DIVS.length, ...hbList('invDiv'));
+            LEAD_LOST_REASONS.splice(0, LEAD_LOST_REASONS.length, ...hbList('lostReason'));
+            HB_BINDS.forEach(hbBindSelect); hbRenderBankFilters();
+        }
+        document.addEventListener('DOMContentLoaded', () => { hbApplyLists(); });
+        let _hbKey = 'invCat', _hbEdit = -1;
+        const hbUsage = (key, val) => HB_DEFS[key].use.reduce((n, [k, f]) => n + (state[k] || []).filter(r => r && r[f] === val).length, 0);
+        function hbCommit(key, arr) { state.lists = { ...(state.lists || {}), [key]: arr }; hbApplyLists(); refreshAllViews(true); renderListManager(); }
+        function hbDup(list, name, except) { return list.some((v, i) => i !== except && v.toLowerCase() === name.toLowerCase()); }
+        function hbAddValue() {
+            if (!requireAdminAction()) return;
+            const key = _hbKey, name = invV('hb-add-input').replace(/\s+/g, ' ');
+            if (!name) { showToast('Isi nama dulu.'); return; }
+            if (name.length > 60) { showToast('Nama terlalu panjang (maksimal 60 karakter).'); return; }
+            const list = hbList(key); if (hbDup(list, name, -1)) { showToast('Nama itu sudah ada di daftar.'); return; }
+            hbCommit(key, [...list, name]); showToast(`"${name}" ditambahkan.`);
+        }
+        function hbSaveRename(idx) {
+            if (!requireAdminAction()) return;
+            const key = _hbKey, d = HB_DEFS[key], list = [...hbList(key)], old = list[idx], nn = invV('hb-edit-input').replace(/\s+/g, ' ');
+            if (old === undefined) return;
+            if (d.locked.includes(old)) { showToast('Item ini dipakai logika aplikasi dan tidak bisa diubah namanya.'); return; }
+            if (!nn || nn.length > 60) { showToast('Nama tidak valid (kosong atau lebih dari 60 karakter).'); return; }
+            if (nn === old) { _hbEdit = -1; renderListManager(); return; }
+            if (hbDup(list, nn, idx)) { showToast('Nama itu sudah ada di daftar.'); return; }
+            list[idx] = nn; let n = 0;
+            d.use.forEach(([k, f]) => (state[k] || []).forEach(r => { if (r && r[f] === old) { r[f] = nn; n++; } }));
+            _hbEdit = -1; hbCommit(key, list); showToast(`"${old}" diubah menjadi "${nn}"${n ? ` (${n} data ikut diperbarui)` : ''}.`);
+        }
+        function hbDeleteValue(idx) {
+            if (!requireAdminAction()) return;
+            const key = _hbKey, d = HB_DEFS[key], list = [...hbList(key)], v = list[idx];
+            if (v === undefined) return;
+            if (d.locked.includes(v)) { showToast('Item ini dipakai logika aplikasi dan tidak bisa dihapus.'); return; }
+            const n = hbUsage(key, v);
+            if (n > 0) { showToast(`"${v}" masih dipakai ${n} data. Ubah namanya (misalnya ke nama lain yang belum ada) atau ubah datanya dulu.`); return; }
+            if (list.length <= 1) { showToast('Daftar harus punya minimal satu isi.'); return; }
+            requestDeleteConfirmation(`"${v}" akan dihapus dari daftar pilihan ${d.label}.`, () => { list.splice(idx, 1); hbCommit(key, list); showToast(`"${v}" dihapus dari daftar.`); });
+        }
+        function hbMoveValue(idx, dir) {
+            if (!requireAdminAction()) return;
+            const key = _hbKey, list = [...hbList(key)], j = idx + dir; if (j < 0 || j >= list.length) return;
+            [list[idx], list[j]] = [list[j], list[idx]]; hbCommit(key, list);
+        }
+        function hbResetList() {
+            if (!requireAdminAction()) return;
+            const key = _hbKey, d = HB_DEFS[key], used = new Set();
+            d.use.forEach(([k, f]) => (state[k] || []).forEach(r => { if (r && r[f]) used.add(r[f]); }));
+            const list = [...d.def]; used.forEach(v => { if (!list.includes(v)) list.push(v); });
+            _hbEdit = -1; hbCommit(key, list); showToast('Daftar dikembalikan ke bawaan (nilai yang masih dipakai data tetap dipertahankan).');
+        }
+        function hbSelectList(k) { _hbKey = k; _hbEdit = -1; renderListManager(); }
+        function openListManager(key) {
+            if (!requireAdminAction()) return;
+            invEnsureModal('modal-lists', 'Kelola Daftar Kategori', true);
+            if (key && (HB_DEFS[key] || String(key).startsWith('__'))) _hbKey = key;
+            _hbEdit = -1; renderListManager(); openModal('modal-lists');
+        }
+        function renderListManager() {
+            const body = document.getElementById('modal-lists-body'); if (!body) return;
+            const groups = {}; Object.entries(HB_DEFS).forEach(([k, d]) => (groups[d.menu] = groups[d.menu] || []).push([k, d.label]));
+            const sel = `<select onchange="hbSelectList(this.value)" ${INV_FIELD}>${Object.entries(groups).map(([m, a]) => `<optgroup label="${esc(m)}">${a.map(([k, l]) => `<option value="${k}" ${k === _hbKey ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}<optgroup label="Sudah punya pengelola sendiri"><option value="__pillars" ${_hbKey === '__pillars' ? 'selected' : ''}>Pilar Konten (Kalender &amp; Laporan)</option><option value="__branches" ${_hbKey === '__branches' ? 'selected' : ''}>Cabang</option></optgroup></select>`;
+            if (_hbKey === '__pillars' || _hbKey === '__branches') {
+                const isP = _hbKey === '__pillars';
+                body.innerHTML = `<div style="max-width:420px">${INV_LBL('Daftar yang dikelola')}${sel}</div><div class="inv2-panel" style="padding:12px"><p style="font-size:12px;color:#475569;line-height:1.6">${isP ? 'Pilar Konten' : 'Cabang'} sudah punya pengelola sendiri yang lengkap (tambah, ubah, hapus).</p><button type="button" onclick="closeModal('modal-lists');${isP ? 'openPillarManagerModal()' : 'openBranchManagerModal()'}" ${INV_BTN} style="margin-top:8px">Buka pengelola ${isP ? 'Pilar Konten' : 'Cabang'}</button></div>`;
+                return;
+            }
+            const d = HB_DEFS[_hbKey] || (_hbKey = 'invCat', HB_DEFS.invCat), list = hbList(_hbKey);
+            const rows = list.map((v, i) => {
+                const lock = d.locked.includes(v), n = d.suggest ? 0 : hbUsage(_hbKey, v), editing = _hbEdit === i;
+                const name = editing ? `<input type="text" id="hb-edit-input" value="${esc(v)}" maxlength="60" style="font-size:12px;padding:3px 8px;border:1px solid #cbd5e1;border-radius:8px;width:230px">` : `<b>${esc(v)}</b>`;
+                const acts = editing ? `<button type="button" class="inv2-chip inv2-ok" onclick="hbSaveRename(${i})">Simpan</button><button type="button" class="inv2-chip inv2-mute" onclick="_hbEdit=-1;renderListManager()">Batal</button>`
+                    : `<button type="button" class="inv2-chip inv2-mute" onclick="hbMoveValue(${i},-1)" title="Naik">↑</button><button type="button" class="inv2-chip inv2-mute" onclick="hbMoveValue(${i},1)" title="Turun">↓</button>${lock ? '' : `<button type="button" class="inv2-chip inv2-warn" onclick="_hbEdit=${i};renderListManager()">Ubah</button><button type="button" class="inv2-chip inv2-bad" onclick="hbDeleteValue(${i})">Hapus</button>`}`;
+                return `<div class="inv2-row inv2-sub" style="align-items:center;gap:8px"><span>${i + 1}. ${name} ${lock ? '<span class="inv2-chip inv2-mute" title="Dipakai logika aplikasi">terkunci</span>' : ''} ${(!d.suggest && n) ? `<span style="color:#94a3b8">dipakai ${n} data</span>` : ''}</span><span style="display:flex;gap:4px;align-items:center">${acts}</span></div>`;
+            }).join('');
+            body.innerHTML = `<div style="max-width:420px">${INV_LBL('Daftar yang dikelola')}${sel}</div>
+                <div class="inv2-panel" style="padding:10px 12px"><div style="display:flex;gap:6px;align-items:center"><input type="text" id="hb-add-input" maxlength="60" placeholder="Tambah ke ${esc(d.label)}..." onkeydown="if(event.key==='Enter'){event.preventDefault();hbAddValue()}" ${INV_FIELD}><button type="button" onclick="hbAddValue()" ${INV_BTN}>Tambah</button></div></div>
+                <div class="inv2-panel" style="padding:10px 12px">${rows}</div>
+                <p style="font-size:11px;color:#64748b;line-height:1.6">${d.suggest ? 'Daftar ini hanya saran isian. Campaign yang sudah tersimpan di leads tidak berubah bila saran dihapus.' : 'Mengubah nama otomatis memperbarui semua data yang memakai nama itu. Item yang masih dipakai data tidak bisa dihapus (ubah namanya atau ubah datanya dulu). Item bertanda <b>terkunci</b> dipakai logika aplikasi sehingga tidak bisa diubah atau dihapus, tetapi urutannya bisa diatur.'}</p>
+                <div><button type="button" onclick="hbResetList()" ${INV_BTN2}>Kembalikan ke bawaan</button></div>`;
+            if (_hbEdit >= 0) { const e = document.getElementById('hb-edit-input'); if (e) { e.focus(); e.select(); e.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); hbSaveRename(_hbEdit); } }; } }
+        }
 
         // ---- Peta IP ----
         function invIpSubnets() {
@@ -7371,7 +7900,7 @@
         }
         function renderInvLoan() {
             const body = document.getElementById('modal-inv-loan-body'); if (!body) return;
-            const by = {}; (state.inventory || []).filter(i => !invLoanOf(i) && !['Rusak', 'Tidak Dipakai'].includes(i.condition)).forEach(i => (by[i.category || 'Lainnya'] = by[i.category || 'Lainnya'] || []).push(i));
+            const by = {}; (state.inventory || []).filter(i => !invLoanOf(i) && !i.installedIn && !['Rusak', 'Tidak Dipakai'].includes(i.condition)).forEach(i => (by[i.category || 'Lainnya'] = by[i.category || 'Lainnya'] || []).push(i));
             const opts = Object.keys(by).sort().map(c => `<optgroup label="${esc(c)}">${by[c].map(i => `<option value="${i.id}">${esc(i.name)}${i.user ? ' • ' + esc(i.user) : ''}</option>`).join('')}</optgroup>`).join('');
             const act = invActiveLoans().sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
             const hist = (state.invLoans || []).filter(l => l.dateIn).sort((a, b) => String(b.dateIn).localeCompare(String(a.dateIn))).slice(0, 15);
@@ -7451,6 +7980,84 @@
             d.save(`BA_Serah_Terima_${String(it.name || 'aset').replace(/[^A-Za-z0-9]+/g, '_')}_${r.date}.pdf`);
         }
 
+        // ---- Mutasi cabang ----
+        // Aset (termasuk part stok) pindah ke cabang penerima, komponen yang terpasang ikut pindah, dan setiap mutasi tercatat (it.transfers).
+        let _invTrId = null;
+        function invTransferBlock(it) {
+            if (it.installedIn) { const pc = invFind(it.installedIn); return `Terpasang di ${pc ? pc.name : 'PC lain'}. Lepas dulu ke stok, atau mutasi PC-nya.`; }
+            if ((typeof invActiveLoans === 'function' ? invActiveLoans() : []).some(l => String(l.itemId) === String(it.id))) return 'Sedang dipinjam. Kembalikan dulu.';
+            return '';
+        }
+        function invMoveBranch(it, to, o) {
+            const kids = invIsHost(it) ? invPcParts(it) : [], date = o.date || todayStr();
+            const rec = { id: uid(), date, fromBranch: it.branch || '', toBranch: to, fromUser: it.user || '', fromDiv: it.division || '', toUser: o.toUser || it.user || '', toDiv: o.toDiv || it.division || '', note: o.note || '', kids: [] };
+            kids.forEach(k => {
+                k.transfers = [...(k.transfers || []), { id: uid(), date, fromBranch: k.branch || '', toBranch: to, note: 'Ikut ' + it.name + (o.note ? ' · ' + o.note : ''), via: it.name }];
+                k.branch = to; rec.kids.push({ name: k.name, category: k.category, model: k.model || '' });
+            });
+            it.transfers = [...(it.transfers || []), rec]; it.branch = to;
+            if (o.toUser && o.toUser !== it.user) { it.handovers = [...(it.handovers || []), { id: uid(), date, fromUser: it.user || '', toUser: o.toUser, fromDiv: it.division || '', toDiv: o.toDiv || it.division || '', note: 'Mutasi ke ' + invBranchLabel(to) }]; it.user = o.toUser; it.userSince = date; }
+            if (o.toDiv) it.division = o.toDiv;
+            return rec;
+        }
+        function openInvTransfer(id) {
+            if (!requireAdminAction()) return;
+            _invTrId = id; invEnsureModal('modal-inv-transfer', 'Mutasi Cabang', false); invFillSelects();
+            renderInvTransfer(); openModal('modal-inv-transfer');
+        }
+        function renderInvTransfer() {
+            const it = invFind(_invTrId), body = document.getElementById('modal-inv-transfer-body'); if (!it || !body) return;
+            const why = invTransferBlock(it), kids = invIsHost(it) ? invPcParts(it) : [], part = invIsPart(it);
+            const hist = [...(it.transfers || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id - a.id));
+            const dest = (state.branches || []).filter(b => b.code !== it.branch).map(b => `<option value="${esc(b.code)}">${esc(b.label || b.code)}</option>`).join('');
+            const form = why ? `<div class="inv2-panel" style="padding:10px 12px;background:#fef2f2"><p style="font-size:11px;color:#b91c1c">Tidak bisa dimutasi: ${esc(why)}</p></div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>${INV_LBL('Cabang tujuan (penerima)')}<select id="inv-tr-to" ${INV_FIELD}>${dest}</select></div>
+                    <div>${INV_LBL('Tanggal mutasi')}<input type="date" id="inv-tr-date" value="${todayStr()}" ${INV_FIELD}></div>
+                    ${part ? '' : `<div>${INV_LBL('Pemegang baru (opsional)')}<input type="text" id="inv-tr-user" placeholder="Kosongkan bila tidak berubah" ${INV_FIELD}></div>
+                    <div>${INV_LBL('Divisi baru (opsional)')}<input type="text" id="inv-tr-div" list="inv-division-list" ${INV_FIELD}></div>`}
+                    <div class="sm:col-span-2">${INV_LBL('Catatan')}<input type="text" id="inv-tr-note" placeholder="Contoh: kebutuhan PC baru kasir Singaraja" ${INV_FIELD}></div></div>
+                  ${kids.length ? `<p style="font-size:11px;color:#92400e">${kids.length} komponen terpasang ikut pindah: ${kids.map(k => esc(k.name)).join(', ')}.</p>` : ''}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="invTrSave(false)" ${INV_BTN2}>Simpan</button><button type="button" onclick="invTrSave(true)" ${INV_BTN}>Simpan &amp; Cetak Berita Acara</button></div>`;
+            body.innerHTML = `<p style="font-size:12px"><b>${esc(it.name)}</b> <span style="color:#64748b">• ${esc(it.category || '')} • cabang saat ini: <b>${esc(invBranchLabel(it.branch))}</b>${part ? ' • ' + invPosChip(it) : ''}</span></p>
+                ${form}
+                <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat mutasi (${hist.length})</p>${hist.map(h => `<div class="inv2-row inv2-sub" style="align-items:center"><span><b>${esc(invBranchLabel(h.fromBranch))}</b> → <b>${esc(invBranchLabel(h.toBranch))}</b><br><span style="color:#94a3b8">${esc(invDateText(h.date))}${h.note ? ' · ' + esc(h.note) : ''}</span></span>${h.via ? '' : `<button type="button" onclick="invPrintTransfer(${h.id})" class="inv2-chip inv2-mute">Cetak BA</button>`}</div>`).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada riwayat mutasi.</p>'}</div>`;
+        }
+        function invTrSave(print) {
+            if (!requireAdminAction()) return;
+            const it = invFind(_invTrId); if (!it) return;
+            const why = invTransferBlock(it); if (why) { showToast(why); return; }
+            const to = invV('inv-tr-to'); if (!to) { showToast('Pilih cabang tujuan.'); return; }
+            if (to === it.branch) { showToast('Cabang tujuan sama dengan cabang asal.'); return; }
+            const rec = invMoveBranch(it, to, { date: invV('inv-tr-date') || todayStr(), toUser: invV('inv-tr-user'), toDiv: invV('inv-tr-div'), note: invV('inv-tr-note') });
+            if (print) invTransferPdf(it, rec);
+            refreshAllViews(true); renderInvTransfer(); showToast(`Mutasi ke ${invBranchLabel(to)} dicatat${rec.kids.length ? ', ' + rec.kids.length + ' komponen ikut pindah' : ''}.`);
+        }
+        function invPrintTransfer(hid) {
+            const it = invFind(_invTrId); if (!it) return;
+            const r = (it.transfers || []).find(h => h.id === hid); if (r) invTransferPdf(it, r);
+        }
+        function invTransferPdf(it, r) {
+            const J = window.jspdf && window.jspdf.jsPDF; if (!J) { showToast('Library PDF belum termuat, coba lagi sebentar.'); return; }
+            const d = new J({ unit: 'mm', format: 'a4' }), W = 210; let y = 22;
+            d.setFont('helvetica', 'bold'); d.setFontSize(13); d.text('BERITA ACARA MUTASI ASET ANTAR CABANG', W / 2, y, { align: 'center' }); y += 6;
+            d.setFont('helvetica', 'normal'); d.setFontSize(10); d.text('Honda Bintang', W / 2, y, { align: 'center' }); y += 12;
+            d.text('Pada tanggal ' + invDateText(r.date) + ', telah dilakukan mutasi aset berikut:', 20, y); y += 9;
+            [['Nama Barang', it.name], ['Kategori', it.category], ['Spesifikasi / Model', [it.model, invSpecs(it)].filter(Boolean).join(' - ')], ['Serial Number', it.serial], ['IP Address', it.ip], ['Kondisi saat mutasi', it.condition || 'Baik'], ['Cabang asal', invBranchLabel(r.fromBranch)], ['Cabang penerima', invBranchLabel(r.toBranch)], ['Pemegang di cabang penerima', (r.toUser || '-') + (r.toDiv ? ' (' + r.toDiv + ')' : '')]]
+                .forEach(([k, v]) => { d.text(k, 24, y); d.text(': ' + (v || '-'), 78, y, { maxWidth: 115 }); y += 6.5; });
+            if ((r.kids || []).length) {
+                y += 2; d.text('Komponen yang ikut dipindahkan:', 24, y); y += 6.5;
+                r.kids.slice(0, 14).forEach((k, n) => { d.text((n + 1) + '. ' + k.category + ' - ' + (k.model || k.name), 28, y, { maxWidth: 160 }); y += 6; });
+                if (r.kids.length > 14) { d.text('... dan ' + (r.kids.length - 14) + ' komponen lainnya', 28, y); y += 6; }
+            }
+            if (r.note) { y += 2; d.text('Catatan : ' + r.note, 24, y, { maxWidth: 160 }); y += 8; }
+            y += 8; d.text('Cabang asal,', 45, y, { align: 'center' }); d.text('Cabang penerima,', 165, y, { align: 'center' }); y += 28;
+            d.text('( .............................. )', 45, y, { align: 'center' }); d.text('( .............................. )', 165, y, { align: 'center' }); y += 6;
+            d.text(invBranchLabel(r.fromBranch), 45, y, { align: 'center' }); d.text(invBranchLabel(r.toBranch), 165, y, { align: 'center' }); y += 14;
+            d.text('Mengetahui,', W / 2, y, { align: 'center' }); y += 28; d.text('( .............................. )', W / 2, y, { align: 'center' });
+            d.save(`BA_Mutasi_${String(it.name || 'aset').replace(/[^A-Za-z0-9]+/g, '_')}_${r.date}.pdf`);
+        }
+
         // ---- Stock opname ----
         let _invAuditId = null, _invAuditFilter = 'all';
         const INV_AUD_ST = { ok: ['Ada', 'inv2-ok'], missing: ['Tidak ketemu', 'inv2-bad'], moved: ['Pindah', 'inv2-warn'] };
@@ -7475,6 +8082,7 @@
                     <div>${INV_LBL('Cabang')}<select id="inv-aud-branch" ${INV_FIELD}>${bo}</select></div>
                     <div>${INV_LBL('Petugas')}<input type="text" id="inv-aud-officer" ${INV_FIELD}></div>
                     <div>${INV_LBL('Tanggal')}<input type="date" id="inv-aud-date" value="${todayStr()}" ${INV_FIELD}></div></div>
+                    <label style="font-size:11px;display:flex;gap:6px;align-items:center;margin:2px 0 6px"><input type="checkbox" id="inv-aud-parts"> Sertakan part yang terpasang di PC (biasanya cukup menghitung PC-nya)</label>
                     <div><button type="button" onclick="startInvAudit()" ${INV_BTN}>Mulai Opname</button> <span style="font-size:11px;color:#94a3b8">Daftar barang diambil dari data inventaris saat ini.</span></div>
                     <div class="inv2-panel" style="padding:10px 12px"><p style="font-size:11px;font-weight:700;margin-bottom:4px">Riwayat opname (${list.length})</p>${list.map(x => { const st = invAuditStats(x); return `<div class="inv2-row inv2-sub" style="align-items:center"><span><b>${esc(x.title)}</b> <span class="inv2-chip ${x.status === 'closed' ? 'inv2-ok' : 'inv2-warn'}">${x.status === 'closed' ? 'Selesai' : 'Berjalan'}</span><br><span style="color:#94a3b8">${esc(invDateText(x.date))} · ${esc(x.branch === 'All' ? 'Semua cabang' : invBranchLabel(x.branch))}${x.officer ? ' · ' + esc(x.officer) : ''} · ${st.done}/${st.n} dicek${st.missing ? ' · <b style="color:#b91c1c">' + st.missing + ' tidak ketemu</b>' : ''}</span></span><span style="display:flex;gap:6px"><button type="button" onclick="_invAuditId=${x.id};renderInvAudit()" class="inv2-chip inv2-mute">Buka</button><button type="button" onclick="deleteInvAudit(${x.id})" class="inv2-chip inv2-bad">Hapus</button></span></div>`; }).join('') || '<p style="font-size:11px;color:#94a3b8">Belum ada stock opname.</p>'}</div>`;
                 return;
@@ -7495,7 +8103,7 @@
         function startInvAudit() {
             if (!requireAdminAction()) return;
             const branch = invV('inv-aud-branch') || 'All';
-            const items = (state.inventory || []).filter(i => branch === 'All' || i.branch === branch).map(i => ({ id: i.id, name: i.name, category: i.category || '', user: i.user || '', branch: i.branch || '' }));
+            const items = (state.inventory || []).filter(i => (branch === 'All' || i.branch === branch) && (!i.installedIn || document.getElementById('inv-aud-parts')?.checked)).map(i => ({ id: i.id, name: i.name, category: i.category || '', user: i.user || '', branch: i.branch || '' }));
             if (!items.length) { showToast('Tidak ada aset pada cabang ini.'); return; }
             const a = { id: uid(), title: invV('inv-aud-title') || 'Stock Opname', date: invV('inv-aud-date') || todayStr(), branch, officer: invV('inv-aud-officer'), status: 'open', closedAt: '', items, checks: {} };
             state.invAudits.push(a); _invAuditId = a.id; _invAuditFilter = 'all';
@@ -7558,7 +8166,7 @@
             if (!requireAdminAction()) return;
             const table = invParseTable(document.getElementById('inv-import-text').value);
             if (table.length < 2) { showToast('Data kosong. Tempel data dari Google Sheet termasuk baris judul.'); return; }
-            const alias = { 'nama barang': 'name', 'barang': 'name', 'kategori barang': 'category', 'kategori': 'category', 'nama pengguna': 'user', 'pengguna': 'user', 'divisi pengguna': 'division', 'divisi': 'division', 'cpu': 'cpu', 'ram': 'ram', 'ssd': 'ssd', 'hdd': 'hdd', 'motherboard': 'motherboard', 'ip address': 'ip', 'ip': 'ip', 'serial number': 'serial', 'serial': 'serial', 'tanggal pembelian': 'buyDate', 'tgl beli': 'buyDate', 'kondisi': 'condition', 'catatan': 'notes', 'cabang': 'branch', 'spesifikasi': 'model', 'spesifikasi / model': 'model', 'model': 'model',
+            const alias = { 'nama barang': 'name', 'barang': 'name', 'kategori barang': 'category', 'kategori': 'category', 'nama pengguna': 'user', 'pengguna': 'user', 'divisi pengguna': 'division', 'divisi': 'division', 'cpu': 'cpu', 'ram': 'ram', 'ram slot 1': 'ram', 'ram 1': 'ram', 'ram slot 2': 'ram2', 'ram 2': 'ram2', 'ssd': 'ssd', 'hdd': 'hdd', 'motherboard': 'motherboard', 'ip address': 'ip', 'ip': 'ip', 'serial number': 'serial', 'serial': 'serial', 'tanggal pembelian': 'buyDate', 'tgl beli': 'buyDate', 'kondisi': 'condition', 'catatan': 'notes', 'cabang': 'branch', 'spesifikasi': 'model', 'spesifikasi / model': 'model', 'model': 'model',
                 'tipe': 'model', 'harga beli': 'price', 'harga': 'price', 'harga perolehan': 'price', 'tanggal garansi': 'warrantyEnd', 'garansi sampai': 'warrantyEnd', 'garansi berakhir': 'warrantyEnd', 'akhir garansi': 'warrantyEnd', 'masa garansi berakhir': 'warrantyEnd' };
             const cols = table[0].map(h => alias[String(h).trim().toLowerCase()] || null);
             if (!cols.includes('name')) { showToast('Kolom "Nama Barang" tidak ditemukan di baris judul.'); return; }
@@ -7571,12 +8179,16 @@
             table.slice(1).forEach(r => {
                 const o = {}; cols.forEach((k, ix) => { if (k) o[k] = invClean(r[ix]); });
                 if (!o.name) return;
-                const catIn = INV_CATS.find(c => c.toLowerCase() === String(o.category || '').toLowerCase()) || (o.category ? (/laptop|^pc/i.test(o.category) ? 'PC/Laptop' : 'Lainnya') : '');
+                const catRaw = String(o.category || '').trim();
+                const lapGuess = /laptop|notebook|macbook|thinkpad|ideapad|zenbook|vivobook|inspiron|latitude|elitebook|probook|aspire|\bnb\b/i.test(o.name + ' ' + (o.model || ''));
+                const catIn = INV_CATS.find(c => c.toLowerCase() === catRaw.toLowerCase())
+                    || (catRaw ? (/pc\s*\/\s*laptop|laptop\s*\/\s*pc/i.test(catRaw) ? (lapGuess ? 'Laptop' : 'PC') : /laptop|notebook/i.test(catRaw) ? 'Laptop' : /^pc|komputer|desktop/i.test(catRaw) ? 'PC' : 'Lainnya') : '');
                 const condIn = INV_COND.find(c => c.toLowerCase() === String(o.condition || '').toLowerCase()) || '';
                 const br = (state.branches || []).find(b => b.code.toLowerCase() === String(o.branch || '').toLowerCase());
                 const inc = { name: o.name, category: catIn, user: o.user || '', division: o.division || '', branch: br ? br.code : '', condition: condIn,
-                    cpu: o.cpu || '', ram: o.ram || '', ssd: o.ssd || '', hdd: o.hdd || '', motherboard: o.motherboard || '', ip: o.ip || '', serial: o.serial || '', model: o.model || '', buyDate: invParseDate(o.buyDate), notes: o.notes || '',
+                    cpu: o.cpu || '', ram: o.ram || '', ram2: o.ram2 || '', ssd: o.ssd || '', hdd: o.hdd || '', motherboard: o.motherboard || '', ip: o.ip || '', serial: o.serial || '', model: o.model || '', buyDate: invParseDate(o.buyDate), notes: o.notes || '',
                     price: invParseMoney(o.price), warrantyEnd: invParseDate(o.warrantyEnd) };
+                if (inc.category === 'Laptop' && inc.ram.includes('+') && !inc.ram2) { const parts = inc.ram.split('+').map(x => x.trim()).filter(Boolean); inc.ram = parts[0] || ''; inc.ram2 = parts.slice(1).join(' + '); }
                 const targetBranch = inc.branch || defBranch;
                 let ex = (low(inc.serial) && idxSerial.get(low(inc.serial))) || null;
                 if (!ex) {
@@ -7603,24 +8215,30 @@
             const list = invScoped();
             if (!list.length) { showToast('Belum ada data inventaris.'); return; }
             const wb = new ExcelJS.Workbook(); wb.creator = 'Honda Bintang Social Hub'; wb.created = new Date();
-            const PCHP = ['PC/Laptop', 'HP/Tablet'];
+            const PCHP = ['PC', 'Laptop', 'HP/Tablet'];
             const COLS = [
                 { h: 'No', w: 6, a: 'center' },
                 { h: 'Nama Barang', w: 30, v: i => i.name },
                 { h: 'Kategori Barang', w: 16, v: i => i.category },
-                { h: 'Nama Pengguna', w: 26, v: i => i.user || '' },
-                { h: 'Divisi Pengguna', w: 16, v: i => i.division || '' },
+                { h: 'Nama Pengguna', w: 26, v: i => i.user || '', not: INV_PART_CATS },
+                { h: 'Divisi Pengguna', w: 16, v: i => i.division || '', not: INV_PART_CATS },
                 { h: 'Cabang', w: 12, v: i => i.branch || '' },
+                { h: 'Posisi / Terpasang di', w: 28, v: i => invPosText(i), cats: INV_PC_SLOTS },
                 { h: 'Spesifikasi / Model', w: 28, v: i => i.model || '' },
-                { h: 'CPU', w: 18, v: i => i.cpu || '', cats: PCHP },
-                { h: 'RAM', w: 9, v: i => i.ram || '', cats: PCHP },
-                { h: 'SSD', w: 10, v: i => i.ssd || '', cats: PCHP },
-                { h: 'HDD', w: 10, v: i => i.hdd || '', cats: PCHP },
-                { h: 'Motherboard', w: 16, v: i => i.motherboard || '', cats: ['PC/Laptop'] },
-                { h: 'IP Address', w: 16, v: i => i.ip || '', not: ['Mouse', 'Keyboard', 'Monitor'] },
+                { h: 'CPU', w: 18, v: i => (invIsHost(i) ? invPcSpec(i).cpu : i.cpu) || '', cats: PCHP },
+                { h: 'RAM', w: 9, v: i => (invIsHost(i) ? invPcSpec(i).ram : i.ram) || '', cats: PCHP },
+                { h: 'SSD', w: 10, v: i => (invIsHost(i) ? invPcSpec(i).ssd : i.ssd) || '', cats: PCHP },
+                { h: 'HDD', w: 10, v: i => (invIsHost(i) ? invPcSpec(i).hdd : i.hdd) || '', cats: PCHP },
+                { h: 'Motherboard', w: 16, v: i => (invIsHost(i) ? invPcSpec(i).motherboard : i.motherboard) || '', cats: ['PC'] },
+                { h: 'PSU', w: 16, v: i => invPcSpec(i).psu, cats: ['PC'] },
+                { h: 'Casing', w: 18, v: i => invPcSpec(i).casing, cats: ['PC'] },
+                { h: 'Keyboard / Mouse / Monitor', w: 34, v: i => { const s = invPcSpec(i); return [s.keyboard, s.mouse, s.monitor].filter(Boolean).join(' | '); }, cats: ['PC', 'Laptop'] },
+                { h: 'IP Address', w: 16, v: i => i.ip || '', not: ['Mouse', 'Keyboard', 'Monitor', ...INV_PART_CATS] },
                 { h: 'Serial Number', w: 22, v: i => i.serial || '' },
                 { h: 'Tanggal Pembelian', w: 18, v: i => invDateText(i.buyDate) },
                 { h: 'Harga Beli (Rp)', w: 16, a: 'right', f: '#,##0', v: i => Number(i.price) || '' },
+                { h: 'Harga Part Terpasang (Rp)', w: 22, a: 'right', f: '#,##0', v: i => (i.category === 'PC' ? invPartsPrice(i) : 0) || '', cats: ['PC'] },
+                { h: 'Total Harga PC (Rp)', w: 20, a: 'right', f: '#,##0', v: i => (i.category === 'PC' ? invPriceTotal(i) : 0) || '', cats: ['PC'] },
                 { h: 'Garansi Sampai', w: 18, v: i => invDateText(i.warrantyEnd) },
                 { h: 'Status Garansi', w: 22, v: i => { const w = invWarranty(i); return w ? w.label : ''; } },
                 { h: 'Usia Aset', w: 14, v: i => { const a = invAge(i); return a ? a.label + (a.level === 'bad' ? ' (Tua)' : '') : ''; } },
@@ -8010,7 +8628,7 @@
             const avgErViews = totalViews > 0 ? ((totalInteraksi / totalViews) * 100).toFixed(2) : '0.00';
             const avgErReach = totalReach > 0 ? ((totalInteraksi / totalReach) * 100).toFixed(2) : '0.00';
 
-            const byFormat = ['Reels', 'Single Image', 'Carousel', 'Thread Text'].map(fmt => {
+            const byFormat = hbList('format').map(fmt => {
                 const sub = rows.filter(r => r.format === fmt);
                 const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
                 const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
@@ -8024,7 +8642,7 @@
                 return { label: pil, post: sub.length, views: v, avgViews: sub.length > 0 ? Math.round(v / sub.length) : 0, interaksi: inter };
             });
 
-            const byDivisi = ['Sales', 'Service/Part', 'Body & Paint', 'Dealer'].map(div => {
+            const byDivisi = hbList('repDivisi').map(div => {
                 const sub = rows.filter(r => r.divisi === div);
                 const v = sub.reduce((s, r) => s + Number(r.views || 0), 0);
                 const inter = sub.reduce((s, r) => s + calcMetrics(r).totalInteraksi, 0);
@@ -8935,6 +9553,18 @@
         if (!Array.isArray(state.inventory)) state.inventory = [];
         if (!Array.isArray(state.invLoans)) state.invLoans = [];
         if (!Array.isArray(state.invAudits)) state.invAudits = [];
+        if (!state.lists || typeof state.lists !== 'object' || Array.isArray(state.lists)) state.lists = {};
+        // v11.3.2: kategori lama "PC/Laptop" dipecah menjadi PC dan Laptop.
+        {
+            const LAP = /laptop|notebook|macbook|thinkpad|ideapad|zenbook|vivobook|inspiron|latitude|elitebook|probook|aspire|\bnb\b|\ba\d{3}[a-z]{2,3}\b/i;
+            state.inventory.forEach(i => {
+                if (!i || i.category !== 'PC/Laptop') return;
+                const hasParts = state.inventory.some(x => x && x.installedIn && String(x.installedIn) === String(i.id));
+                i.category = (!hasParts && LAP.test(String(i.name || '') + ' ' + String(i.model || ''))) ? 'Laptop' : 'PC';
+            });
+            if (Array.isArray(state.lists.invCat) && state.lists.invCat.includes('PC/Laptop')) state.lists.invCat = state.lists.invCat.filter(v => v !== 'PC/Laptop');
+            if (typeof INV_CATS !== 'undefined') { const k = INV_CATS.indexOf('PC/Laptop'); if (k >= 0) { INV_CATS.splice(k, 1); ['PC', 'Laptop'].slice().reverse().forEach(c => { if (!INV_CATS.includes(c)) INV_CATS.unshift(c); }); } }
+        }
         state.weeklySopTasks.forEach(t => ensureSopProgress(t));
         state.whatsappLeads.forEach(fixDivisi);
         state.reports.forEach(fixDivisi);
