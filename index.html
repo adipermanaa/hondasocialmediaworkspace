@@ -36,10 +36,35 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" integrity="sha384-uTYyvsSSUZeaPhb5RbKlQa0zY/WpX/QHfvg2mczXyBQOpkWPEDy9lczyp+w7SKXu" crossorigin="anonymous"></script>
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
     <!-- ExcelJS, jsPDF & AutoTable (lebih dari 1 MB) tidak dimuat saat aplikasi dibuka; baru diunduh saat fitur unduh/impor dipakai pertama kali -->
+    <script>
+    /* v12.2: pencatat error ringan. Menyimpan 50 error terakhir (tanpa data pelanggan) agar kegagalan tidak lagi diam-diam. */
+    (function () {
+        var list = [];
+        function push(ctx, e) {
+            try {
+                var msg = String((e && e.message) || e || '').slice(0, 200);
+                list.push({ t: new Date().toISOString(), ctx: String(ctx || ''), msg: msg });
+                if (list.length > 50) list.shift();
+                if (window.console && console.warn) console.warn('[HB]', ctx, e);
+            } catch (_) { }
+        }
+        window.hbWarn = function (ctx, e, toast) {
+            push(ctx, e);
+            if (toast && typeof window.showToast === 'function') { try { window.showToast('Terjadi kendala: ' + ctx + '.'); } catch (_) { } }
+        };
+        window.hbErrors = function () { return list.slice(); };
+        window.hbErrorReport = function () {
+            return 'Honda Bintang Social Hub ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + '\n' +
+                list.map(function (x) { return x.t + ' | ' + x.ctx + ' | ' + x.msg; }).join('\n');
+        };
+        window.addEventListener('error', function (ev) { push('error halaman', ev && (ev.error || ev.message)); });
+        window.addEventListener('unhandledrejection', function (ev) { push('promise gagal', ev && ev.reason); });
+    })();
+    </script>
     <script>
     (function () {
         var SRC = {
@@ -258,7 +283,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                         <span id="sidebar-cloud-label" class="sidebar-hide-when-collapsed text-xs font-bold text-slate-800 truncate">Menghubungkan Cloud...</span>
                     </div>
                     <p class="sidebar-hide-when-collapsed text-[11px] text-slate-500 leading-relaxed">Sinkronisasi otomatis antar perangkat.</p>
-                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v12.1</p>
+                    <p id="app-version" class="sidebar-hide-when-collapsed text-[10px] text-slate-400">Versi v12.2</p>
                 </div>
             </div>
         </aside>
@@ -767,7 +792,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari Link / Kata Kunci</label>
-                                <input type="text" id="filter-rep-search" oninput="renderReportTable()" placeholder="Cari URL..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                <input type="text" id="filter-rep-search" oninput="hbDeb('reports',renderReportTable)" placeholder="Cari URL..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                             </div>
                         </div>
 
@@ -1219,7 +1244,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari Nama / No. HP / Keperluan</label>
-                                <input type="text" id="filter-leads-search" oninput="renderLeadsTable()" placeholder="Ketik nama, no WA, atau Brio..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                <input type="text" id="filter-leads-search" oninput="hbDeb('leads',renderLeadsTable)" placeholder="Ketik nama, no WA, atau Brio..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                             </div>
                         </div>
 
@@ -1297,7 +1322,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari Peminta / Pekerjaan</label>
-                                <input type="text" id="filter-other-search" oninput="renderOtherJobs()" placeholder="Ketik nama atau jenis pekerjaan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                <input type="text" id="filter-other-search" oninput="hbDeb('other',renderOtherJobs)" placeholder="Ketik nama atau jenis pekerjaan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                             </div>
                         </div>
 
@@ -1348,7 +1373,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Kondisi</label><select id="filter-inv-cond" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Posisi Part</label><select id="filter-inv-pos" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"><option value="All">Semua</option><option value="stock">Stok (siap pasang)</option><option value="installed">Terpasang di PC</option><option value="bad">Part rusak</option></select></div>
                             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Usia &amp; Garansi</label><select id="filter-inv-age" onchange="renderInventory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"><option value="All">Semua</option><option value="old">Perlu peremajaan (usia tua)</option><option value="near">Mendekati batas usia</option><option value="wsoon">Garansi hampir habis</option><option value="wexp">Garansi sudah habis</option></select></div>
-                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari</label><input type="text" id="filter-inv-search" oninput="renderInventory()" placeholder="Nama barang, pengguna, IP, serial..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari</label><input type="text" id="filter-inv-search" oninput="hbDeb('inv',renderInventory)" placeholder="Nama barang, pengguna, IP, serial..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></div>
                         </div>
                         <div id="inv-sel-bar" class="hidden"></div>
                         <p id="inv-dup-warn" class="hidden text-[11px] text-red-600 font-semibold"></p>
@@ -3031,7 +3056,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (!splitMode) throw new Error('Selesaikan migrasi mode aman (v10) lebih dulu.');
             if (leadsDocs) throw new Error('Leads sudah memakai format v11.');
             if (!privLoaded.leads) throw new Error('Data Leads belum selesai dimuat. Tunggu sebentar lalu coba lagi.');
-            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis
+            try { window.exportWorkspaceJSON(true); } catch (e) { hbWarn('backup otomatis gagal', e, true); } // backup file otomatis
             await pushStateToCloudNow();
             const H = window.HBL, leads = window.hbGetLeads().filter(l => l && l.id != null).map(H.clean);
             const old = (await getDoc(privateRef('leads'))).data() || {};
@@ -3128,7 +3153,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (!fbAdmin || !db) throw new Error('Login Admin dengan username dan password dulu.');
             if (!splitMode) throw new Error('Selesaikan migrasi mode aman (v10) lebih dulu.');
             if (contentDocs) throw new Error('Konten sudah memakai format v11.');
-            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis
+            try { window.exportWorkspaceJSON(true); } catch (e) { hbWarn('backup otomatis gagal', e, true); } // backup file otomatis
             await pushStateToCloudNow();
             const H = window.HBL;
             const cloud = (await getDoc(cloudDocRef)).data() || {};
@@ -3168,7 +3193,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         window.hbMigratePrivate = async () => {
             if (!fbAdmin || !db) throw new Error('Login Admin dengan username dan password dulu.');
             if (splitMode) throw new Error('Migrasi sudah pernah dilakukan.');
-            try { window.exportWorkspaceJSON(true); } catch (_) {} // backup file otomatis sebelum data dipindahkan
+            try { window.exportWorkspaceJSON(true); } catch (e) { hbWarn('backup sebelum migrasi gagal', e, true); } // backup file otomatis sebelum data dipindahkan
             await pushStateToCloudNow();
             const payload = window.getSerializableWorkspaceState();
             const meta = { updatedAt: new Date().toISOString(), updatedBy: userLabel(currentUser) };
@@ -3262,7 +3287,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
-        const APP_VERSION = 'v12.1';
+        const APP_VERSION = 'v12.2';
         window.hbContentDocs = (() => { try { return localStorage.getItem('hb_content_docs') === '1'; } catch (_) { return false; } })();
         window.hbGetArr = (k) => state[k] || [];
         window.hbSetArr = (k, a) => { state[k] = a; };
@@ -3276,7 +3301,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             diff(cur, base) {
                 const ops = [], seen = new Set();
                 (cur || []).forEach(l => { if (!l || l.id == null) return; const id = String(l.id), data = this.clean(l), c = this.canon(data); seen.add(id); if (base.get(id) !== c) ops.push({ id, canon: c, data }); });
-                base.forEach((c, id) => { if (!seen.has(id)) { let numId = id; try { numId = JSON.parse(c).id; } catch (_) {} ops.push({ id, del: true, numId }); } });
+                base.forEach((c, id) => { if (!seen.has(id)) { let numId = id; try { numId = JSON.parse(c).id; } catch (e) { hbWarn('baca data leads', e); } ops.push({ id, del: true, numId }); } });
                 return ops;
             },
             merge(arr, changes) { const m = new Map((arr || []).map(l => [String(l.id), l])); changes.forEach(c => { if (c.del) m.delete(String(c.id)); else m.set(String(c.id), c.data); }); return [...m.values()]; }
@@ -3501,7 +3526,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             }
             if (remoteData.annualTargets && typeof remoteData.annualTargets === 'object') {
                 state.annualTargets = { ...state.annualTargets, ...remoteData.annualTargets };
-                if (typeof kpiMigrate === 'function') try { kpiMigrate(); } catch (_) {}
+                if (typeof kpiMigrate === 'function') try { kpiMigrate(); } catch (e) { hbWarn('migrasi target KPI', e); }
             }
             if (remoteData.lists && typeof remoteData.lists === 'object' && !Array.isArray(remoteData.lists)) { state.lists = remoteData.lists; if (typeof hbApplyLists === 'function') hbApplyLists(); }
             if (Array.isArray(remoteData.calendarItems)) state.calendarItems = remoteData.calendarItems.map(c => ({ ...c, pillar: PILLAR_MIGRATION[c.pillar] || c.pillar }));
@@ -3581,6 +3606,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             else if (split && fb) cm = `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1"><p style="font-size:11px;font-weight:700;color:#334155">Format Konten v11 (laporan, Live, kalender)</p><p style="font-size:11px;color:#64748b;line-height:1.5">Memindahkan ${nC} data ke dokumen terpisah agar dokumen utama tidak penuh dan semua tahun tetap tersimpan. Backup JSON terunduh otomatis, jumlah data diverifikasi, dan data lama tetap disimpan sebagai cadangan. Mode Lihat ikut memakai format baru, jadi seluruh tim harus memakai file v11.2.</p><label style="font-size:11px;display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" onchange="document.getElementById('sec-content-btn').style.display=this.checked?'inline-block':'none'"><span>Seluruh tim sudah memakai file v11.2 dan migrasi Leads sudah berjalan baik.</span></label><button type="button" id="sec-content-btn" onclick="runContentMigration()" class="px-3 py-2 rounded-xl bg-honda-red text-white text-xs font-semibold cursor-pointer" style="display:none;margin-top:6px">Migrasikan Konten ke v11</button></div>`;
             box.innerHTML = `<p style="font-size:11px;color:#475569;line-height:1.5">${status}</p><div style="margin-top:6px">${bars}</div><p style="font-size:10px;color:#94a3b8">Perkiraan ukuran JSON; batas Firestore 1 MiB per dokumen. Kuning ≥ 60%, merah ≥ 85%.</p>${mig}${lm}${cm}
                 <details style="margin-top:8px;font-size:11px;color:#475569"><summary style="cursor:pointer;font-weight:700">Catatan versi (${APP_VERSION})</summary><ul style="margin:6px 0 0 16px;list-style:disc;line-height:1.6">
+                <li>v12.2: pengerasan keamanan. PIN bawaan 2026 tidak lagi diterima; login dibatasi 5 percobaan gagal (kunci 5 menit); Admin dikunci otomatis setelah 30 menit tidak aktif; backup JSON manual bisa dienkripsi dengan kata sandi (AES-256) dan bisa dipulihkan; ekspor CSV tidak lagi menjalankan teks berawalan = + - @ sebagai rumus; peristiwa keamanan (masuk, keluar, ganti password, backup) tercatat di Riwayat Kerja (jenis Keamanan); skrip Lucide dan Chart.js diberi SRI; dropdown dari daftar kategori kini di-escape. Performa dan kenyamanan: kolom pencarian diberi jeda 250 ms; tabel Laporan, Leads, Pekerjaan Lain, dan Inventaris menampilkan 100 baris pertama dengan tombol Muat lagi / Tampilkan semua (ekspor tetap memuat semua data); kegagalan backup otomatis kini memunculkan pemberitahuan dan kendala tercatat di panel Keamanan; semua dialog diberi penanda untuk pembaca layar; nama file backup dan ekspor Inventaris memakai tanggal lokal (bukan UTC)</li>
                 <li>v12.1: Jenis Postingan kini berbeda untuk tiap platform (Instagram: Reels, Single Image, Carousel; TikTok: Video TikTok, Foto Slide; Threads: Thread Text, Thread Gambar, Thread Video) dan daftarnya bisa diatur di Kelola Daftar Kategori; laporan PDF, Excel, dan CSV menampilkan rangkuman jenis postingan terpisah per platform saat memilih lebih dari satu sosial media; data lama dirapikan otomatis; laporan membandingkan tiap cabang dengan periode sebelumnya (bulan lalu / tahun lalu); teks AI ikut dirinci per cabang dan per sosial media; checklist SOP mingguan kini bisa diubah, ditambah, dan dihapus khusus satu week tanpa mengubah week lain; unduh laporan semua cabang kini merinci angka postingan per cabang (tidak dijumlah) dan Top 5 / 5 Terendah dipisah per sosial media</li>
                 <li>v12.0: isi laporan PDF, Excel, dan CSV kini dibuat dari satu daftar bagian yang sama (isinya selalu seragam); tombol Pratinjau sebelum unduh; semua tampilan link dipersingkat (link asli tetap tersimpan dan tetap bisa diklik)</li>
                 <li>v11.3.8: filter Bank Referensi (kategori, divisi, status) jadi dropdown ringkas; judul kolom tabel di PDF Laporan Lengkap (Leads per Campaign, Alasan Prospek Batal, 5 Konten Terendah) tidak lagi terpecah per huruf</li>
@@ -3674,26 +3700,29 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
 
         async function handleAdminLogin(e) {
             e.preventDefault();
+            { const wait = window.hbLoginWait ? window.hbLoginWait() : 0; if (wait > 0) { showToast('Terlalu banyak percobaan gagal. Coba lagi dalam ' + Math.ceil(wait / 60) + ' menit.'); return; } }
             if (window.__loginMode === 'pin' && !window.hbSplit) {
                 const entered = (document.getElementById('admin-pin-input')?.value || '').trim();
                 let ok = false;
                 if (state.adminPinHash) ok = (await hashPin(entered)) === state.adminPinHash;
-                else ok = entered === (state.adminPin || '2026');
+                else { const legacyPin = String(state.adminPin || ''); ok = legacyPin !== '' && legacyPin !== '2026' && entered === legacyPin; } // v12.2: PIN bawaan 2026 tidak lagi diterima
                 if (ok) {
+                    if (window.hbLoginOk) window.hbLoginOk();
+                    if (window.hbSecLog) setTimeout(() => window.hbSecLog('Admin masuk dengan PIN lama'), 3000);
                     state.isAdmin = true;
                     sessionStorage.setItem('hb_admin_unlocked', '1');
                     setTimeout(() => runScheduledBackup(false), 2500);
                     closeModal('modal-role-access');
                     syncRoleUI();
                     showToast('Masuk dengan PIN lama. Sebaiknya segera beralih ke username & password.');
-                } else showToast('PIN Admin salah! Coba lagi.');
+                } else { if (window.hbLoginFail) window.hbLoginFail(); showToast(state.adminPinHash || (state.adminPin && state.adminPin !== '2026') ? 'PIN Admin salah! Coba lagi.' : 'PIN lama belum diatur. Masuk dengan username dan password.'); }
                 return;
             }
             const u = (document.getElementById('admin-user-input')?.value || '').trim(), p = document.getElementById('admin-pass-input')?.value || '';
             if (!u || !p) { showToast('Isi username dan password.'); return; }
             if (!window.hbFirebaseLogin) { showToast('Koneksi Firebase belum siap. Coba beberapa detik lagi.'); return; }
-            try { await window.hbFirebaseLogin(u, p); closeModal('modal-role-access'); showToast('Berhasil masuk sebagai ' + u.split('@')[0] + '.'); }
-            catch (err) { showToast(hbAuthErrorText(err)); }
+            try { await window.hbFirebaseLogin(u, p); if (window.hbLoginOk) window.hbLoginOk(); closeModal('modal-role-access'); showToast('Berhasil masuk sebagai ' + u.split('@')[0] + '.'); if (window.hbSecLog) setTimeout(() => window.hbSecLog('Admin masuk: ' + u.split('@')[0]), 3000); }
+            catch (err) { if (window.hbLoginFail) window.hbLoginFail(); showToast(hbAuthErrorText(err)); }
         }
 
         async function handleChangeAdminPin(e) {
@@ -3702,7 +3731,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (window.hbFbAdmin) {
                 const np = (document.getElementById('new-admin-pin-input')?.value || '').trim();
                 if (np.length < 8) { showToast('Password minimal 8 karakter.'); return; }
-                try { await window.hbChangePassword(np); closeModal('modal-role-access'); showToast('Password berhasil diganti.'); } catch (err) { showToast(hbAuthErrorText(err)); }
+                try { await window.hbChangePassword(np); if (window.hbSecLog) window.hbSecLog('Password Admin diganti'); closeModal('modal-role-access'); showToast('Password berhasil diganti.'); } catch (err) { showToast(hbAuthErrorText(err)); }
                 return;
             }
             const nextPin = (document.getElementById('new-admin-pin-input')?.value || '').trim();
@@ -3721,7 +3750,8 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             showToast('PIN Admin berhasil diperbarui & tersinkron ke Cloud!');
         }
 
-        function logoutAdminMode() {
+        function logoutAdminMode(reason) {
+            if (state.isAdmin && window.hbSecLog) window.hbSecLog(reason === 'idle' ? 'Admin keluar otomatis (tidak aktif)' : 'Admin keluar');
             state.isAdmin = false;
             if (window.hbFbAdmin && window.hbFirebaseLogout) window.hbFirebaseLogout();
             sessionStorage.removeItem('hb_admin_unlocked');
@@ -4085,7 +4115,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Backup_${auto === true ? 'Otomatis_' : ''}Honda_Bintang_Hub_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `Backup_${auto === true ? 'Otomatis_' : ''}Honda_Bintang_Hub_${todayStr()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             try { localStorage.setItem(BK_LAST_KEY, new Date().toISOString()); } catch (_) { }
@@ -4135,10 +4165,11 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (!file) return;
             if (!requireAdminAction()) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 let payload;
                 try {
-                    const parsed = JSON.parse(e.target.result);
+                    let parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.encrypted === true) { parsed = typeof window.hbDecryptBackup === 'function' ? await window.hbDecryptBackup(parsed) : null; if (!parsed) return; }
                     payload = parsed.data || parsed;
                 } catch (_) {
                     showToast('File JSON tidak valid.');
@@ -4884,7 +4915,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const add = (k) => { const m = String(k || '').match(/^(\d{4})-/); if (m) ys.add(m[1]); };
             state.weeklySopTasks.forEach(t => { Object.keys(t.progress || {}).forEach(add); add(t.onlyKey); (t.hiddenIn || []).forEach(add); });
             const list = [...ys].sort(), sig = list.join(',');
-            if (sel.dataset.sig !== sig) { sel.innerHTML = list.map(y => `<option value="${y}">${y}</option>`).join(''); sel.dataset.sig = sig; }
+            if (sel.dataset.sig !== sig) { sel.innerHTML = list.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join(''); sel.dataset.sig = sig; }
             sel.value = String(state.sopYear);
         }
         function setSopYear(y) { state.sopYear = String(y); renderWeeklySOP(); }
@@ -5519,7 +5550,14 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         function fmtDec(v) {
             return Number(v || 0).toLocaleString(navigator.language || 'id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
         }
-        function csvQ(v) { return `"${String(v == null ? '' : v).replace(/"/g, '""')}"`; }
+        // v12.2: sel CSV yang diawali = + - @ (bukan angka/nomor telepon) diberi awalan ' agar tidak dijalankan sebagai rumus Excel.
+        function csvSafeStr(v) {
+            const t = String(v == null ? '' : v);
+            if (/^[\t\r]/.test(t) || /^=/.test(t) || /^@/.test(t)) return "'" + t;
+            if (/^[+-]/.test(t) && !/^[+-]?[\d\s().,-]+$/.test(t)) return "'" + t;
+            return t;
+        }
+        function csvQ(v) { return `"${csvSafeStr(v).replace(/"/g, '""')}"`; }
         function downloadBlobFile(blob, name) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -5551,7 +5589,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                 return;
             }
 
-            tbody.innerHTML = filtered.map(r => {
+            tbody.innerHTML = hbPg('reports', filtered).map(r => {
                 const m = calcMetrics(r);
                 const mName = getMonthNameFromDate(r.date);
                 return `
@@ -5589,7 +5627,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') + hbPgFoot('reports', filtered.length, 17);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -5638,7 +5676,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const base = csvExportBase();
             const years = [...new Set(base.map(r => r.date.slice(0, 4)))].sort().reverse();
             const sel = document.getElementById('csv-exp-year');
-            sel.innerHTML = '<option value="All">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+            sel.innerHTML = '<option value="All">Semua Tahun</option>' + years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
             const yf = document.getElementById('filter-rep-year')?.value || 'All';
             sel.value = (yf !== 'All' && years.includes(yf)) ? yf : (years[0] || 'All');
             document.getElementById('csv-exp-scope').textContent = `${branchName(state.branch)} • ${state.platform === 'All' ? 'Semua Platform' : state.platform}`;
@@ -6869,7 +6907,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const sel = document.getElementById('lead-status'); if (!sel) return;
             const cur = sel.value;
             const opts = leadStatusOptions(document.getElementById('lead-divisi').value);
-            sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+            sel.innerHTML = opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
             sel.value = opts.includes(cur) ? cur : 'Baru Masuk';
             toggleLostReason();
         }
@@ -6885,7 +6923,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const all = [...new Set([...base, ...state.whatsappLeads.map(l => (l.campaign || '').trim()).filter(Boolean)])];
             dl.innerHTML = all.map(c => `<option value="${esc(c)}"></option>`).join('');
             const ls = document.getElementById('lead-lost');
-            if (ls && !ls.options.length) ls.innerHTML = '<option value="">— pilih alasan —</option>' + LEAD_LOST_REASONS.map(o => `<option value="${o}">${o}</option>`).join('');
+            if (ls && !ls.options.length) ls.innerHTML = '<option value="">— pilih alasan —</option>' + LEAD_LOST_REASONS.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
         }
         function initLeadDialSelect() {
             const sel = document.getElementById('lead-dial'); if (!sel || sel.options.length) return;
@@ -6964,7 +7002,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                 return;
             }
 
-            tbody.innerHTML = filtered.map((l, idx) => {
+            tbody.innerHTML = hbPg('leads', filtered).map((l, idx) => {
                 const curStatus = normLeadStatus(l);
                 return `
                     <tr class="hover:bg-slate-50/90 transition-colors">
@@ -7017,7 +7055,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') + hbPgFoot('leads', filtered.length, 13);
 
             if (window.lucide) lucide.createIcons();
             const badge = document.getElementById('sidebar-leads-badge');
@@ -7385,7 +7423,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                     return;
                 } catch (err) { console.error(err); showToast('Gagal membuat file Excel. Memakai format CSV.'); }
             }
-            const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+            const q = (v) => '"' + csvSafeStr(v).replace(/"/g, '""') + '"';
             const csv = [heads, ...sample].map(r => r.map(q).join(',')).join('\n');
             downloadBlobFile(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), 'Template_Import_Leads_Honda_Bintang.csv');
         }
@@ -7628,7 +7666,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                 return;
             }
 
-            tbody.innerHTML = filtered.map((j, idx) => {
+            tbody.innerHTML = hbPg('other', filtered).map((j, idx) => {
                 const cur = j.status || 'Progress';
                 const url = otherProofUrl(j.proof);
                 const proofCell = url
@@ -7677,7 +7715,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') + hbPgFoot('other', filtered.length, 10);
 
             if (window.lucide) lucide.createIcons();
         }
@@ -7954,7 +7992,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             const scoped = invScoped();
             const dvSel = document.getElementById('filter-inv-div'), cdSel = document.getElementById('filter-inv-cond'), catSel = document.getElementById('filter-inv-cat');
             if (dvSel) { const p = dvSel.value, o = [...new Set([...INV_DIVS, ...scoped.map(i => i.division).filter(Boolean)])]; dvSel.innerHTML = '<option value="All">Semua Divisi</option>' + o.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); dvSel.value = o.includes(p) ? p : 'All'; }
-            if (cdSel) { const p = cdSel.value; cdSel.innerHTML = '<option value="All">Semua Kondisi</option>' + INV_COND.map(d => `<option value="${d}">${d}</option>`).join(''); cdSel.value = INV_COND.includes(p) ? p : 'All'; }
+            if (cdSel) { const p = cdSel.value; cdSel.innerHTML = '<option value="All">Semua Kondisi</option>' + INV_COND.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); cdSel.value = INV_COND.includes(p) ? p : 'All'; }
             if (catSel) { catSel.innerHTML = `<option value="All">Semua Kategori (${scoped.length})</option>` + INV_CATS.map(c => `<option value="${c}">${c} (${scoped.filter(i => i.category === c).length})</option>`).join(''); catSel.value = _invCat; }
             const filtered = getFilteredInventory();
             const cnt = (c) => filtered.filter(i => (i.condition || 'Baik') === c).length;
@@ -7977,13 +8015,13 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (head) head.innerHTML = '<th class="inv-frz inv-c0 admin-only py-2.5 px-3 border-r border-slate-200 text-center w-10"><input type="checkbox" id="inv-sel-all" onchange="invToggleAll(this.checked)" title="Pilih semua yang tampil"></th><th class="inv-frz inv-c1 py-2.5 px-3 border-r border-slate-200 text-center w-12">No</th>' + cols.map((c, ci) => `<th class="py-2.5 px-3 border-r border-slate-200${ci === 0 ? ' inv-frz inv-c2' : ''}">${c.h}</th>`).join('') + '<th class="admin-only py-2.5 px-3 text-center">Aksi</th>';
             const tbody = document.getElementById('inv-table-body'); if (!tbody) return;
             if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${cols.length + 3}" class="py-8 text-center text-xs text-slate-400">Belum ada aset sesuai filter.</td></tr>`; invAfterRender(filtered); return; }
-            tbody.innerHTML = filtered.map((i, idx) => `<tr class="hover:bg-slate-50/60 ${_invSel.has(String(i.id)) ? 'bg-amber-50 inv-row-sel' : ''}"><td class="inv-frz inv-c0 admin-only py-2 px-3 border-r border-slate-200 text-center"><input type="checkbox" onchange="invToggleSel('${i.id}', this.checked)" ${_invSel.has(String(i.id)) ? 'checked' : ''}></td><td class="inv-frz inv-c1 py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>${cols.map(c => c.r(i)).join('')}
+            tbody.innerHTML = hbPg('inv', filtered).map((i, idx) => `<tr class="hover:bg-slate-50/60 ${_invSel.has(String(i.id)) ? 'bg-amber-50 inv-row-sel' : ''}"><td class="inv-frz inv-c0 admin-only py-2 px-3 border-r border-slate-200 text-center"><input type="checkbox" onchange="invToggleSel('${i.id}', this.checked)" ${_invSel.has(String(i.id)) ? 'checked' : ''}></td><td class="inv-frz inv-c1 py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>${cols.map(c => c.r(i)).join('')}
                 <td class="admin-only py-2 px-3 text-center"><div class="inline-flex items-center gap-1">
                     ${invActionBtns(i)}
                     <button onclick="openInvService(${i.id})" class="text-slate-400 hover:text-amber-600 p-1 cursor-pointer" title="Riwayat servis"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></button>
                     <button onclick="openInventoryModal(${i.id})" class="text-slate-400 hover:text-blue-600 p-1 cursor-pointer" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                     <button onclick="deleteInventory(${i.id})" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                </div></td></tr>`).join('');
+                </div></td></tr>`).join('') + hbPgFoot('inv', filtered.length, cols.length + 3);
             invAfterRender(filtered);
             if (window.lucide) lucide.createIcons();
         }
@@ -8135,8 +8173,8 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         }
         function invFillSelects() {
             const g = (id) => document.getElementById(id);
-            g('inv-category').innerHTML = INV_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
-            g('inv-condition').innerHTML = INV_COND.map(c => `<option value="${c}">${c}</option>`).join('');
+            g('inv-category').innerHTML = INV_CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            g('inv-condition').innerHTML = INV_COND.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
             const bo = (state.branches || []).map(b => `<option value="${esc(b.code)}">${esc(b.label || b.code)}</option>`).join('');
             g('inv-branch').innerHTML = bo; g('inv-import-branch').innerHTML = bo;
             g('inv-division-list').innerHTML = [...new Set([...INV_DIVS, ...(state.inventory || []).map(i => i.division).filter(Boolean)])].map(d => `<option value="${esc(d)}"></option>`).join('');
@@ -8441,7 +8479,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             if (invV('inv-bulkdel-text').toUpperCase() !== 'HAPUS') { showToast('Ketik HAPUS (huruf besar) untuk melanjutkan.'); return; }
             const sel = _invSel, items = (state.inventory || []).filter(i => sel.has(String(i.id)));
             if (!items.length) { closeModal('modal-inv-bulkdel'); return; }
-            try { exportWorkspaceJSON(true); } catch (_) {}
+            try { exportWorkspaceJSON(true); } catch (e) { hbWarn('backup otomatis gagal', e, true); }
             const loans = (state.invLoans || []).filter(l => !l.dateIn && items.some(i => String(i.id) === String(l.itemId)));
             try { localStorage.setItem('hb_inv_trash', JSON.stringify({ at: new Date().toISOString(), items: JSON.parse(JSON.stringify(items)), loans: JSON.parse(JSON.stringify(loans)) })); }
             catch (_) { showToast('Cadangan pemulihan tidak muat di perangkat ini, tetapi backup JSON sudah terunduh.'); }
@@ -9050,7 +9088,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                 ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 9 } };
             }
             INV_CATS.forEach(cat => { const r = list.filter(i => i.category === cat); if (r.length) addSheet(cat.replace(/[\\/*?:\[\]]/g, '-'), r, cat); });
-            await xlDownload(wb, `Inventaris_Honda_Bintang_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            await xlDownload(wb, `Inventaris_Honda_Bintang_${todayStr()}.xlsx`);
             showToast('Excel inventaris berhasil diunduh.');
         }
 
@@ -9127,7 +9165,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                 const headers = ['No', 'Nama Customer / Id Customer', 'Platfom', 'No. HP / WA', 'Keperluan', 'Divisi', 'Tanggal', 'Dealer', 'Sales', 'Status Prospek', 'Ket'];
                 const csvLines = rows.map((r, i) => [
                     i + 1, r.name, r.platform, leadPhoneExport(r), r.need, r.divisi, formatShortLeadDate(r.date), r.dealer, r.sales, normLeadStatus(r), r.notes || ''
-                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+                ].map(v => `"${csvSafeStr(v).replace(/"/g, '""')}"`).join(','));
                 const blob = new Blob(['\uFEFF' + [headers.join(','), ...csvLines].join('\n')], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -10503,6 +10541,15 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         }
         return ['edit', `Memperbarui ${COLL[k][0]}: ${title}`];
     }
+    // v12.2: peristiwa keamanan (masuk, keluar, ganti password, backup) dicatat ke Riwayat Kerja dan ikut tersimpan ke Cloud.
+    window.hbSecLog = function (text) {
+        try {
+            if (!state.isAdmin) return;
+            addLog('security', text);
+            if (typeof window.scheduleCloudSave === 'function') window.scheduleCloudSave(false);
+            if (state.module === 'activity' && typeof window.renderActivity === 'function') window.renderActivity();
+        } catch (_) { }
+    };
     function logDiff() {
         if (!prev || window.__undoing) { prev = snapColl(); return; }
         const cur = snapColl();
@@ -10537,7 +10584,8 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         progress: ['Progres', 'bg-sky-100 text-sky-800'],
         delete: ['Hapus', 'bg-red-100 text-red-800'],
         undo: ['Urungkan', 'bg-purple-100 text-purple-800'],
-        bulk: ['Massal', 'bg-slate-200 text-slate-800']
+        bulk: ['Massal', 'bg-slate-200 text-slate-800'],
+        security: ['Keamanan', 'bg-rose-100 text-rose-800']
     };
     function filteredActivity() {
         const range = $('act-range')?.value || '7';
@@ -10625,7 +10673,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
     window.downloadActivityCSV = function () {
         const items = filteredActivity();
         if (!items.length) { showToast('Belum ada aktivitas untuk diunduh.'); return; }
-        const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const q = (v) => `"${csvSafeStr(v).replace(/"/g, '""')}"`;
         const rows = items.map(e => [new Date(e.t).toLocaleString('id-ID'), (TYPE_META[e.type] || TYPE_META.edit)[0], e.text].map(q).join(','));
         const blob = new Blob(['\uFEFF' + ['Waktu,Jenis,Aktivitas', ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -10651,6 +10699,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
                             <option value="add">Ditambahkan</option>
                             <option value="edit">Diubah</option>
                             <option value="delete">Dihapus</option>
+                            <option value="security">Keamanan</option>
                         </select>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -11143,7 +11192,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         if (!requireAdminAction()) return;
         const m = readBackups()[i]; if (!m) return;
         let data = m.data;
-        if (!data) { try { const rec = await bkGet('bk:' + m.date); data = rec && rec.data; } catch (_) { } }
+        if (!data) { try { const rec = await bkGet('bk:' + m.date); data = rec && rec.data; } catch (e) { hbWarn('baca cadangan lokal', e); } }
         if (!data) { showToast('Cadangan ini tidak bisa dibaca dari penyimpanan browser.'); return; }
         requestDeleteConfirmation(`Seluruh data saat ini akan DITIMPA dengan cadangan tanggal ${formatIndoDate(m.date)} dan tersinkron ke Cloud.`, () => {
             restoreSnapshot(data, `Memulihkan cadangan ${formatIndoDate(m.date)}`);
@@ -11161,7 +11210,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
             window[name] = function () {
                 const self = this, args = arguments, ev = args[0];
                 if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();   // submit form harus dicegah sebelum menunggu
-                let k = []; try { k = (typeof kinds === 'function' ? kinds.apply(self, args) : kinds) || []; } catch (_) { }
+                let k = []; try { k = (typeof kinds === 'function' ? kinds.apply(self, args) : kinds) || []; } catch (e) { hbWarn('muat pustaka', e); }
                 return Promise.all(k.map(x => window.hbLoadLib(x))).then(() => orig.apply(self, args));
             };
         }
@@ -11273,7 +11322,7 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
         const o = $('sidebar-other-badge'); if (o) o.textContent = (state.otherJobs || []).filter(x => (x.status || 'Progress') !== 'Selesai').length;
     }
     window.refreshAllViews = function (syncCloud) {
-        try { populateYearSelects(false); } catch (_) { }
+        try { populateYearSelects(false); } catch (e) { hbWarn('pilihan tahun', e); }
         normalizeData();
         if (syncCloud) logDiff(); else prev = snapColl();
         const mod = MODULE_RENDERERS[state.module] ? state.module : 'dashboard';
@@ -11306,6 +11355,213 @@ body.role-viewer #view-inventory .inv-c2{left:48px}
 
 </script>
 
+<script>
+/* ======================================================================
+   v12.2 — Pengerasan keamanan
+   1) pembatasan percobaan login  2) kunci otomatis saat tidak aktif
+   3) backup JSON terenkripsi (kata sandi) + pemulihan
+   ====================================================================== */
+(function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var toast = function (m) { try { showToast(m); } catch (_) { } };
+
+    /* ---------- 1) Pembatasan percobaan login ---------- */
+    var FAIL_KEY = 'hb_login_fail', MAX_FAIL = 5, LOCK_MS = 5 * 60000;
+    function readFail() { try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{}') || {}; } catch (_) { return {}; } }
+    function writeFail(o) { try { localStorage.setItem(FAIL_KEY, JSON.stringify(o)); } catch (_) { } }
+    window.hbLoginWait = function () { var f = readFail(); return f.until && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; };
+    window.hbLoginFail = function () {
+        var f = readFail(); if (f.until && f.until <= Date.now()) f = {};
+        f.n = (f.n || 0) + 1;
+        if (f.n >= MAX_FAIL) { f.until = Date.now() + LOCK_MS; f.n = 0; toast('Terlalu banyak percobaan gagal. Login dikunci 5 menit di perangkat ini.'); }
+        writeFail(f);
+    };
+    window.hbLoginOk = function () { writeFail({}); };
+
+    /* ---------- 2) Kunci otomatis saat tidak aktif ---------- */
+    var IDLE_MS = 30 * 60000, WARN_MS = 60000, lastAct = Date.now(), warned = false;
+    function touch() { lastAct = Date.now(); warned = false; }
+    ['mousedown', 'keydown', 'touchstart', 'wheel', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, touch, { passive: true, capture: true }); });
+    var lastMove = 0;
+    window.addEventListener('mousemove', function () { var n = Date.now(); if (n - lastMove > 5000) { lastMove = n; touch(); } }, { passive: true });
+    setInterval(function () {
+        try {
+            if (typeof state === 'undefined' || !state.isAdmin) { warned = false; return; }
+            var idle = Date.now() - lastAct;
+            if (idle >= IDLE_MS) { touch(); if (typeof logoutAdminMode === 'function') logoutAdminMode('idle'); }
+            else if (idle >= IDLE_MS - WARN_MS && !warned) { warned = true; toast('Sesi Admin akan dikunci dalam 1 menit karena tidak ada aktivitas.'); }
+        } catch (_) { }
+    }, 15000);
+
+    /* ---------- 3) Backup terenkripsi ---------- */
+    var cryptoOk = !!(window.crypto && crypto.subtle && window.TextEncoder);
+    var ITER = 310000;
+    function toB64(buf) { var b = new Uint8Array(buf), s = '', i; for (i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+    function fromB64(t) { var s = atob(t), b = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+    function deriveKey(pass, salt, iter) {
+        return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        });
+    }
+    function encryptText(text, pass) {
+        var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        return deriveKey(pass, salt, ITER).then(function (key) {
+            return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(text));
+        }).then(function (ct) {
+            return { app: 'Honda Bintang Social Hub', encrypted: true, v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, cipher: 'AES-GCM-256', exportedAt: new Date().toISOString(), salt: toB64(salt), iv: toB64(iv), data: toB64(ct) };
+        });
+    }
+    function decryptBundle(b, pass) {
+        return deriveKey(pass, fromB64(b.salt), Number(b.iter) || ITER).then(function (key) {
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(b.iv) }, key, fromB64(b.data));
+        }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+    }
+
+    /* Dialog kata sandi (tanpa dependensi class Tailwind; semua gaya inline) */
+    function askPassword(o) {
+        return new Promise(function (resolve) {
+            var old = $('hb-pass-overlay'); if (old) old.remove();
+            var ov = document.createElement('div'); ov.id = 'hb-pass-overlay';
+            ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'hb-pass-title');
+            ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+            var box = document.createElement('div');
+            box.style.cssText = 'background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:Inter,system-ui,sans-serif';
+            var h = document.createElement('h3'); h.id = 'hb-pass-title'; h.textContent = o.title; h.style.cssText = 'margin:0 0 6px;font-size:15px;font-weight:700;color:#0f172a';
+            var p = document.createElement('p'); p.textContent = o.desc || ''; p.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.5;color:#475569';
+            var inp = document.createElement('input'); inp.type = 'password'; inp.autocomplete = 'new-password'; inp.placeholder = o.confirm ? 'Kata sandi (minimal 8 karakter)' : 'Kata sandi backup';
+            inp.setAttribute('aria-label', 'Kata sandi'); inp.style.cssText = 'width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:13px;margin-bottom:8px';
+            var inp2 = null;
+            if (o.confirm) { inp2 = document.createElement('input'); inp2.type = 'password'; inp2.autocomplete = 'new-password'; inp2.placeholder = 'Ulangi kata sandi'; inp2.setAttribute('aria-label', 'Ulangi kata sandi'); inp2.style.cssText = inp.style.cssText; }
+            var err = document.createElement('p'); err.style.cssText = 'margin:0 0 8px;font-size:11px;color:#b91c1c;min-height:14px'; err.setAttribute('role', 'alert');
+            var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end';
+            function mk(t, st, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:8px 14px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;' + st; b.onclick = fn; row.appendChild(b); return b; }
+            function done(v) { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); }
+            function submit() {
+                var v = inp.value;
+                if (o.confirm) { if (v.length < 8) { err.textContent = 'Kata sandi minimal 8 karakter.'; return; } if (v !== inp2.value) { err.textContent = 'Kedua kata sandi tidak sama.'; return; } }
+                else if (!v) { err.textContent = 'Masukkan kata sandi.'; return; }
+                done({ pass: v });
+            }
+            function onKey(e) { if (!ov.isConnected) return; if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(null); } else if (e.key === 'Enter' && (e.target === inp || e.target === inp2)) { e.preventDefault(); submit(); } }
+            document.addEventListener('keydown', onKey, true);
+            mk('Batal', 'border:1px solid #cbd5e1;background:#fff;color:#334155', function () { done(null); });
+            if (o.altText) mk(o.altText, 'border:1px solid #fca5a5;background:#fff;color:#b91c1c', function () { done({ plain: true }); });
+            mk(o.okText || 'Lanjut', 'border:0;background:#CC0000;color:#fff', submit);
+            box.appendChild(h); box.appendChild(p); box.appendChild(inp); if (inp2) box.appendChild(inp2); box.appendChild(err); box.appendChild(row);
+            ov.appendChild(box); document.body.appendChild(ov); inp.focus();
+        });
+    }
+
+    var origExport = window.exportWorkspaceJSON;
+    window.exportWorkspaceJSON = function (auto) {
+        if (auto === true || !cryptoOk || typeof origExport !== 'function' || typeof state === 'undefined' || !state.isAdmin) return origExport && origExport.apply(this, arguments);
+        return askPassword({
+            title: 'Unduh Backup JSON',
+            desc: 'File backup berisi seluruh data kerja, termasuk nomor WhatsApp pelanggan. Beri kata sandi agar file terenkripsi (AES-256). Jika kata sandi hilang, file tidak bisa dibuka lagi.',
+            confirm: true, okText: 'Unduh Terenkripsi', altText: 'Tanpa Enkripsi'
+        }).then(function (r) {
+            if (!r) return;
+            if (r.plain) { origExport(); if (window.hbSecLog) window.hbSecLog('Backup JSON diunduh (tanpa enkripsi)'); return; }
+            var bundle = { app: 'Honda Bintang Social Hub', exportedAt: new Date().toISOString(), data: window.getSerializableWorkspaceState() };
+            return encryptText(JSON.stringify(bundle), r.pass).then(function (enc) {
+                var blob = new Blob([JSON.stringify(enc)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+                a.href = url; a.download = 'Backup_Terenkripsi_Honda_Bintang_Hub_' + (typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10)) + '.json';
+                document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+                try { if (typeof BK_LAST_KEY !== 'undefined') localStorage.setItem(BK_LAST_KEY, new Date().toISOString()); } catch (_) { }
+                toast('Backup terenkripsi berhasil diunduh. Simpan kata sandinya.');
+                if (window.hbSecLog) window.hbSecLog('Backup JSON diunduh (terenkripsi)');
+            }).catch(function () { toast('Gagal mengenkripsi backup.'); });
+        });
+    };
+
+    window.hbDecryptBackup = async function (bundle) {
+        if (!cryptoOk) { toast('Browser ini tidak mendukung dekripsi backup.'); return null; }
+        for (var i = 0; i < 3; i++) {
+            var r = await askPassword({ title: 'Backup Terenkripsi', desc: 'Masukkan kata sandi yang dipakai saat backup diunduh.' + (i ? ' (Percobaan ' + (i + 1) + ' dari 3)' : ''), okText: 'Buka Backup' });
+            if (!r || !r.pass) return null;
+            try { var out = await decryptBundle(bundle, r.pass); if (window.hbSecLog) window.hbSecLog('Backup terenkripsi dibuka untuk pemulihan'); return out; }
+            catch (_) { toast('Kata sandi salah atau file rusak.'); }
+        }
+        return null;
+    };
+})();
+</script>
+<script>
+/* ======================================================================
+   v12.2 — Performa dan kenyamanan
+   1) jeda (debounce) pencarian  2) paginasi tabel besar
+   3) penanda dialog untuk pembaca layar  4) ringkasan error di panel Keamanan
+   ====================================================================== */
+(function () {
+    'use strict';
+    var BASE = 100, STEP = 100, lim = {}, timers = {};
+    var FN = { reports: 'renderReportTable', leads: 'renderLeadsTable', other: 'renderOtherJobs', inv: 'renderInventory' };
+
+    window.hbDeb = function (key, fn, ms) {
+        lim[key] = BASE;
+        clearTimeout(timers[key]);
+        timers[key] = setTimeout(function () { try { fn(); } catch (e) { if (window.hbWarn) hbWarn('pencarian ' + key, e); } }, ms || 250);
+    };
+    window.hbPg = function (key, arr) { var n = lim[key] || BASE; return arr.length > n ? arr.slice(0, n) : arr; };
+    window.hbPgFoot = function (key, total, cols) {
+        var n = lim[key] || BASE;
+        if (total <= n) return '';
+        var btn = 'font-weight:600;color:#b91c1c;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-size:12px';
+        return '<tr class="hb-pg-foot"><td colspan="' + cols + '" style="padding:12px 8px;text-align:center;font-size:12px;color:#64748b">Menampilkan ' +
+            Math.min(n, total).toLocaleString('id-ID') + ' dari ' + total.toLocaleString('id-ID') + ' data \u00b7 ' +
+            '<button type="button" onclick="hbPgMore(\'' + key + '\')" style="' + btn + '">Muat ' + STEP + ' lagi</button> \u00b7 ' +
+            '<button type="button" onclick="hbPgAll(\'' + key + '\')" style="' + btn + '">Tampilkan semua</button></td></tr>';
+    };
+    function rerender(key) { var f = window[FN[key]]; if (typeof f === 'function') f(); }
+    window.hbPgMore = function (key) { lim[key] = (lim[key] || BASE) + STEP; rerender(key); };
+    window.hbPgAll = function (key) { lim[key] = 1e9; rerender(key); };
+    // Mengubah filter (dropdown) mengembalikan tampilan ke 100 baris pertama.
+    document.addEventListener('change', function (e) {
+        var id = (e.target && e.target.id) || '';
+        if (/^filter-/.test(id)) Object.keys(lim).forEach(function (k) { lim[k] = BASE; });
+    }, true);
+
+    /* ---------- Penanda dialog (role, aria-modal, nama dialog) ---------- */
+    var seq = 0;
+    function markDialog(el) {
+        try {
+            if (!el || !el.id || el.id.indexOf('modal-') !== 0 || el.getAttribute('role')) return;
+            el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+            var h = el.querySelector('h1,h2,h3');
+            if (h) { if (!h.id) h.id = 'hb-dlg-t' + (++seq); el.setAttribute('aria-labelledby', h.id); }
+            else el.setAttribute('aria-label', 'Dialog');
+        } catch (_) { }
+    }
+    function markAll() { document.querySelectorAll('[id^="modal-"]').forEach(markDialog); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markAll); else markAll();
+    try { new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { markDialog(n); if (n.querySelectorAll) n.querySelectorAll('[id^="modal-"]').forEach(markDialog); } }); }); }).observe(document.body, { childList: true }); } catch (_) { }
+    var origOpen = window.openModal;
+    if (typeof origOpen === 'function') window.openModal = function (id) { markDialog(document.getElementById(id)); return origOpen.apply(this, arguments); };
+
+    /* ---------- Ringkasan error di panel Keamanan ---------- */
+    var origSP = window.renderSecurityPanel;
+    if (typeof origSP === 'function') window.renderSecurityPanel = function () {
+        var r = origSP.apply(this, arguments);
+        try {
+            var box = document.getElementById('sec-panel');
+            if (box && window.hbErrors) {
+                var n = window.hbErrors().length, d = document.createElement('div');
+                d.style.cssText = 'margin-top:8px;font-size:11px;color:#475569';
+                d.appendChild(document.createTextNode('Catatan kendala sesi ini: ' + n + (n ? ' ' : ' (tidak ada) ')));
+                if (n) {
+                    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Salin laporan';
+                    b.style.cssText = 'font-weight:600;color:#b91c1c;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-size:11px';
+                    b.onclick = function () { try { navigator.clipboard.writeText(window.hbErrorReport()); if (window.showToast) showToast('Laporan kendala disalin.'); } catch (e) { hbWarn('salin laporan', e); } };
+                    d.appendChild(b);
+                }
+                box.appendChild(d);
+            }
+        } catch (e) { if (window.hbWarn) hbWarn('panel keamanan', e); }
+        return r;
+    };
+})();
+</script>
 <script>
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
